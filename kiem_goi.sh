@@ -2,8 +2,9 @@
 # Mở file .story bằng System.IO.Packaging của .NET, đọc mọi part và relationship.
 # Kết quả OK chỉ có nghĩa gói hợp lệ, không có nghĩa Storyline mở được.
 set -e
-P=~/.pwsh; F=$(realpath "$1")
+P=~/.pwsh; [ "$1" = --cai ] || F=$(realpath "$1")
 if [ ! -x $P/pwsh ]; then mkdir -p $P; curl -fsSL https://github.com/PowerShell/PowerShell/releases/download/v7.4.6/powershell-7.4.6-linux-x64.tar.gz | tar xz -C $P; chmod +x $P/pwsh; fi
+[ "$1" != --cai ] || exit 0
 cat > $P/kiem.ps1 <<'PS'
 param($f)
 $ErrorActionPreference='Stop'

@@ -1,4 +1,6 @@
-# Cách viết ke_hoach.json
+# Cách viết ke_hoach.json của skill gốc
+
+**Khác với `ke_hoach.json` của `lam.sh`** (xem KE_HOACH.md ở thư mục gốc). File này chỉ dùng cho `dung_story.py`, tự đặt toạ độ từng vật.
 
 Mục lục: 1. Khung chung. 2. Slide. 3. Vật. 4. Toạ độ. 5. Mốc thời gian. 6. Chữ và công thức. 7. Font. 8. Khi chữ không vừa. 9. Nguồn không khớp nhau. 10. Gợi ý bố cục.
 

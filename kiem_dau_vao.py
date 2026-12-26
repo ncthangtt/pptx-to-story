@@ -1,28 +1,47 @@
 """Kiểm đầu vào TRƯỚC khi dựng: PPT, template, player, ảnh và giọng của từng slide.
 Dùng: python3 kiem_dau_vao.py <thư mục đầu vào> <ke_hoach.json hoặc mã môn>
 Thoát 1 nếu thiếu thứ gì. NHAP=1 thì chỉ báo, không chặn (bản nháp: ảnh thiếu thành ô xám, slide thiếu giọng thì không có tiếng)."""
-import sys,os,re,glob,json
+import sys,os,re,glob,json,zipfile
+from PIL import Image
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import giong,ke_hoach
 from dung import MON,tim_mon
 from pptx import Presentation
+def soi_anh(p):
+    try:im=Image.open(p);im.load()
+    except Exception:return 'không mở được, file hỏng. Xin lại ảnh'
+    if 'A' in im.convert('RGBA').getbands() and im.convert('RGBA').getextrema()[3][1]==0:return 'trong suốt hoàn toàn, không có gì để hiện'
+    if min(im.size)<40:return f'quá nhỏ ({im.size[0]}x{im.size[1]} điểm ảnh)'
 def kiem(V,K=None,mon=None):
     THIEU=[];NHAC=[];p=V+'/ppt.pptx'
     if not os.path.exists(p):return ['ppt.pptx: không thấy file PowerPoint của bài. Chép vào và đặt đúng tên ppt.pptx'],[]
     try:n=len(Presentation(p).slides)
     except Exception as e:return [f'ppt.pptx: không mở được ({e})'],[]
+    if K and ke_hoach.soat_kieu(ke_hoach.chuan(K)):return THIEU+ke_hoach.soat_kieu(K),NHAC
     T=sorted(glob.glob(V+'/T_*.story'))
     if K and K.get('template'):T=[V+'/'+K['template']] if os.path.exists(V+'/'+K['template']) else []
     if not T:THIEU.append('template: không thấy file T_*.story. Chép template của môn vào, đặt tên bắt đầu bằng T_, ví dụ T_DL10.story')
     elif len(T)>1:NHAC.append(f'có {len(T)} template, đang dùng {os.path.basename(T[0])}. Muốn dùng file khác thì ghi "template" trong ke_hoach.json')
+    for t in T[:1]:
+        try:
+            with zipfile.ZipFile(t) as z:z.read('story/story.xml')
+        except Exception:THIEU.append(f'template {os.path.basename(t)}: không mở được, file hỏng hoặc không phải file Storyline 360. Xin lại file')
+        k=re.match(r'T_([A-Za-z]{2}\d{1,2})(?=[._ -])',os.path.basename(t));mm=(tim_mon(K['mon'],K.get('ma') or '') if K and K.get('mon') else mon)
+        if k and mm and k[1].upper()!=mm:THIEU.append(f'template {os.path.basename(t)} là của {k[1].upper()}, bài này là {mm}. Chép đúng template của môn vào, hoặc đổi tên file nếu đặt nhầm tên')
     m=tim_mon(K['mon'],K.get('ma') or '') if K and K.get('mon') else mon
     if m in MON and MON[m].get('player') and not os.path.exists(V+'/'+MON[m]['player']):NHAC.append(f'không có {MON[m]["player"]}: thanh điều khiển giữ màu của template')
+    if os.path.exists(V+'/kich_ban.docx'):
+        try:giong.doc_kich_ban(V)
+        except Exception:THIEU.append('kich_ban.docx: không mở được, file hỏng hoặc không phải .docx. Lưu lại bằng Word rồi chép vào')
     if not glob.glob(V+'/kich_ban.*'):NHAC.append('không có kich_ban.docx: phụ đề sẽ lấy từ máy nghe, phải đọc lại')
     S=K['slide'] if K else [{}]*n;nn=sum(1 for s in S if s.get('ngoai_ppt'))
     if K and len(S)-nn!=n:THIEU.append(f'số slide: PPT có {n}, kế hoạch có {len(S)-nn}'+(f' (không tính {nn} slide ghi "ngoai_ppt")' if nn else '')+'. Số slide phải theo PPT')
     if K:
         for i,s in enumerate(S,1):
             A=[s]+(s.get('khoi') or [])+(s.get('lop') or []);thieu=[f for b in A for f in(b.get('anh') if isinstance(b.get('anh'),list) else [b['anh']] if b.get('anh') else []) if not os.path.exists(V+'/hinh_anh/'+f) and not os.path.exists(V+'/'+f)]
+            for f in {f for b in A for f in(b.get('anh') if isinstance(b.get('anh'),list) else [b['anh']] if b.get('anh') else [])}-set(thieu):
+                e=soi_anh(V+'/hinh_anh/'+f if os.path.exists(V+'/hinh_anh/'+f) else V+'/'+f)
+                if e:THIEU.append(f'slide {i}: ảnh {f} {e}')
             for f in thieu:THIEU.append(f'slide {i}: thiếu ảnh {f}'+(' (PPT có chỗ đặt ảnh nhưng thiết kế chưa gửi)' if f.startswith('THIEU_') else ''))
         for d in ke_hoach.soat_loi(K,V):
             if 'THIẾU ẢNH' not in d and 'chưa có template' not in d:THIEU.append(d)

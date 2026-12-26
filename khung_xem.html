@@ -9,14 +9,14 @@ button{font:inherit;border:0;background:none;color:var(--m);cursor:pointer;paddi
 #khung{flex:1;position:relative;min-height:0}#san{position:absolute;left:50%;top:50%;width:1080px;height:608px;transform-origin:0 0;overflow:hidden;background:#fff;box-shadow:0 2px 14px #0002}
 #san .o{position:absolute;inset:0;pointer-events:none}#san .o.bam>*,#san .o.bam>* *{pointer-events:auto;cursor:pointer}
 .s,.c,#san img{position:absolute}.c{display:flex}.t{position:absolute;inset:0;display:flex;flex-direction:column}.b{white-space:pre-wrap;position:relative}.u{position:absolute;font-style:normal}
-#san .man{position:absolute;inset:0;pointer-events:none}.chan{position:absolute;inset:0;pointer-events:auto}#san .o.bam:focus-visible>*{outline:3px solid var(--m)}#cc{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:80%;background:#000c;color:#fff;padding:6px 14px;border-radius:6px;font-size:18px;text-align:center;z-index:4}#bcc[aria-pressed=true]{background:var(--m);color:#fff}
+#san .man{position:absolute;inset:0;pointer-events:none}.chan{position:absolute;inset:0;pointer-events:auto}#san .o.bam:focus-visible>*{outline:3px solid var(--m)}#cc{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:80%;background:#000c;color:#fff;padding:6px 14px;border-radius:6px;font-size:18px;text-align:center;z-index:4}#bat{position:absolute;inset:0;margin:auto;width:280px;height:72px;font-size:22px;font-weight:700;background:var(--m);color:#fff;z-index:7;box-shadow:0 0 0 2000px #0006}#bcc[aria-pressed=true]{background:var(--m);color:#fff}
 #tua{flex:1;accent-color:var(--m);min-width:60px}#gio{font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
 #muc{position:absolute;right:12px;top:8px;z-index:5;width:min(400px,90%);max-height:calc(100% - 16px);overflow:auto;background:#fff;border-radius:8px;box-shadow:0 6px 24px #0003;padding:8px}
 #muc a{display:block;padding:8px 10px;border-radius:5px;color:inherit;text-decoration:none;cursor:pointer}#muc a:hover{background:#eaf1f9}#muc a.on{background:var(--m);color:#fff}#muc a.xem:not(.on)::after{content:" ✓";color:var(--m)}#muc div{padding-left:18px}
 #tt{position:absolute;inset:auto 12px 12px auto;z-index:6;max-width:520px;background:#fff;border-radius:8px;box-shadow:0 6px 24px #0003;padding:14px;font-size:13px;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.o{transition:none!important}}
 </style></head><body><div id="app"><header><h1 id="ten"></h1><button id="bmuc"></button><button id="btt" title="Nguồn của gói" aria-label="Nguồn của gói">ⓘ</button></header>
-<div id="khung"><div id="san"></div><div id="cc" hidden></div><nav id="muc" hidden></nav><div id="tt" hidden></div></div>
+<div id="khung"><div id="san"></div><div id="cc" hidden></div><button id="bat" hidden>▶ Bấm để bắt đầu</button><nav id="muc" hidden></nav><div id="tt" hidden></div></div>
 <footer><button id="choi" aria-label="Phát hoặc dừng"></button><button id="lai" aria-label="Phát lại slide">↻</button><input id="tua" type="range" min="0" value="0" aria-label="Thời gian"><span id="gio"></span><button id="bcc" aria-pressed="false" title="Phụ đề" hidden>CC</button><button class="nav" id="lui"></button><button class="nav" id="tiep"></button></footer></div>
 <script src="bai.js"></script><script>
 const B=window.BAI,P=B.player,$=i=>document.getElementById(i);document.documentElement.style.setProperty('--m',P.mau);
@@ -27,7 +27,7 @@ const L={get:k=>{try{return A?A.LMSGetValue(k):''}catch(e){return''}},set:(k,v)=
 let T0=Date.now(),xong=false,het=false;const seen=new Set();try{A&&A.LMSInitialize('')}catch(e){}
 (L.get('cmi.suspend_data')||'').split(',').forEach(x=>{if(x!==''&&B.slides[+x])seen.add(+x)});const st0=L.get('cmi.core.lesson_status');xong=st0==='completed'||st0==='passed';if(!xong)L.set('cmi.core.lesson_status','incomplete');
 function hoanThanh(){if(!xong){xong=true;L.set('cmi.core.lesson_status','completed');L.com()}}
-function dong(){if(het)return;het=true;let s=Math.floor((Date.now()-T0)/1000),z=n=>String(n).padStart(2,'0');L.set('cmi.core.session_time',z(Math.floor(s/3600))+':'+z(Math.floor(s/60)%60)+':'+z(s%60));L.com();try{A&&A.LMSFinish('')}catch(e){}}
+function dong(){if(het)return;het=true;let s=Math.floor((Date.now()-T0)/1000),z=n=>String(n).padStart(2,'0');L.set('cmi.core.exit','suspend');L.set('cmi.core.session_time',z(Math.floor(s/3600))+':'+z(Math.floor(s/60)%60)+':'+z(s%60));L.com();try{A&&A.LMSFinish('')}catch(e){}}
 addEventListener('pagehide',dong);
 // Một "màn" là slide gốc hoặc một lớp đang mở: có vật, âm thanh và đồng hồ riêng.
 let i=-1,goc=null,mo=[],last=0,quay=false,cc=false,vong=0;const TT={},BIEN=Object.assign({},B.bien||{});
@@ -46,7 +46,7 @@ function dungMan(q,id){const m={id,q,t:0,xong:false,t_:q.t||[]};m.t=0;const h=do
   if(d.classList.contains('bam')){d.tabIndex=0;d.setAttribute('role','button');
    const k=()=>{const s=tt(o.id),n=i;if(s==='Disabled'||s==='Hidden')return;if(o.st&&o.st.Selected){if(s==='Selected')dat(o.id,'Normal');else if(s==='Normal'||s==='Visited')dat(o.id,'Selected')}else if(o.st&&o.st.Visited&&s==='Normal')dat(o.id,'Visited');
      for(const x of o.t||[])if(x.ev==='OnClick'){lam(x,m);if(i!==n)return}ve()};
-   d.onclick=k;d.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();k()}};
+   d.onclick=k;d.onkeydown=ev=>{if(mo.some(x=>x.q.modal)&&!mo.includes(m))return;if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();k()}};
    d.onpointerover=()=>{if(e.re)return;e.re=true;hinh(e);const a=o.st&&o.st.Hover&&o.st.Hover.snd;if(a)new Audio(a).play().catch(()=>{});(o.t||[]).forEach(x=>x.ev==='OnMouseHover'&&lam(x,m))};
    d.onpointerleave=()=>{e.re=e.nhan=false;hinh(e)};d.onpointerdown=()=>{e.nhan=true;hinh(e)};d.onpointerup=()=>{e.nhan=false;hinh(e)}}
   return e});m.els.forEach(hinh);
@@ -54,8 +54,8 @@ function dungMan(q,id){const m={id,q,t:0,xong:false,t_:q.t||[]};m.t=0;const h=do
 function tatMan(m){m.aus.forEach(a=>a.pause());m.hop.remove()}
 const gocDung=()=>mo.some(m=>m.q.dung);
 function moLop(id){const q=(B.slides[i].lop||[]).find(l=>l.id===id);if(!q)return;if(mo.some(m=>m.id===id))dongLop(id);if(q.mot)[...mo].forEach(m=>dongLop(m.id));
- const m=dungMan(q,id);if(q.nen)m.hop.style.background=q.nen;if(q.modal){const c=document.createElement('div');c.className='chan';m.hop.prepend(c)}$('san').append(m.hop);mo.push(m);m.dh=0;if(q.dung)goc.aus.forEach(a=>a.pause());chayT(m,'OnStart');ve();phat(true)}
-function dongLop(id){const k=mo.findIndex(m=>m.id===id);if(k<0)return;const[m]=mo.splice(k,1);tatMan(m);ve();if(goc.dh<goc.q.dur&&!goc.nghi)phat(true)}
+ const m=dungMan(q,id);if(q.nen)m.hop.style.background=q.nen;if(q.modal){const c=document.createElement('div');c.className='chan';m.hop.prepend(c)}$('san').append(m.hop);mo.push(m);m.dh=0;if(q.dung)goc.aus.forEach(a=>a.pause());chayT(m,'OnStart');const nut=m.els.find(e=>e.d.tabIndex===0);m.tu=document.activeElement;if(q.modal&&nut)nut.d.focus({preventScroll:true});ve();phat(true)}
+function dongLop(id){const k=mo.findIndex(m=>m.id===id);if(k<0)return;const[m]=mo.splice(k,1);tatMan(m);if(m.tu&&m.tu.isConnected)m.tu.focus({preventScroll:true});ve();if(goc.dh<goc.q.dur&&!goc.nghi)phat(true)}
 function di(n){if(!B.slides[n])return;i=n;const s=B.slides[n];if(goc)tatMan(goc);mo.forEach(tatMan);mo=[];$('san').innerHTML='';$('san').style.background=s.nen;
  goc=dungMan(Object.assign({moi:true},s),-1);goc.dh=0;$('san').append(goc.hop);seen.add(n);L.set('cmi.core.lesson_location',n);L.set('cmi.suspend_data',[...seen].join(','));if(seen.size===B.slides.length)hoanThanh();else L.com();
  $('lui').hidden=s.prev==null;$('tiep').hidden=s.next==null;$('tua').max=s.dur;$('tua').disabled=!s.seek;$('tua').style.visibility=P.seek?'':'hidden';$('bcc').hidden=![s,...(s.lop||[])].some(q=>q.snd.some(z=>z.cc));
@@ -66,12 +66,16 @@ function ve(){if(!goc)return;[goc,...mo].forEach(veMan);let c='';if(cc)[goc,...m
 let chay=false;
 function phat(v){chay=v;$('choi').textContent=v?'❚❚':'▶';last=performance.now();[goc,...mo].forEach(m=>{if(!v)m.aus.forEach(a=>a.pause())});if(v&&!quay){quay=true;requestAnimationFrame(nhip)}}
 function buoc(m,dt){if(m.xong)return false;const D=m.q.dur,cu=m.dh;m.dh=Math.min(D,cu+dt);
- m.aus.forEach(a=>{const on=m.dh>=a.q.s&&m.dh<a.q.s+a.q.d;if(on&&a.paused&&!a.ended){a.currentTime=(m.dh-a.q.s)/1000;a.play().catch(()=>{})}});
+ m.aus.forEach(a=>{const on=m.dh>=a.q.s&&m.dh<a.q.s+a.q.d;if(on&&a.paused&&!a.ended){a.currentTime=(m.dh-a.q.s)/1000;a.play().catch(e=>{if(e.name==='NotAllowedError')choBam()})}});
  const n=i;for(const x of m.moc)if(x.luc>=cu&&x.luc<m.dh){lam(x,m);if(i!==n)return false}
  if(m.dh>=D){m.xong=true;chayT(m,'OnEnd');if(i!==n)return false;if(m!==goc&&m.q.tat)dongLop(m.id);return false}return true}
-function nhip(n){quay=false;if(!chay)return;const dt=n-last;last=n;const s=i;let con=false;for(const m of[goc,...mo]){if(m===goc&&gocDung())continue;if(m!==goc&&!mo.includes(m))continue;con=buoc(m,Math.max(0,dt))||con;if(i!==s)break}
- ve();if(chay&&(con||i!==s||[goc,...mo].some(m=>!m.xong&&!(m===goc&&gocDung())))){if(!quay){quay=true;requestAnimationFrame(nhip)}}else if(chay)phat(false)}
+// Trình duyệt chặn tự phát tiếng khi người học chưa bấm gì: đứng đồng hồ lại, chờ bấm
+function choBam(){if(!$('bat').hidden)return;phat(false);if(!mo.length)keo(0);$('bat').hidden=false;$('bat').focus();ve()}
+const dungGoc=()=>gocDung()||goc.nghi;
+function nhip(n){quay=false;if(!chay)return;const dt=n-last;last=n;const s=i;let con=false;for(const m of[goc,...mo]){if(m===goc&&dungGoc())continue;if(m!==goc&&!mo.includes(m))continue;con=buoc(m,Math.max(0,dt))||con;if(i!==s)break}
+ ve();if(chay&&(con||i!==s||[goc,...mo].some(m=>!m.xong&&!(m===goc&&dungGoc())))){if(!quay){quay=true;requestAnimationFrame(nhip)}}else if(chay)phat(false)}
 function keo(x){goc.dh=Math.min(x,goc.q.dur);goc.xong=goc.dh>=goc.q.dur;goc.aus.forEach(a=>{a.pause();a.currentTime=Math.max(0,(goc.dh-a.q.s)/1000)})}
+$('bat').onclick=()=>{$('bat').hidden=true;goc.nghi=false;phat(true)};
 $('choi').onclick=()=>{if(chay){goc.nghi=true;phat(false)}else{goc.nghi=false;if(goc.xong&&!mo.some(m=>!m.xong))return di(i);phat(true)}};$('lai').onclick=()=>di(i);
 $('tua').oninput=e=>{const c=chay;phat(false);keo(+e.target.value);ve();if(c&&!goc.xong)phat(true)};$('bcc').onclick=()=>{cc=!cc;$('bcc').setAttribute('aria-pressed',cc);ve()};
 $('lui').onclick=()=>di(B.slides[i].prev);$('tiep').onclick=()=>di(B.slides[i].next);$('bmuc').onclick=()=>{$('muc').hidden=!$('muc').hidden};$('btt').onclick=()=>{$('tt').hidden=!$('tt').hidden};

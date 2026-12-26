@@ -1,6 +1,6 @@
 # pptx-to-story
 
-Bộ công cụ dựng bài giảng Articulate Storyline từ PowerPoint: đưa vào PPT, kịch bản, ảnh, giọng đọc và template của môn, nhận về file `.story` cùng gói SCORM 1.2, chữ và hình hiện đúng lúc giọng đọc nhắc tới. Không cần mở Storyline trong lúc dựng.
+Bộ công cụ dựng bài giảng Articulate Storyline từ PowerPoint: đưa vào PPT, kịch bản, ảnh, giọng đọc và template của môn, nhận về file `.story` cùng gói SCORM 1.2, chữ và hình hiện theo lúc giọng đọc nhắc tới. Không cần mở Storyline trong lúc dựng.
 
 > **Đọc trước khi dùng.** Chưa ai mở thử file `.story` do công cụ này tạo ra trong Storyline 360. File đã qua hai bộ kiểm cấu trúc và chạy được trong trình duyệt, nhưng điều đó không chứng minh Storyline mở được. Trước khi nộp, hãy mở `.story` bằng máy có Storyline, xem lại và publish từ đó.
 
@@ -36,14 +36,14 @@ Thư mục đầu vào của một bài:
 | Tên | Bắt buộc | Là gì |
 |---|---|---|
 | `ppt.pptx` | có | Quyết định số slide và nội dung |
-| `T_<môn>.story` | có | Template của môn, ví dụ `T_DL10.story`. **Kho này không kèm template**, bạn dùng template của đơn vị mình |
+| `T_<môn>.story` | có | Template của môn, ví dụ `T_DL10.story`. **Kho này không kèm template của môn nào** (file `template.story` trong `bo_sua/assets/` chỉ là bài trắng để tự kiểm), bạn dùng template của đơn vị mình |
 | `hinh_anh/` | có | Ảnh thiết kế gửi. Tên có số slide: `slide5_1.png`, `Slide 5.2.png` |
 | `giong/` | có | Giọng đọc. Tên có số slide: `Slide5.mp3`. Một slide nhiều file: `Slide5_a.mp3`, `Slide5_b.mp3` |
 | `kich_ban.docx` | nên có | Lời giảng từng slide. Có thì phụ đề đúng chữ, đúng dấu câu |
 | `player_cam.xml`, `player_xanhduong.xml`, `player_xanhla.xml` | không | Màu thanh điều khiển theo môn. Không có thì giữ màu của template |
-| `nguon_anh_goc.csv` | không | Cột 2 là tên ảnh, cột 3 là nguồn |
+| `nguon_anh_goc.csv` | không | Cột 2 là tên ảnh, cột 3 là nguồn. Có cột "CHÚ THÍCH ẢNH" thì dùng làm chú thích và để phát hiện ảnh đánh nhầm số slide |
 
-Lần chạy đầu công cụ đọc PPT, ghi `ke_hoach.json` (bản nháp của bài) và liệt kê mục "CẦN XEM LẠI". Sửa file đó cho đúng rồi chạy lại đúng lệnh cũ. Cách sửa: [KE_HOACH.md](KE_HOACH.md).
+Lần chạy đầu công cụ đọc PPT, ghi `ke_hoach.json` (bản nháp của bài) và liệt kê mục "CẦN XEM LẠI". Danh sách này cũng nằm ở `can_xem_lai` đầu file: xử lý xong mục nào thì xoá mục đó, xoá hết công cụ mới dựng bản chính. Sau đó chạy lại đúng lệnh cũ. Cách sửa: [KE_HOACH.md](KE_HOACH.md).
 
 Kết quả: `<mã>.story`, `<mã>_SCORM.zip`, `<mã>_GIONG.txt` (giây hiện của từng khối, chỗ nào khớp lời, chỗ nào chỉ ước chừng), `<mã>_NGUON_ANH.xlsx`, `<mã>_BAO_CAO.txt`, `xem_truoc/` (ảnh từng slide và từng bảng nổi).
 
@@ -52,8 +52,8 @@ Thử nhanh: `python3 vi_du/tao_bai_mau.py /tmp/thu SH10`, chép template Sinh 1
 ## Làm được gì
 
 - Tạo nháp từ PPT: chữ, ảnh, bảng về đúng slide; ghép ảnh thiết kế gửi vào chỗ của nó; sửa lỗi gõ thường gặp.
-- Tự dàn trang theo font và màu của môn. Chật quá thì báo, không tự thu nhỏ chữ.
-- Tự nghe giọng đọc tiếng Việt ngay trên máy (không gửi đi đâu), khớp lúc hiện của từng khối, thêm phụ đề. Phát hiện file giọng nhầm slide, hỏng, đọc thiếu hoặc thừa.
+- Tự dàn trang theo font và màu của môn. Chữ tràn hay slide quá chật thì **dừng** và liệt kê chỗ phải sửa, không tự thu nhỏ chữ.
+- Tự nghe giọng đọc tiếng Việt ngay trên máy (không gửi đi đâu), đặt lúc hiện của từng khối theo lời đọc, thêm phụ đề. Chỗ khớp yếu được ghi riêng để người nghe lại. Phát hiện file giọng nhầm slide, hỏng, đọc thiếu hoặc thừa.
 - Câu trắc nghiệm một hoặc nhiều đáp án, nút mở bảng nổi (layer). Chạy thử tự bấm hết các đáp án.
 - SCORM được đọc ra từ chính file `.story`, có lệnh đối chiếu.
 - Sửa một file `.story` có sẵn mà không phải dựng lại: xem [HUONG_DAN.md](HUONG_DAN.md).
@@ -69,10 +69,12 @@ Môn hoặc lớp khác: [THEM_MON.md](THEM_MON.md).
 ## Chưa làm được
 
 - Bản nháp chỉ đúng nội dung, **chưa chắc đẹp**. PPT vẽ bảng, sơ đồ bằng ô chữ rời thì phải viết lại thành bảng trong kế hoạch.
+- Hình vẽ tô ảnh trong PPT (Canva hay xuất kiểu này, có khi là cả một câu chữ) không tự đưa vào bài. Công cụ trích ra thư mục `can_xem/` và báo; bạn mở ra, là chữ thì gõ lại.
+- Bảng hiện cả bảng một lần, không hiện từng hàng theo lời đọc. Muốn hiện dần thì tách thành nhiều khối.
 - Biểu đồ và SmartArt trong PPT: công cụ báo, bạn chụp thành ảnh.
 - Kéo thả, điền từ, chấm điểm bằng Results slide: chưa dựng được. Bài có sẵn những thứ này thì gói SCORM do công cụ xuất sẽ thiếu, báo cáo ghi rõ; hãy publish bằng Storyline.
 - Công thức nhiều tầng (phân số, căn, ma trận): dùng ảnh.
-- Điểm trắc nghiệm không gửi lên LMS. SCORM chỉ báo đã học xong hay chưa.
+- Điểm trắc nghiệm không gửi lên LMS. SCORM chỉ báo đã học xong hay chưa, và tính là xong khi mọi slide đã được mở, **kể cả khi chưa nghe hết hoặc chưa trả lời câu hỏi**. Chưa thử trên LMS thật.
 
 ## Nguồn gốc
 

@@ -81,7 +81,16 @@ def ds_doan(e):
 
 def chu_cua(e):
     p = con(e, "plain")
+    if (p is None or not p.text) and con(e, "stateLst") is not None:       # vật có trạng thái: chữ nằm ở trạng thái Normal
+        p = next((q for x in hinh_trang_thai(e) for q in [con(x, "plain")] if q is not None and q.text), None)
     return (p.text or "").replace("\r\n", "\n").replace("\r", "\n") if p is not None else ""
+
+
+def hinh_trang_thai(e):
+    """Các hình có chữ riêng nằm trong những trạng thái (Normal, Hover,...) của một vật."""
+    d = con(e, "stateLst")
+    return [x for s in (d if d is not None else []) if isinstance(s.tag, str) for x in (con(s, "shapeLst") if con(s, "shapeLst") is not None else [])
+            if isinstance(x.tag, str) and con(x, "text") is not None and con(x, "text").text]
 
 
 def o_bang(e):

@@ -37,7 +37,7 @@ from pathlib import Path
 
 from doc_story import la_cau_hoi
 from story_io import Goi, LoiStory, chay, con, ds_slide, nhan_ban, sap_xep, ten_the, tim_slide, xoa_slide
-from story_vat import (chu_mac_dinh, chu_o, dat_chu_o, khoi_o, kieu_manh, o_bang, chu_cua, chu_de, con_cua, dat_chu, dat_do_dai, dat_ghi_chu, dat_khung, dat_moc, dat_moc_doan, dat_nhay, dat_tieu_de_player, dich_nhay,
+from story_vat import (chu_mac_dinh, chu_o, dat_chu_o, khoi_o, kieu_manh, o_bang, chu_cua, chu_de, con_cua, hinh_trang_thai, dat_chu, dat_do_dai, dat_ghi_chu, dat_khung, dat_moc, dat_moc_doan, dat_nhay, dat_tieu_de_player, dich_nhay,
                        do_dai, do_mp3, doc_phu_de, doi_anh, don_media, ds_doan, ds_trigger, ds_vat, giu_den_het, hop_cua, huong_nut, khoi_cua, khung_slide, kieu_chu,
                        loi_giang, lop, media_dang_dung, moc, so_doan, ten_vat, them_loi_giang, them_nhay, tieu_de_player, tim_vat, xoa_vat)
 
@@ -48,6 +48,12 @@ VIEC = {  # tên việc: (trường bắt buộc, trường tuỳ chọn)
     "o_bang": ({"slide", "vat", "hang", "cot", "text"}, set()),
     "audio": ({"slide", "file"}, {"phu_de", "am_luong", "loi_tu", "loi_thoai"}), "dai": ({"slide", "ms"}, set()), "xoa": ({"slide", "vat"}, set()), "xoa_slide": ({"slide"}, set()),
     "nhan_ban": ({"slide"}, {"sau", "ten"})}
+
+
+def chi_so(t):
+    """Cho phép viết H_2_O, m^2^ như trong ke_hoach.json: đổi sang ký pháp $...$ của bo_cuc. Phần đã nằm trong $...$ giữ nguyên."""
+    p = re.split(r"(\$[^$]*\$)", str(t))
+    return "".join(x if x[:1] == "$" else re.sub(r"(?<!\\)([_^])([^_^\s]{1,12})\1", lambda m: '$%s{"%s"}$' % (m[1], m[2]), x) for x in p)
 
 
 def gon(s, n=50):
@@ -115,7 +121,7 @@ class Sua:
                     hoi.append("slide %s" % s.so if not s.ngan_hang else "ngân hàng câu hỏi \"%s\"" % (s.ten or s.file))
                 continue
             for _, chua in lop(goc) if e is None else [("", None)]:
-                cho = [(x, None, None) for x in (ds_vat(chua) if e is None else [e]) if tim in chu_cua(x).replace("\u00a0", " ")]
+                cho = [(x, None, None) for y in (ds_vat(chua) if e is None else [e]) for x in [y] + hinh_trang_thai(y) if tim in chu_cua(x).replace("\u00a0", " ")]
                 cho += [(x, (h, c), o) for x in (ds_vat(chua) if e is None else [e]) for h, c, o in o_bang(x) if tim in chu_o(o).replace("\u00a0", " ")]
                 for x, vt, o in cho:
                     khoi, k = khoi_cua(x) if o is None else khoi_o(o), 0
@@ -152,7 +158,7 @@ class Sua:
         goc = self.goi.sua(sl.part)
         k, cu, o = self.D.kieu_cu(goc, e, chu_de(self.goi, goc)), chu_cua(e), hop_cua(e)
         bang = dict(self.D.bang_font(chu_de(self.goi, goc)), _v=k["font"])
-        kq = dan_chu(v["text"], "_v", bang, o[2] - o[0] - 2 * k["le"][0], k["mau"], k["can"], k["gian"])
+        kq = dan_chu(chi_so(v["text"]), "_v", bang, o[2] - o[0] - 2 * k["le"][0], k["mau"], k["can"], k["gian"])
         if kq["loi"]:
             raise LoiStory("; ".join(kq["loi"]))
         self.canh += ["slide %s, %s: %s" % (sl.so, ten_vat(e), c) for c in kq["canh"]]
@@ -181,7 +187,7 @@ class Sua:
         cao = [float(x.get("height")) for t in e.iter() if ten_the(t) == "rows" for x in t if isinstance(x.tag, str)]
         le = next((x for x in o.iter() if ten_the(x) == "margins"), None)
         le = [float(le.get(k) or 0) if le is not None else 4 for k in "ltrb"]
-        kq = dan_chu(v["text"], "_v", dict(self.D.bang_font(cd), _v={k: f[k] for k in ("ten", "pt", "dam", "nghieng")}), rong[int(v["cot"]) - 1] - le[0] - le[2])
+        kq = dan_chu(chi_so(v["text"]), "_v", dict(self.D.bang_font(cd), _v={k: f[k] for k in ("ten", "pt", "dam", "nghieng")}), rong[int(v["cot"]) - 1] - le[0] - le[2])
         if kq["loi"]:
             raise LoiStory("; ".join(kq["loi"]))
         moi = copy.deepcopy(kq["khoi"])
@@ -395,6 +401,16 @@ class Sua:
             elif ten_suong(s.ten):
                 self.canh.append("slide %s \"%s\": không thấy dòng nào là tiêu đề, giữ tên cũ. Đặt tay bằng việc ten_slide" % (s.so, s.ten))
 
+    def noi_lai(self, ke):
+        """Nút (ví dụ nút Bắt đầu ở bìa) còn trỏ tới slide vừa xoá thì cho trỏ tới slide đứng sau nó."""
+        for s in ds_slide(self.goi) if ke else []:
+            for c, _, d in ds_trigger(self.goi.cay(s.part)):
+                x = dich_nhay(d)
+                if x in ke and ke[x] is not None:
+                    self.goi.sua(s.part)
+                    dat_nhay(d, ke[x].g)
+                    self.ghi(s, "nút %s: slide đã xoá -> \"%s\"" % (ten_vat(c), ke[x].ten))
+
     def nut_tuong_doi(self, chon):
         ds = ds_slide(self.goi)                        # danh sách sau khi đã thêm, xoá slide
         so = {x.g.lower(): x.so for x in ds}
@@ -489,10 +505,13 @@ def main():
             if not dat_tieu_de_player(goi, a.tieu_de):
                 raise LoiStory("file này không có ô tiêu đề khung phát")
             S.ghi(None, "tiêu đề khung phát: \"%s\" -> \"%s\"" % (cu or "(theo tên file)", a.tieu_de))
+        ds_cu, bo = ds_slide(goi), {x.part for x in S.xoa_sau}
+        ke = {x.g.lower(): next((y for y in ds_cu[i + 1:] + ds_cu[:i][::-1] if y.part not in bo), None) for i, x in enumerate(ds_cu) if x.part in bo}
         for x in S.xoa_sau:
             xoa_slide(goi, x)
         if a.nut:
             S.nut_tuong_doi(chon)
+        S.noi_lai(ke)
         for x in S.nhat_ky:
             print("  " + x)
         for x in S.canh:

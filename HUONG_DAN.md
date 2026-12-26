@@ -12,7 +12,7 @@
 
 1. Kiểm đầu vào: PPT, template, ảnh, giọng, kế hoạch. Thiếu thì dừng.
 2. Dựng lần 1 để lấy ảnh thu nhỏ. Dựng lần 2, gắn giọng và phụ đề, xuất SCORM.
-3. Soát cấu trúc bằng hai bộ kiểm viết độc lập, rồi mở gói bằng .NET Packaging (tải PowerShell ở lần đầu).
+3. Soát cấu trúc bằng hai bộ kiểm viết độc lập, rồi mở gói bằng .NET Packaging (PowerShell do `cai_dat.sh` tải).
 4. Kiểm font, lỗi chính tả thường gặp, so chữ với PPT.
 5. Đối chiếu SCORM với `.story`, chạy hết bài trong trình duyệt, bấm thử mọi đáp án và bảng nổi.
 6. Chép kết quả. Có bước hỏng thì dừng, không chép gì.
@@ -50,6 +50,8 @@ bash sua.sh DL10B07.story <thư mục kết quả> viec.json ppt.pptx
 | Xoá vật, xoá slide, nhân bản slide | `{"lam":"xoa","slide":5,"vat":"#9"}`, `{"lam":"xoa_slide","slide":10}`, `{"lam":"nhan_ban","slide":7,"sau":7}` |
 
 Số slide và `#số` luôn tính theo file trước khi sửa. Xoá hoặc nhân bản slide thì nút tới, lùi được nối lại. Danh sách đầy đủ ở đầu file `bo_sua/scripts/sua_story.py`.
+
+Chữ trong đáp án trắc nghiệm và nút có nhiều trạng thái thì sửa bằng `thay`. `chu` và `o_bang` hiểu `**đậm**`, `H_2_O`, `m^2^` và công thức `$...$`.
 
 `thay` lấy kiểu chữ của ký tự đầu tiên bị thay. Cụm chữ có cả đậm lẫn thường thì dùng `chu`.
 

@@ -112,5 +112,9 @@ if len(sys.argv)>3:
     import subprocess
     g0=set(subprocess.run([sys.executable,__file__,sys.argv[3],sys.argv[2]],capture_output=True,text=True).stdout.splitlines());cu=[x for x in L if x in g0]
     L=[x for x in L if x not in g0]
-    if cu:print('Có sẵn từ trước (template hoặc bản trước khi sửa), không phải lỗi mới:',*cu,sep='\n  ')
+    if cu:
+        import collections
+        D=collections.defaultdict(list)
+        for x in cu:D[re.sub(r'(sai bytes) .*',r'\1',x)].append(x)
+        print('Có sẵn từ trước (template hoặc bản trước khi sửa), không phải lỗi mới:',*[k if len(v)==1 else f'{k}: {len(v)} chỗ' for k,v in D.items()],sep='\n  ')
 print(len(SL),'slide,',len(N),'file.',('KHÔNG LỖI' if not L else f'{len(L)} LỖI'));print('\n'.join(L));sys.exit(bool(L))

@@ -1,7 +1,7 @@
 // thu_quiz.js <thư mục gói đã giải nén> <ke_hoach.json>: bấm thật vào từng câu trắc nghiệm và từng nút mở bảng nổi, so với đáp án trong kế hoạch
 const {chromium}=require(process.env.PLAYWRIGHT||'playwright');const [,,D,KH]=process.argv;
 const K=JSON.parse(require('fs').readFileSync(KH,'utf8').replace(/^\uFEFF/,'')).slide;
-(async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files'],executablePath:process.env.CHROME||undefined});const p=await b.newPage({viewport:{width:1112,height:724}});const E=[];let n=0;
+(async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required'],executablePath:process.env.CHROME||undefined});const p=await b.newPage({viewport:{width:1112,height:724}});const E=[];let n=0;
 p.on('pageerror',e=>E.push('JS '+e.message));await p.goto('file://'+D+'/index.html');await p.waitForTimeout(300);
 const vao=async i=>{await p.evaluate(i=>{XEM.di(i);XEM.cuoi()},i);await p.waitForTimeout(40)};
 const lop=()=>p.evaluate(()=>XEM.lop());

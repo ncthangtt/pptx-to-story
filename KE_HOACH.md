@@ -16,6 +16,7 @@ Gõ sai tên trường, thiếu ảnh, thiếu đáp án, bảng lệch cột th
 | `template` | không | Tên file template, khi thư mục có nhiều file `T_*.story` |
 | `nguon_anh` | không | `{"slide5_1.png": "Wikimedia Commons"}`, đi vào file Excel nguồn ảnh |
 | `giong` | không | `false` nếu cả bài cố ý không có giọng |
+| `can_xem_lai` | không | Việc phải xem do bản nháp ghi ra. Còn mục nào thì công cụ chưa dựng bản chính |
 | `ghi_chu` | không | Ghi gì cũng được, công cụ bỏ qua. Dùng được ở mọi cấp |
 
 ## Các kiểu slide
@@ -40,6 +41,7 @@ Trường dùng được cho mọi slide:
 | `so` | Số đứng trước tiêu đề |
 | `con` | `true`: thụt vào một cấp trong mục lục |
 | `giong` | Tên file giọng (hoặc danh sách) nếu tên file không có số slide. `false`: slide này không có giọng |
+| `giong_du` | `true`: đã nghe lại, chấp nhận giọng khác kịch bản hoặc đọc thiếu |
 | `loi_thoai` | Lời giảng của slide, thắng kịch bản |
 | `ngoai_ppt` | `true`: slide không có trên PPT. Số slide PPT vẫn được so đúng, và số trong tên file giọng vẫn tính theo PPT |
 
@@ -47,7 +49,7 @@ Trường dùng được cho mọi slide:
 
 ## Khối
 
-Slide `noi_dung` gồm một đến bảy khối, mỗi khối là một thẻ, hiện lần lượt. Công cụ tự xếp hàng, cột và chọn cách ít chật nhất.
+Slide `noi_dung` nên có một đến bảy khối, mỗi khối là một thẻ, hiện lần lượt. Công cụ tự xếp hàng, cột và chọn cách ít chật nhất.
 
 | Trường | Ý nghĩa |
 |---|---|
@@ -72,6 +74,7 @@ Một khối có cả `chu` và `anh` thì chữ và ảnh nằm chung một th�
 | `~nhấn~` | đậm và tô màu nhấn |
 | `H_2_O` | số 2 nhỏ, ở dưới |
 | `10^3^ m` | số 3 nhỏ, ở trên |
+| **Dấu phải đủ cặp** | Mở mà quên đóng thì công cụ dừng và chỉ chỗ |
 | `\\_` `\\^` `\\~` `\\*` | chính ký tự đó (trong JSON phải gõ hai dấu `\`) |
 
 ## Trắc nghiệm
@@ -86,7 +89,7 @@ Một khối có cả `chu` và `anh` thì chữ và ảnh nằm chung một th�
 ```
 
 - Hai đến sáu đáp án. Không cần gõ "A.", "B.".
-- Một đáp án: bấm là biết đúng sai ngay. Nhiều đáp án (`"dung": ["A", "C"]`): chọn xong bấm "Kiểm tra". Câu chỉ có một đáp án đúng mà vẫn muốn kiểu này thì thêm `"nhieu": true`.
+- Một đáp án: bấm là biết đúng sai ngay, sai thì chọn lại được, đúng rồi thì khoá. Nhiều đáp án (`"dung": ["A", "C"]`): chọn xong bấm "Kiểm tra". Câu chỉ có một đáp án đúng mà vẫn muốn kiểu này thì thêm `"nhieu": true`.
 - `anh` và `chu_thich`: hình bên phải câu hỏi.
 - Câu nào có trong kịch bản mà không có trên PPT thì nằm ở `goi_y_trac_nghiem.json`. Muốn dùng thì chép vào `slide`. Câu chưa có `dung` thì phải điền, công cụ không đoán.
 
@@ -98,9 +101,11 @@ Thêm `lop` vào slide `noi_dung`: mỗi mục là một nút ở đáy slide, b
 "lop": [{"nut": "Nước ngầm là gì?", "chu": "Nước mưa thấm xuống đất, đọng lại trong các lớp đất đá."}]
 ```
 
-Mỗi mục có `nut`, `chu` hoặc `anh`, thêm được `tieu_de`, `chu_thich`, và `moc` cho lúc nút hiện ra. Lời đọc của slide vẫn chạy tiếp khi bảng nổi mở.
+Mỗi mục có `nut`, `chu` hoặc `anh`, thêm được `tieu_de`, `chu_thich`, và `moc` cho lúc nút hiện ra. Lời đọc của slide tạm dừng khi bảng nổi mở, đóng lại thì đọc tiếp.
 
 ## Khi công cụ báo
+
+Chữ tràn, slide chật và nhãn quá dài làm công cụ dừng. Muốn xem hình trước khi sửa thì chạy với `NHAP=1`.
 
 | Báo | Làm gì |
 |---|---|
@@ -109,3 +114,6 @@ Mỗi mục có `nut`, `chu` hoặc `anh`, thêm được `tieu_de`, `chu_thich`
 | `NÊN SẮP LẠI TAY` | PPT vẽ bảng hoặc sơ đồ bằng ô chữ rời. Mở PPT, viết lại thành `bang` |
 | `THIẾU ẢNH` | Xin ảnh, đặt đúng tên. Tên `THIEU_...` là chỗ PPT để trống |
 | `giọng chỉ khớp 30% lời giảng` | Thường là nhầm file. Nghe lại; đúng là file đó thì ghi lời thật vào `loi_thoai` |
+| `giọng mới đọc 34% lời giảng` | Thiếu một file giọng của slide, hoặc giọng thu trước khi kịch bản đổi. Chấp nhận thì ghi `"giong_du": true` |
+| `CÓ THỂ CẢ BỘ ẢNH LỆCH SỐ` | Thiết kế đánh số theo bản PPT cũ. Mở từng ảnh, sửa tên ảnh trong kế hoạch cho đúng slide |
+| `N giây đầu chỉ có tiêu đề` | Thêm `moc` cho khối đầu, hoặc thêm một khối mở đầu |

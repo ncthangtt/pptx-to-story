@@ -6,12 +6,12 @@ Việc: dựng `.story` và SCORM từ PPT, kịch bản, ảnh, giọng đọc,
 
 1. `bash cai_dat.sh` (một lần mỗi máy, cần github.com, pypi.org, npm).
 2. Xếp file người dùng gửi vào một thư mục đầu vào **ngoài kho này**: `ppt.pptx`, `kich_ban.docx`, `hinh_anh/`, `giong/`, `T_<môn>.story`, `player_*.xml` nếu có. Bảng tên file ở README.md. Đổi tên file cho đúng, không sửa nội dung file.
-3. Mã bài có dạng `<môn><lớp>B<số bài>`, ví dụ `DL10B07`. Môn: HH, VL, LS, SH, DL, TO, TA. Không có tên bài trong danh sách `mon/mon.json` thì đọc THEM_MON.md.
+3. Mã bài có dạng `<môn><lớp>B<số bài>`, ví dụ `DL10B07`. Môn: HH, VL, LS, SH, DL, TO, TA. Môn và lớp không có trong `mon/mon.json` thì đọc THEM_MON.md.
 4. `bash lam.sh <mã> <đầu vào> <kết quả>`. Lần đầu lệnh ghi `ke_hoach.json` rồi dừng (mã thoát 3).
-5. Đọc hết mục "CẦN XEM LẠI". So kế hoạch với ảnh chụp từng slide PPT. Sửa `ke_hoach.json` theo KE_HOACH.md: bảng vẽ bằng ô rời viết lại thành `bang`, ảnh đúng khối, chú thích đúng ảnh, tách khối cho vừa.
+5. Xử lý từng mục trong `can_xem_lai` ở đầu `ke_hoach.json`, xong mục nào xoá mục đó. Không xoá cả danh sách khi chưa xem. Mở các ảnh trong `can_xem/`: là chữ thì gõ lại vào kế hoạch. So kế hoạch với ảnh chụp từng slide PPT. Sửa `ke_hoach.json` theo KE_HOACH.md: bảng vẽ bằng ô rời viết lại thành `bang`, ảnh đúng khối, chú thích đúng ảnh, tách khối cho vừa.
 6. Chạy lại lệnh ở bước 4. Báo thiếu ảnh hoặc giọng thì chuyển nguyên danh sách cho người dùng để họ xin thiết kế. Chỉ dùng `NHAP=1` khi họ muốn xem trước.
 7. **Mở từng ảnh trong `xem_truoc/` ra xem**, cả `lop_*.png`. Bộ kiểm không thấy được ảnh che chữ, ảnh sai nội dung hay bố cục xấu. Sửa kế hoạch và chạy lại tới khi ổn.
-8. Đọc `_GIONG.txt`: dòng "ước" và "XEM LẠI" cần người nghe lại. Muốn ép một khối hiện đúng cụm từ thì thêm `"moc"`.
+8. Đọc `_GIONG.txt`: dòng "đoán", "ước" và "XEM LẠI" cần người nghe lại. Muốn ép một khối hiện đúng cụm từ thì thêm `"moc"`.
 
 ## Quy tắc
 

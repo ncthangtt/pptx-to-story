@@ -1,6 +1,6 @@
 """Tạo bản nháp kế hoạch từ PPTX: python3 nhap.py <thư mục đầu vào> <mã bài> [mã môn] [--de-len]
 Đọc ppt.pptx, hinh_anh/, giong/, kich_ban.docx, rồi ghi ke_hoach.json. Mọi chữ, bảng, ảnh trên PPT đều được xếp vào đúng slide; thứ nào bỏ qua thì in ra."""
-import sys,os,re,io,json,hashlib,collections
+import sys,os,re,io,json,hashlib,collections,unicodedata
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from pptx import Presentation
 from pptx.util import Emu
@@ -75,6 +75,11 @@ def vat(slide,W,H):
                 try:anh=x.image.blob
                 except Exception:anh=None
             if anh:o.append(V('anh',*P,blob=anh,sha=hashlib.sha1(anh).hexdigest(),alt=(x._element.xpath('.//p:cNvPr/@descr') or [''])[0]));continue
+            to=x._element.xpath('./p:spPr/a:blipFill/a:blip/@r:embed') if x.shape_type!=13 else []
+            if to:                                      # hình vẽ được tô bằng ảnh (Canva hay xuất kiểu này): nhiều khi là cả một dòng chữ
+                try:b=x.part.related_part(to[0]).blob
+                except KeyError:b=None
+                if b:o.append(V('to',*P,blob=b,sha=hashlib.sha1(b).hexdigest()))
             if x.has_text_frame and x.text_frame.text.strip():
                 ps=[p for p in x.text_frame.paragraphs if p.text.strip()];sz=[r.font.size.pt for p in ps for r in p.runs if r.font.size and r.text.strip()];dam=[bool(r.font.bold) for p in ps for r in p.runs if r.text.strip()]
                 dc=bool(dam) and all(dam);z=x.text_frame.text.strip()
@@ -101,6 +106,59 @@ def ten_anh(D,n):
         m=re.match(r'\s*(?:s[lide]{2,5}|trang|hình|hinh|anh|ảnh)?[ _.-]*(\d+)',os.path.splitext(f)[0],re.I);i=int(m[1]) if m else 0
         (o[i] if 1<=i<=n else thua).append(f)
     return o,thua
+def chu_thich_anh(D):
+    """{tên ảnh không đuôi: chú thích} thiết kế ghi ở cột CHÚ THÍCH của nguon_anh_goc.csv"""
+    import csv
+    p=D+'/nguon_anh_goc.csv';o={}
+    if not os.path.exists(p):return o
+    R=list(csv.reader(open(p,encoding='utf-8-sig',errors='replace')))
+    if not R:return o
+    j=next((k for k,x in enumerate(R[0]) if 'chú thích' in x.lower()),None);t=next((k for k,x in enumerate(R[0]) if 'tên ảnh' in x.lower() or 'tên file' in x.lower()),None)
+    if j is None or t is None:return o
+    return {os.path.splitext(r[t].strip())[0].lower():r[j].strip() for r in R[1:] if len(r)>max(j,t) and r[t].strip() and r[j].strip()}
+def hinh_to(D,i,L,BC):
+    """hình vẽ tô ảnh trên PPT: phần lớn là trang trí, nhưng có khi là cả một câu chữ lưu thành ảnh. Không tự đưa vào bài, trích ra cho người xem"""
+    T=[]
+    for v in L:
+        dai=v.w*16>v.h*9*5
+        if not(.012<v.w*v.h<.8 and (dai or v.w*v.h>.05)):continue
+        im=hinh_ppt(v.blob)
+        if im is None or min(im.size)<8:continue
+        os.makedirs(D+'/can_xem',exist_ok=True);f=f'slide{i:02d}_{len(T)+1}.png';im.convert('RGBA').save(D+'/can_xem/'+f);T.append((f,dai))
+    if T:BC.append(f'slide {i}: {len(T)} hình tô ảnh trên PPT CHƯA đưa vào bài, xem can_xem/slide{i:02d}_*.png'+(f'. Có thể là CÂU CHỮ lưu thành ảnh, cần gõ lại: {", ".join(f for f,d in T if d)}' if any(d for _,d in T) else ''))
+def soi_so_anh(D,A,thua,S,CT,BC):
+    """số slide trong tên ảnh có khớp slide PPT không: ảnh mang số lớn hơn số slide, và chú thích của ảnh giống chữ ở slide khác hơn"""
+    n=len(S);lon=[f for f in thua if (m:=re.search(r'\d+',f)) and int(m[0])>n]
+    if lon:BC.append(f'CÓ THỂ CẢ BỘ ẢNH LỆCH SỐ: {", ".join(lon[:6])}{"..." if len(lon)>6 else ""} mang số lớn hơn số slide của PPT ({n}). Có thể thiết kế đánh số theo bản PPT cũ. Mở từng ảnh ra so với slide trước khi dựng')
+    tu=lambda t:[w for w in re.findall(r'[^\W\d_]+',t.lower())];chu=[' '.join(' '.join(getattr(v,'D',[]))+' '+' '.join(str(c) for r in getattr(v,'bang',[]) for c in r) for v in s) for s in S]
+    B=[set(zip(q,q[1:]))|set(q) for t in chu for q in[tu(bo(t))]];df=collections.Counter(x for b in B for x in b)
+    for i,F in sorted(A.items()):
+        for f in F:
+            c=CT.get(os.path.splitext(f)[0].lower())
+            if not c:continue
+            q=tu(c);T=set(zip(q,q[1:]))|{w for w in q if len(w)>1};d=[sum(1/df[x]**2 for x in T&b) for b in B];k=max(range(n),key=lambda k:d[k])
+            if k+1!=i and d[k]>max(1.2,2.5*d[i-1]):BC.append(f'ảnh {f}: chú thích của thiết kế là "{c[:80]}", giống nội dung slide {k+1} hơn slide {i}. Có thể lệch số slide')
+def soi_go_sai(D,S):
+    """chữ trên slide viết khác dấu với kịch bản (vân chuyển, vận chuyển) và chữ không phải âm tiết tiếng Việt (đpá)"""
+    KB=' '.join(giong.doc_kich_ban(D).values());g=lambda t:''.join(c for c in unicodedata.normalize('NFD',t.replace('đ','d')) if not unicodedata.combining(c));tu=lambda t:re.findall(r'[^\W\d_]+|[^\w\s]+',unicodedata.normalize('NFC',t).lower());o=[]
+    W=tu(KB);CO={dau_moi(x) for x in W};C=collections.Counter(zip(W,W[1:]));theo=collections.defaultdict(collections.Counter)
+    for (a,b),c in C.items():theo[g(a),g(b)][a,b]+=c
+    for i,s in enumerate(S,1):
+        for t in [d for v in s for d in getattr(v,'D',[])]+[str(c) for v in s for r in getattr(v,'bang',[]) for c in r]:
+            q=tu(bo(t))
+            for a,b in zip(q,q[1:]):
+                k=theo.get((g(a),g(b)))
+                if k and a.isalpha() and b.isalpha() and (a,b) not in k and not {dau_moi(a),dau_moi(b)}<=CO and dau_moi(a+' '+b) not in {dau_moi(' '.join(x)) for x in k}:o.append(f'slide {i}: trên PPT viết "{a} {b}", kịch bản viết "{" ".join(k.most_common(1)[0][0])}"')
+            for w in q:
+                if w.isalpha() and re.search(r'[À-ỹđ]',w) and re.search('[aeiouy]',g(w)) and not AM_TIET.match(g(w)):o.append(f'slide {i}: "{w}" không phải âm tiết tiếng Việt, có thể gõ sai')
+    return list(dict.fromkeys(o))
+AM_TIET=re.compile(r'^(ngh|ng|nh|gh|gi|ch|kh|ph|qu|th|tr|[bcdghklmnprstvx])?(uy|uye|uya|oai|oay|oao|oeo|uay|uoi|uou|ieu|yeu|uyu|uay|[aeiouy]{1,3})(ng|nh|ch|[cmnpt])?$')
+def dau_moi(t):
+    """hoá và hóa, thuỷ và thủy là một: đưa dấu thanh về cuối âm tiết"""
+    o=[]
+    for w in t.split():
+        d=unicodedata.normalize('NFD',w);th=[c for c in d if c in '\u0300\u0301\u0303\u0309\u0323'];o.append(unicodedata.normalize('NFC',''.join(c for c in d if c not in th))+''.join(th))
+    return ' '.join(o).replace('y','i')
 def nho(im):
     im=im.convert('RGBA');n=Image.new('RGBA',im.size,'white');n.alpha_composite(im);return list(n.convert('L').resize((12,12)).tobytes())
 def giong_anh(a,b):
@@ -137,10 +195,10 @@ def bang_roi(C):
     T=[[next((' '.join(c.D) for c in y if c in x),'') for x in X] for y in Y]
     return (T,U) if sum(bool(v) for r in T for v in r)==len(U) else None
 def lam(D,ma,mon):
-    pr=Presentation(D+'/ppt.pptx');n=len(pr.slides);W,H=pr.slide_width,pr.slide_height;S=[vat(s,W,H) for s in pr.slides];BC=[];A,thua=ten_anh(D+'/hinh_anh',n);dem=collections.Counter(x for s in S for x in {v.sha for v in s if v.loai=='anh'})
-    lap=collections.Counter(x for s in S for x in {' '.join(v.D) for v in s if v.loai=='chu' and v.t>.88});KQ=[];K=dict(ma=ma,mon=mon,ten='',chuong='',slide=KQ);dung_anh=set()
+    pr=Presentation(D+'/ppt.pptx');n=len(pr.slides);W,H=pr.slide_width,pr.slide_height;S=[vat(s,W,H) for s in pr.slides];BC=[];A,thua=ten_anh(D+'/hinh_anh',n);dem=collections.Counter(x for s in S for x in {v.sha for v in s if v.loai in('anh','to')})
+    lap=collections.Counter(x for s in S for x in {' '.join(v.D) for v in s if v.loai=='chu' and v.t>.88});KQ=[];K=dict(ma=ma,mon=mon,ten='',chuong='',can_xem_lai=[],slide=KQ);dung_anh=set();CT=chu_thich_anh(D);soi_so_anh(D,A,thua,S,CT,BC)
     for i,L in enumerate(S,1):
-        bao=[];tt=[]
+        hinh_to(D,i,[v for v in L if v.loai=='to' and dem[v.sha]<3],BC);L[:]=[v for v in L if v.loai!='to'];bao=[];tt=[]
         for v in L:
             if v.loai=='anh' and v.sha and (dem[v.sha]>=max(3,n*.3) or v.w*v.h>.8 or v.w*v.h<.004):
                 bao.append('ảnh trang trí hoặc nền')
@@ -188,7 +246,7 @@ def lam(D,ma,mon):
                 for d in g:m=re.match(r'^((?:phần\s+)?(?:[ivx]+|\d+))\s*[.:—–-]\s*(.+)$',bo(d),re.I);Y.append([m[1],m[2]] if m else d)
             o=dict(kieu='noi_dung_bai',tieu_de=ten0,y=Y)
         elif not [v for v in con if v.loai not in('chu','khung')] and len(bo(tron).split())<=26 and (re.match(r'\s*(PHẦN\b|[IVX]+\s*\.)',bo(tron).strip().upper()) or len(chu)<=2 and len(bo(tron).split())<=14):
-            t=[bo(d) for v in thu_tu(chu) for d in v.D];k=next((x for x in t if re.match(r'\s*(phần|chương)\s+[ivx\d]+\s*[.:]?\s*$',x,re.I)),None);r=[x for x in t if x is not k];o=dict(kieu='phan',tieu_de=(k.strip('.: ')+'. '+r[0] if k and r else t[0]))
+            t=[bo(d) for v in thu_tu(chu) for d in v.D] or [ten0];k=next((x for x in t if re.match(r'\s*(phần|chương)\s+[ivx\d]+\s*[.:]?\s*$',x,re.I)),None);r=[x for x in t if x is not k];o=dict(kieu='phan',tieu_de=(k.strip('.: ')+'. '+r[0] if k and r else t[0]))
             if len(r)>1:o['phu']=r[1:] if k else t[1:]
         else:o['khoi']=khoi(i,con,A,D,BC,dung_anh,bao,o)
         if o['kieu'] in('muc_tieu','noi_dung_bai','phan','trac_nghiem'):
@@ -199,6 +257,10 @@ def lam(D,ma,mon):
         KQ.append(o)
     for k,o in enumerate(KQ[1:],1):                      # slide nội dung nằm thụt dưới slide phần trong mục lục
         if any(x['kieu']=='phan' for x in KQ[1:k]) and o['kieu']!='phan' and not re.search(r'TỔNG KẾT|CỦNG CỐ|GHI NHỚ',o.get('tieu_de','').upper()):o['con']=True
+    for o in KQ:                                         # chú thích thiết kế ghi trong csv, dùng khi PPT không có chú thích
+        for b in o.get('khoi') or []:
+            if isinstance(b.get('anh'),str) and not b.get('chu_thich') and CT.get(os.path.splitext(b['anh'])[0].lower()):b['chu_thich']=CT[os.path.splitext(b['anh'])[0].lower()]
+    BC+=soi_go_sai(D,S)
     khong=[f for L in A.values() for f in L if f not in dung_anh]
     if khong or thua:BC.append('Ảnh thiết kế gửi nhưng chưa dùng: '+', '.join(khong+thua))
     return K,BC,n
@@ -306,7 +368,7 @@ if __name__=='__main__':
     if mon is None:raise SystemExit(f'DỪNG: chưa khai môn "{mon0}" cho mã {ma}. Có: {", ".join(MON)}. Ví dụ: python3 nhap.py {D} {ma} HH10')
     ra=D+'/ke_hoach.json'
     if os.path.exists(ra) and '--de-len' not in sys.argv:raise SystemExit(f'DỪNG: đã có {ra}. Thêm --de-len nếu muốn bỏ bản đó và tạo nháp mới.')
-    K,BC,n=lam(D,ma,mon);json.dump(K,open(ra,'w',encoding='utf-8'),ensure_ascii=False,indent=1);print(f'Đã ghi {ra}: {n} slide, đúng bằng PPT.\n')
+    K,BC,n=lam(D,ma,mon);K['can_xem_lai']=BC;json.dump(K,open(ra,'w',encoding='utf-8'),ensure_ascii=False,indent=1);print(f'Đã ghi {ra}: {n} slide, đúng bằng PPT.\n')
     print('\n'.join(f'  {i:2d}. {s["kieu"]:13s} {(s.get("tieu_de") or K["ten"])[:80]}'+(f'  [{len(s["khoi"])} khối]' if s.get('khoi') else '') for i,s in enumerate(K['slide'],1)));print('\nCẦN XEM LẠI:');print('\n'.join('  '+x for x in BC) or '  không có')
     q=quiz_kich_ban(D,n)
     if q and not any(s['kieu']=='trac_nghiem' for s in K['slide']):json.dump(q,open(D+'/goi_y_trac_nghiem.json','w',encoding='utf-8'),ensure_ascii=False,indent=1);print(f'\nKịch bản có {len(q)} câu trắc nghiệm không có trên PPT. Đã ghi ra goi_y_trac_nghiem.json, KHÔNG tự thêm vào bài. Muốn dùng thì chép câu đó vào "slide" của ke_hoach.json.')

@@ -17,4 +17,5 @@ if [ ! -f "$D/tokens.txt" ]; then
   T=$(mktemp -d); curl -fL --retry 3 -o "$T/a.tar.bz2" "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$N.tar.bz2"
   python3 -c 'import tarfile,sys;tarfile.open(sys.argv[1]).extractall(sys.argv[2],filter="data")' "$T/a.tar.bz2" "$T"; mkdir -p "$(dirname "$D")"; rm -rf "$D"; mv "$T/$N" "$D"; rm -rf "$T"
 fi
+echo "Kiểm gói .story bằng .NET (PowerShell, 70 MB)"; bash "$C/kiem_goi.sh" --cai
 echo "Cài xong."

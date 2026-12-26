@@ -5,8 +5,8 @@ DAU_SUA="ĐÃ SỬA SAU KHI DỰNG"
 LAN=0
 goi_anh() { # $1 = đường dẫn không đuôi: xuất SCORM rồi chụp từng slide vào $ANH
   LAN=$((LAN+1)); GOI="$T/goi$LAN"; ANH="$T/anh$LAN"; mkdir "$GOI"
-  python3 "$C/xuat_scorm.py" "$1.story" "$1_SCORM.zip"
-  unzip -q "$1_SCORM.zip" -d "$GOI"
+  python3 "$C/xuat_scorm.py" "$1.story" "$1_SCORM.zip" || return 1
+  unzip -q "$1_SCORM.zip" -d "$GOI" || return 1
   node "$C/chup.js" "$GOI" "$ANH" > "$T/kq.json"; }
 soat() { # $1 = file cần soát, $2 = template hoặc bản trước khi sửa. Hai bộ kiểm độc lập, bộ nào báo lỗi mới cũng dừng
   python3 "$C/kiem_story.py" "$1" "$C/mau.json" "$2" > "$T/ks.txt" || true; cat "$T/ks.txt"

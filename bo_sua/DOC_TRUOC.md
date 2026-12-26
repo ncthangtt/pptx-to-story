@@ -1,6 +1,6 @@
 # Phần lấy từ skill "storyline"
 
-Các script ở đây lấy từ `storyline-20261226T083124Z-1-001.zip`, đã vá cho dự án này. Dùng qua `sua.sh` và `lam.sh`, không cần chạy riêng.
+Các script ở đây lấy từ bộ skill "storyline", đã vá cho bộ công cụ này. Dùng qua `sua.sh` và `lam.sh`, không cần chạy riêng.
 
 Đã vá: màu theme theo layout và slide, sắc độ màu chữ, nút lùi của template Hoá và Sử, thẻ `altTextGenerationData` của ảnh mới, thứ tự ảnh trước âm thanh trong danh sách media, chữ trong ô bảng, không ghi đường dẫn máy vào `.story`, lấy lời đọc từ bài Storyline đã nghe.
 

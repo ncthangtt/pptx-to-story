@@ -35,7 +35,7 @@ V,k=sys.argv[1:];t=json.load(open(k,encoding='utf-8-sig')).get('template') if os
 print(os.path.join(V,t) if t else (sorted(glob.glob(V+'/T_*.story')) or [''])[0])" "$V" "$KH")
 [ -f "$KHUON" ] || { echo "DỪNG: không có template T_*.story trong $V"; exit 1; }
 dung() { # $1 = thư mục ảnh thu nhỏ (lần 2 mới có)
-  if [ -f "$KH" ]; then python3 "$C/ke_hoach.py" "$KH" "$T/$M.story" "$V" ${1:+"$1"}; else python3 "$PY" "$T/$M.story" "$V" ${1:+"$1"}; fi; goi_anh "$T/$M"; }
+  if [ -f "$KH" ]; then python3 "$C/ke_hoach.py" "$KH" "$T/$M.story" "$V" ${1:+"$1"}; else python3 "$PY" "$T/$M.story" "$V" ${1:+"$1"}; fi || return 1; goi_anh "$T/$M"; }
 echo "[2/6] Dựng lần 1 để lấy ảnh thu nhỏ"; dung > "$T/lan1.txt" 2>&1 || { cat "$T/lan1.txt"; exit 1; }
 echo "[3/6] Dựng lần 2, gắn giọng, xuất SCORM từ .story"; dung "$ANH"
 echo "[4/6] Soát .story bằng hai bộ kiểm"; soat "$T/$M.story" "$KHUON"

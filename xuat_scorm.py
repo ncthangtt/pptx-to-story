@@ -2,6 +2,7 @@
 Dùng:    python3 xuat_scorm.py bai.story goi.zip
 Đối chiếu: python3 xuat_scorm.py --doi-chieu bai.story goi.zip   (dựng lại từ .story rồi so từng file với gói)
 Đây không phải gói do Articulate Storyline publish."""
+from PIL import Image
 import copy,math,sys,zipfile,hashlib,html,re,json,os,io,collections
 from lxml import etree
 HERE=os.path.dirname(os.path.abspath(__file__));K=0.8881578947;PXPT=96/72
@@ -19,7 +20,7 @@ class Story:
         s.media={};s.alt={}
         for m in s.st.find('mediaLst/mediaLst'):
             s.media[m.get('g')]=md.get(m.findtext('md5Checksum/stream'))
-        s.out={};s.fonts=set()
+        s.out={};s.da_nen={};s.fonts=set()
         rel={e.get('Id'):e.get('Target').lstrip('/') for e in s.x('story/_rels/story.xml.rels')}
         s.slides=[s.x(rel[e.text]) for e in s.st.find('sceneLst').iter('sldId')]
         s.maG={};s.cc={};s.bien={v.get('g'):(v.get('name'),v.get('dataType'),v.get('val')) for v in s.st.iter('var')}
@@ -41,7 +42,14 @@ class Story:
         b=s.z.read(n);e=os.path.splitext(n)[1].lower()
         for k,v in((b'\x89PNG','.png'),(b'GIF8','.gif'),(b'\xff\xd8','.jpg'),(b'ID3','.mp3')):
             if b.startswith(k):e=v
-        o='media/'+os.path.splitext(os.path.basename(n))[0]+e;s.out[o]=b;return o
+        o='media/'+os.path.splitext(os.path.basename(n))[0]
+        if o in s.da_nen:return s.da_nen[o]
+        if e=='.png' and len(b)>300_000:             # ảnh chụp lưu PNG rất nặng: ảnh không trong suốt thì đóng gói bằng JPEG
+            im=Image.open(io.BytesIO(b));k=im.convert('RGBA')
+            if k.getextrema()[3][0]==255:
+                q=io.BytesIO();k.convert('RGB').save(q,'JPEG',quality=90,subsampling=0)
+                if q.tell()<len(b)*.7:b=q.getvalue();e='.jpg';s.tk['ảnh PNG lớn đóng gói bằng JPEG (file .story giữ ảnh gốc)']+=1
+        s.da_nen[o]=o+e;s.out[o+e]=b;return o+e
     # ---- màu
     def shade(s,h,g):
         r=[int(h[i:i+2],16)/255 for i in(0,2,4)];g=int(g)
