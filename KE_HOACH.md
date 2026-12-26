@@ -15,13 +15,14 @@ Gõ sai tên trường, thiếu ảnh, thiếu đáp án, bảng lệch cột th
 | `slide` | có | Danh sách slide, đúng thứ tự PPT |
 | `template` | không | Tên file template, khi thư mục có nhiều file `T_*.story` |
 | `nguon_anh` | không | `{"slide5_1.png": "Wikimedia Commons"}`, đi vào file Excel nguồn ảnh |
+| `diem` | không | `true`: hiện dòng "Điểm" trên các slide câu hỏi. Đúng lượt đầu 10 điểm, đúng lượt hai 5 điểm. Điểm chỉ hiện trong bài, không gửi lên LMS |
 | `giong` | không | `false` nếu cả bài cố ý không có giọng |
 | `can_xem_lai` | không | Việc phải xem do bản nháp ghi ra. Còn mục nào thì công cụ chưa dựng bản chính |
 | `ghi_chu` | không | Ghi gì cũng được, công cụ bỏ qua. Dùng được ở mọi cấp |
 
 ## Các kiểu slide
 
-Trường `kieu` là một trong sáu loại:
+Trường `kieu` là một trong các loại:
 
 | `kieu` | Dùng cho | Trường chính |
 |---|---|---|
@@ -31,6 +32,11 @@ Trường `kieu` là một trong sáu loại:
 | `phan` | Trang mở phần | `tieu_de`, `phu` |
 | `noi_dung` | Slide nội dung | `tieu_de`, `phu`, `khoi`, `lop` |
 | `trac_nghiem` | Câu hỏi | `tieu_de`, `cau_hoi`, `dap_an`, `dung` |
+| `dien` | Gõ chữ hoặc số vào ô trống | `tieu_de`, `cau_hoi`, `dong` |
+| `chon` | Bấm vào ô, chọn trong danh sách | `tieu_de`, `cau_hoi`, `dong` |
+| `keo_tha` | Kéo thẻ vào chỗ trống | `tieu_de`, `cau_hoi`, `dong`, `nhieu` |
+| `phan_loai` | Kéo thẻ vào đúng nhóm | `tieu_de`, `cau_hoi`, `nhom` |
+| `dung_sai` | Bảng khẳng định, chọn Đúng hoặc Sai | `tieu_de`, `cau_hoi`, `y` |
 
 Trường dùng được cho mọi slide:
 
@@ -77,6 +83,20 @@ Một khối có cả `chu` và `anh` thì chữ và ảnh nằm chung một th�
 | **Dấu phải đủ cặp** | Mở mà quên đóng thì công cụ dừng và chỉ chỗ |
 | `\\_` `\\^` `\\~` `\\*` | chính ký tự đó (trong JSON phải gõ hai dấu `\`) |
 
+## Công thức
+
+Đặt công thức giữa hai dấu `$`. Phân số, căn, vectơ được ghép từ hộp chữ và nét kẻ, là chữ thật chứ không phải ảnh.
+
+| Gõ | Ra |
+|---|---|
+| `$v={s\|t}$` | phân số s trên t |
+| `$√{a^{2}+b^{2}}$`, `$√[3]{V}$` | căn bậc hai, căn bậc ba |
+| `$x^{2}$`, `$v_{0}$` | mũ, chỉ số dưới |
+| `$vec{F}$`, `$bar{v}$`, `$hat{ABC}$` | vectơ, gạch ngang, mũ góc |
+| `$9,8 "m/s"$` | phần trong ngoặc kép là chữ đứng (trong JSON gõ `\"`) |
+
+Dùng được trong `chu`, `bang`, `cau_hoi`, `dap_an`, `phan_hoi_dung`, `phan_hoi_sai` và `dong` (ở ngoài ô trống). Chưa dùng được trong `nhan`, `tieu_de`, `chu_thich`, trong ô trống và thẻ kéo. Ma trận, hệ phương trình, cung tròn: dùng ảnh. Muốn hiện dấu `$` thường thì gõ `\\$`.
+
 ## Trắc nghiệm
 
 ```json
@@ -89,9 +109,34 @@ Một khối có cả `chu` và `anh` thì chữ và ảnh nằm chung một th�
 ```
 
 - Hai đến sáu đáp án. Không cần gõ "A.", "B.".
-- Một đáp án: bấm là biết đúng sai ngay, sai thì chọn lại được, đúng rồi thì khoá. Nhiều đáp án (`"dung": ["A", "C"]`): chọn xong bấm "Kiểm tra". Câu chỉ có một đáp án đúng mà vẫn muốn kiểu này thì thêm `"nhieu": true`.
+- Mỗi câu có hai lượt. Sai lượt đầu thì được chọn lại, sai lượt hai thì hiện đáp án đúng rồi khoá. Câu một đáp án chỉ có hai lựa chọn thì không giới hạn lượt. Quay lại slide thì bài đã làm vẫn còn.
+- Slide có giọng đọc thì đọc xong đề mới bấm được đáp án.
+- Một đáp án: bấm là biết đúng sai ngay. Nhiều đáp án (`"dung": ["A", "C"]`): chọn xong bấm "Kiểm tra", chưa chọn gì thì được nhắc. Câu chỉ có một đáp án đúng mà vẫn muốn kiểu này thì thêm `"nhieu": true`.
 - `anh` và `chu_thich`: hình bên phải câu hỏi.
 - Câu nào có trong kịch bản mà không có trên PPT thì nằm ở `goi_y_trac_nghiem.json`. Muốn dùng thì chép vào `slide`. Câu chưa có `dung` thì phải điền, công cụ không đoán.
+
+## Điền, chọn, kéo thả, phân loại, đúng sai
+
+```json
+{"kieu": "dien", "tieu_de": "BÀI 1", "cau_hoi": "Điền số thích hợp vào ô trống.",
+ "dong": ["13 km = [[13 000]] m", "Đơn vị đo lực là [[niutơn|newton|N]]."]}
+{"kieu": "chon", "tieu_de": "BÀI 2", "cau_hoi": "Chọn dấu đúng.",
+ "dong": ["${1|2}$ [[<|*>|=]] ${1|3}$"]}
+{"kieu": "keo_tha", "tieu_de": "BÀI 3", "cau_hoi": "Kéo từ thích hợp vào chỗ trống.",
+ "dong": ["Nước bị mặt trời đốt nóng sẽ [[bốc hơi]] rồi [[ngưng tụ]] trên cao."], "nhieu": ["đóng băng"]}
+{"kieu": "phan_loai", "tieu_de": "BÀI 4", "cau_hoi": "Kéo mỗi thẻ vào đúng nhóm.",
+ "nhom": [{"ten": "Số chẵn", "the": ["2", "4"]}, {"ten": "Số lẻ", "the": ["1", "3"]}]}
+{"kieu": "dung_sai", "tieu_de": "BÀI 5", "cau_hoi": "Mỗi câu sau đúng hay sai?",
+ "y": [["Số 4 chia hết cho 2.", "Đúng"], ["Số 7 chia hết cho 2.", "Sai"]]}
+```
+
+- `[[...]]` là chỗ trống. Kiểu `dien`: các đáp án cùng được chấp nhận ngăn bằng `|`. Số thì tự nhận cả cách gõ có hoặc không có dấu cách hàng nghìn, dấu phẩy hoặc dấu chấm thập phân. Chữ thì tự nhận viết hoa hay viết thường, nhưng gõ thiếu dấu tiếng Việt là sai.
+- Kiểu `chon`: ghi các lựa chọn ngăn bằng `|`, dấu `*` đứng trước lựa chọn đúng. Tối đa 6 lựa chọn một ô.
+- Kiểu `keo_tha`: `nhieu` là danh sách thẻ thừa để gây nhiễu, không bắt buộc. Tối đa 10 thẻ, không có hai thẻ giống nhau. Thứ tự thẻ được xáo sẵn, lần nào dựng cũng giống nhau.
+- Kiểu `phan_loai`: 2 đến 4 nhóm, tối đa 12 thẻ.
+- Kiểu `dung_sai`: tối đa 6 khẳng định.
+- Tất cả đều có nút "Kiểm tra", hai lượt làm và lời nhắc khi chưa làm xong, như trắc nghiệm. Thêm được `phan_hoi_dung`, `phan_hoi_sai`.
+- Bài không có trên PPT thì phải được người dùng đồng ý và ghi `"ngoai_ppt": true`. Bản nháp chưa tự nhận ra các dạng này, bạn đổi `kieu` bằng tay.
 
 ## Bảng nổi
 

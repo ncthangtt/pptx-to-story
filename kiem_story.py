@@ -39,7 +39,7 @@ for n,r in X.items():
             s=g['at'].get(x)
             if s and g['n']>60 and v not in s and not(v in('true','false') and set(s)<={'true','false'}) and not re.fullmatch(r'-?[\d.]+(E[+-]?\d+)?|PT[\d.]+S|[0-9A-Fa-f]{6}',v) and not re.search(r'[0-9a-f]{8}-',v) and x not in('name','typeName','fontNm','displayName','originalText','thumbnail','text','note'):bad[w,f'{k} @{x}="{v[:40]}" chưa từng thấy']+=1
         c=[x.tag for x in e if isinstance(x.tag,str)]
-        for x in set(g['chm'])-set(c):bad[w,f'{k} thiếu con <{x}>']+=1
+        for x in set(g['chm'])-set(c)-({'trig'} if e.tag=='trigLst' else set()):bad[w,f'{k} thiếu con <{x}>']+=1
         B={tuple(q) for q in g['before']}
         if e.tag=='shapeLst':continue
         for i,x in enumerate(c):

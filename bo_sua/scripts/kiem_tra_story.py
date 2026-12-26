@@ -154,6 +154,7 @@ def kt_vat(m, g):
                   "%s dựng cho khung %sx%s, bài này khung %.0fx%.0f: Storyline sẽ kéo giãn" % (noi(s, e), c.get("w") if c is not None else "", c.get("h") if c is not None else "", *khung),
                   canh=True)
                 thieu = mau.get(ten_the(e), {"tmProps", "tmCtxLst", "loc"}) - {ten_the(x) for x in e} - {"text", "issues", "fmtText", "plain"}      # bốn thẻ này file thật cũng có lúc không ghi
+                thieu = set(thieu) - {"extTmLst"}      # chỉ có khi vật được chọn hiện xuyên qua lớp, không bắt buộc
                 k(thieu, "%s thiếu thẻ %s" % (noi(s, e), ", ".join(sorted(thieu))))
                 d = con(e, "dialData")
                 k(d is not None and len(d) and {"values", "rotationPoint"} - {ten_the(x) for x in d}, "%s: dialData thiếu thẻ con" % noi(s, e))

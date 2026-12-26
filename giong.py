@@ -105,6 +105,27 @@ def chon_moc(UV,phat=.012):
             T=tre(L);b=max(L,key=lambda q:q[1]-T[q[0]])
             if b[1]>=.7 and (kq[i] is None or b[1]-kq[i][1]>.35):kq[i]=b
     return kq
+def do_am(f):
+    """(độ to LUFS, [(bắt đầu, kết thúc) khoảng lặng], độ dài giây). Không đo được thì (None, [], 0)"""
+    r=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',f,'-af','silencedetect=noise=-42dB:d=0.9,ebur128=framelog=quiet','-f','null','-'],capture_output=True,text=True).stderr
+    to=re.findall(r'I:\s+(-?[\d.]+) LUFS',r);a=[float(x) for x in re.findall(r'silence_start: (-?[\d.]+)',r)];b=[float(x) for x in re.findall(r'silence_end: ([\d.]+)',r)];d=moc_audio.do_dai_ms(f)/1000
+    return (float(to[-1]) if to and float(to[-1])>-69 else None),[(max(0,x),y) for x,y in zip(a,b+[d]*(len(a)-len(b)))],d
+def soi_am(G,lech=2.5,dau=.9,giua=1.5):
+    """so độ to giữa các slide, tìm khoảng lặng dài. Ghi vào phần XEM LẠI của từng slide, trả về các dòng cần nói ngay"""
+    D={i:do_am(g.mp3) for i,g in G.items()};T=sorted(v[0] for v in D.values() if v[0] is not None);o=[]
+    if not T:return o
+    m=T[len(T)//2]
+    for i,(to,L,d) in D.items():
+        c=[]
+        if to is not None and abs(to-m)>lech:c.append(f'giọng {"to" if to>m else "nhỏ"} hơn các slide khác khoảng {abs(to-m):.0f} dB')
+        for a,b in L:
+            if a<.05 and b>=dau:c.append(f'lặng {b:.1f} giây đầu trước khi đọc')
+            elif b>=d-.1:
+                if b-a>=giua:c.append(f'lặng {b-a:.1f} giây cuối, slide bị kéo dài thêm chừng đó')
+            elif b-a>=giua:c.append(f'nghỉ {b-a:.1f} giây lúc {a:.1f} giây')
+        G[i].cb+=c;o+=[f'slide {i}: {x}' for x in c]
+    if m<-24:o.append(f'cả bài đọc nhỏ ({m:.0f} LUFS), nên thu hoặc chỉnh to hơn')
+    return o
 class Giong:
     """giọng của một slide: mp3 (đã ghép nếu nhiều file), từ và giờ, câu phụ đề"""
     def __init__(s,i,files,loi,W):
@@ -202,4 +223,5 @@ if __name__=='__main__':
     V=sys.argv[1];n=len(Presentation(V+'/ppt.pptx').slides);G,thua,L=nap(V,n)
     for i,g in G.items():
         print(f'slide {i}: {" + ".join(g.thu_tu)}, {g.ms/1000:.1f} giây, '+('chưa có lời giảng' if g.khop is None else f'khớp {g.khop*100:.0f}% lời giảng'));[print('   xem lại:',c) for c in g.cb]
+    print('Âm lượng và khoảng lặng:','; '.join(soi_am(G)) or 'đều')
     print('Slide chưa có giọng:',', '.join(str(i) for i in range(1,n+1) if i not in G) or 'không');print('File không dùng:',', '.join(thua) or 'không');print('\n'.join(L))

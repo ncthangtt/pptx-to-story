@@ -5,9 +5,10 @@ import sys,os,json,re,glob,copy
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import dung
 from dung import *
-KIEU=('bia','muc_tieu','noi_dung_bai','phan','noi_dung','trac_nghiem')
-TRUONG=dict(bai={'ma','mon','ten','chuong','slide','nguon_anh','ghi_chu','template','giong','can_xem_lai'},
- slide={'kieu','ten','tieu_de','phu','so','y','khoi','chu_thich','cau_hoi','dap_an','dung','phan_hoi_dung','phan_hoi_sai','anh','lop','giong','giong_du','loi_thoai','con','nhieu','ngoai_ppt','ghi_chu'},
+import bai_tap
+KIEU=('bia','muc_tieu','noi_dung_bai','phan','noi_dung','trac_nghiem')+bai_tap.DANG
+TRUONG=dict(bai={'ma','mon','ten','chuong','slide','nguon_anh','ghi_chu','template','giong','can_xem_lai','diem'},
+ slide={'kieu','ten','tieu_de','phu','so','y','khoi','chu_thich','cau_hoi','dap_an','dung','phan_hoi_dung','phan_hoi_sai','anh','lop','giong','giong_du','loi_thoai','con','nhieu','ngoai_ppt','ghi_chu','dong','nhom'},
  khoi={'nhan','chu','anh','chu_thich','bang','cot','nen','moc','ket','cot_dau','ghi_chu'},lop={'nut','tieu_de','chu','anh','chu_thich','moc'})
 class LoiKeHoach(SystemExit):pass
 NHAP=os.environ.get('NHAP')=='1'
@@ -23,6 +24,11 @@ def chuan(K):
             if not isinstance(s,dict):continue
             for t in('y','dap_an','cau_hoi','tieu_de','phu','so'):
                 if t in s:s[t]=chu(s[t])
+            if 'dong' in s:s['dong']=chu(s['dong'] if isinstance(s['dong'],list) else [s['dong']])
+            if isinstance(s.get('nhieu'),list):s['nhieu']=chu(s['nhieu'])
+            for b in s['nhom'] if isinstance(s.get('nhom'),list) else []:
+                if isinstance(b,dict):b.update({t:chu(b[t]) for t in('ten','the') if t in b})
+            if s.get('kieu')=='dung_sai' and isinstance(s.get('y'),list):s['y']=[[x[0],'Đúng' if x[1] is True else 'Sai' if x[1] is False else x[1]] if isinstance(x,list) and len(x)==2 else x for x in s['y']]
             for b in [x for q in('khoi','lop') if isinstance(s.get(q),list) for x in s[q] if isinstance(x,dict)]:
                 for t in('chu','bang','nhan','nut','tieu_de'):
                     if t in b:b[t]=chu(b[t])
@@ -39,6 +45,7 @@ def soat_kieu(K):
         for t in CHU_HOAC_DS:
             x=b.get(t)
             if x is None or t=='giong' and x is False or la_chu(x):continue
+            if t=='y' and b.get('kieu')=='dung_sai':continue        # bai_tap.soat xem
             if t=='y' and isinstance(x,list) and all(la_chu(q) or ds_chu(q) and len(q)==2 for q in x):continue
             if not ds_chu(x):L.append(f'{n}: "{t}" phải là chữ hoặc danh sách chữ')
         if la_chu(b.get('y')):b['y']=[b['y']]
@@ -62,7 +69,7 @@ def dau_le(x):
     """dấu định dạng gõ lẻ (mở mà không đóng) làm hỏng phần chữ còn lại"""
     if isinstance(x,list):return next((k for y in x for k in[dau_le(y)] if k),None)
     if not isinstance(x,str):return None
-    t=re.sub(r'\\[_^~*\\]','',x);return next((f'dấu {d} bị lẻ trong "{x[:60]}". Viết đủ cặp mở và đóng; muốn hiện đúng dấu đó thì viết \\{d[0]} (trong JSON là hai dấu gạch chéo)' for d in('**','_','^','~') if t.count(d)%2),None)
+    t=re.sub(r'\\[_^~*\\$]','',cong_thuc.MAU_CT.sub('',x));return next((f'dấu {d} bị lẻ trong "{x[:60]}". Viết đủ cặp mở và đóng; muốn hiện đúng dấu đó thì viết \\{d[0]} (trong JSON là hai dấu gạch chéo)' for d in('**','_','^','~') if t.count(d)%2),None)
 def soat_loi(K,V):
     """đọc kế hoạch, trả về mọi chỗ sai cùng lúc"""
     L=soat_kieu(chuan(K));C=[]
@@ -84,13 +91,16 @@ def soat_loi(K,V):
         n=f'slide {i}';la(s,'slide',n)
         if s.get('kieu') not in KIEU:L.append(f'{n}: "kieu" phải là một trong {", ".join(KIEU)}');continue
         for o,b in [(n,s)]+[(f'{n} khối {k}',b) for k,b in enumerate(s.get('khoi') or [],1)]+[(f'{n} lớp {k}',b) for k,b in enumerate(s.get('lop') or [],1)]:
-            for t in('tieu_de','phu','y','cau_hoi','dap_an','phan_hoi_dung','phan_hoi_sai','chu','nhan','bang','chu_thich'):
+            for t in('tieu_de','phu','y','dong','cau_hoi','dap_an','phan_hoi_dung','phan_hoi_sai','chu','nhan','bang','chu_thich'):
                 d=dau_le(b.get(t))
+                if d:L.append(f'{o}: {d}')
+                d=cong_thuc.loi(b.get(t)) or (f'"{t}" chưa hỗ trợ công thức $...$, viết công thức vào "chu"' if t in('nhan','tieu_de','chu_thich') and cong_thuc.co(b.get(t)) else None)
                 if d:L.append(f'{o}: {d}')
         if s['kieu']!='bia' and not (s.get('tieu_de') or s.get('ten')):L.append(f'{n}: thiếu "tieu_de"')
         anh(s.get('anh'),n)
         if s['kieu'] in('muc_tieu','noi_dung_bai') and not s.get('y'):L.append(f'{n}: thiếu "y" (danh sách các ý)')
         if s['kieu']=='noi_dung' and not s.get('khoi'):L.append(f'{n}: thiếu "khoi"')
+        if s['kieu'] in bai_tap.DANG:L+=bai_tap.soat(s,n)
         if s['kieu']=='trac_nghiem':
             A=s.get('dap_an') or [];d=s.get('dung');d=d if isinstance(d,list) else [d] if d else []
             if not s.get('cau_hoi'):L.append(f'{n}: thiếu "cau_hoi"')
@@ -117,12 +127,12 @@ class Khoi:
     def __init__(k,s,b):
         k.s=s;k.b=b;k.chu=doan(b.get('chu'));k.anh=b.get('anh') if isinstance(b.get('anh'),list) else [b['anh']] if b.get('anh') else [];k.nhan=b.get('nhan');k.ct=b.get('chu_thich');k.ct=k.ct if isinstance(k.ct,list) else [k.ct] if k.ct else []
         k.loai='bang' if b.get('bang') else 'chu' if k.chu else 'anh';k._d={};k.ti=[(lambda m:m['w']/m['h'])(s.B.anh(f)) for f in k.anh];k.LE=20;k.ep=1
-        k.ket=bool(b.get('ket'));k.nhan_ngoai=bool(k.nhan) and k.loai!='bang'
+        k.phang=cong_thuc.phang(k.chu);k.ket=bool(b.get('ket'));k.nhan_ngoai=bool(k.nhan) and k.loai!='bang'
     def ho(k):return 21 if k.nhan_ngoai else 0       # nhãn đè lên mép trên khung
     def _cao(k,P,w,**o):return k.s.cao(P,w,**o)+(8 if len(P)>1 else 2)
     def _cot(k,w):
         """độ rộng cột bảng: theo độ dài chữ, không hẹp hơn từ dài nhất"""
-        T=k.b['bang'];n=len(T[0]);f,pt=k.s.M['than'];px=pt*PX
+        T=cong_thuc.phang(k.b['bang']);n=len(T[0]);f,pt=k.s.M['than'];px=pt*PX
         dai=lambda v:max([width(t,f,True,False,px) for p in(v if isinstance(v,list) else [v]) for t in re.sub(r'\*\*|~','',p).split()] or [0])
         ca=lambda v:sum(width(re.sub(r'\*\*|~','',p),f,False,False,px) for p in(v if isinstance(v,list) else [v]))
         toi=[max(dai(r[j]) for r in T)+24 for j in range(n)];muon=[max(ca(r[j]) for r in T)**.6+60 for j in range(n)]
@@ -136,10 +146,10 @@ class Khoi:
             for j in du:q[j]-=c*(q[j]-toi[j])/t
         return q
     def _vua(k,w):
-        f,pt=k.s.M['than'];T=k.b['bang'];return all(max(width(x,f,True,False,pt*PX) for r in T for p in(r[j] if isinstance(r[j],list) else [r[j]]) for x in(re.sub(r'\*\*|~|[_^]','',p).split() or ['']))+20<=c+1 for j,c in enumerate(k._cot(w)))
+        f,pt=k.s.M['than'];T=cong_thuc.phang(k.b['bang']);return all(max(width(x,f,True,False,pt*PX) for r in T for p in(r[j] if isinstance(r[j],list) else [r[j]]) for x in(re.sub(r'\*\*|~|[_^]','',p).split() or ['']))+20<=c+1 for j,c in enumerate(k._cot(w)))
     def _hang(k,cot,px=10,py=6):
         f,pt=k.s.M['than'];o=[]
-        for i,r in enumerate(k.b['bang']):o.append(max(layout(doc(v if isinstance(v,list) else [v],fam=f,pt=pt,b=i==0 or j==0 and k.b.get('cot_dau',True),ls=20),cot[j]-2*px)[0] for j,v in enumerate(r))+2*py+2)
+        for i,r in enumerate(k.b['bang']):o.append(max(cong_thuc.dan(k.s,v if isinstance(v,list) else [v],cot[j]-2*px,f,pt,b=i==0 or j==0 and k.b.get('cot_dau',True))[0]+4 if cong_thuc.co(v) else layout(doc(v if isinstance(v,list) else [v],fam=f,pt=pt,b=i==0 or j==0 and k.b.get('cot_dau',True),ls=20),cot[j]-2*px)[0] for j,v in enumerate(r))+2*py+2)
         return o
     def do(k,w):
         w=round(w)
@@ -168,9 +178,9 @@ class Khoi:
         if k.loai=='bang':return 0 if k._vua(w) else 400
         P=0;f,pt=k.s.M['than'];W=w-2*k.LE
         if W<190:P+=60
-        m=max([width(t.replace('**',''),f,False,False,pt*PX) for p in k.chu for t in (p[1] if isinstance(p,tuple) else p).split()] or [0])
+        m=max([width(t.replace('**',''),f,False,False,pt*PX) for p in k.phang for t in (p[1] if isinstance(p,tuple) else p).split()] or [0])
         if m>W:P+=400
-        n=layout(doc(k.chu,fam=f,pt=pt),W)[1];so=sum(len(x) for x in n);P+=max(0,so-7)*3
+        n=layout(doc(k.phang,fam=f,pt=pt),W)[1];so=sum(len(x) for x in n);P+=max(0,so-7)*3
         if k.nhan:
             if layout(doc([k.nhan],fam=k.s.M['dau'][0],pt=k.s.M['dau'][1],b=True),2000)[1][0][0][1]+44>w-30:P+=120
         return P
@@ -200,7 +210,11 @@ class Khoi:
         if k.loai=='bang':
             if k.nhan:s.nhom(giay,*s.nhan(l,t,k.nhan,h=30),moc=moc) if False else s.mot(giay,s.tb(l,t,r-l,[k.nhan],b=True,mau=M['mau_phu']),moc=moc);t+=34
             cot=k._cot(r-l);H=k._hang(cot);du=min(max(0,(b-t-sum(H))/len(H)),12);H=[h+du for h in H];sang=int(M['nhan'][:2],16)*.3+int(M['nhan'][2:4],16)*.59+int(M['nhan'][4:],16)*.11<150
-            s.mot(giay,s.bang(l,t+max(0,(b-t-sum(H))/2 if b-t-sum(H)<60 else 0),cot,H,k.b['bang'],dau=M['nhan'],dau_chu='lt1,00' if sang else None,cot0=M['nhat'] if k.b.get('cot_dau',True) else 'FFFFFF',vien=M['vien'],canh=[('Center' if j==0 or all(len(str(x[j]))<16 for x in k.b['bang'][1:]) else 'Left') for j in range(len(cot))],dam0=k.b.get('cot_dau',True),pad=6),moc=moc);return
+            y0=t+max(0,(b-t-sum(H))/2 if b-t-sum(H)<60 else 0);T=[[' ' if cong_thuc.co(v) else v for v in r_] for r_ in k.b['bang']];can=[('Center' if j==0 or all(len(str(x[j]))<16 for x in cong_thuc.phang(k.b['bang'])[1:]) else 'Left') for j in range(len(cot))]
+            s.mot(giay,s.bang(l,y0,cot,H,T,dau=M['nhan'],dau_chu='lt1,00' if sang else None,cot0=M['nhat'] if k.b.get('cot_dau',True) else 'FFFFFF',vien=M['vien'],canh=can,dam0=k.b.get('cot_dau',True),pad=6),moc=moc)
+            O=[s.tb(l+sum(cot[:j])+10,y0+sum(H[:i]),cot[j]-20,v,h=H[i],va='m',b=i==0 or j==0 and k.b.get('cot_dau',True),mau='lt1,00' if i==0 and sang else 'dk1,00',align='Center' if i==0 else can[j]) for i,r_ in enumerate(k.b['bang']) for j,v in enumerate(r_) if cong_thuc.co(v)]
+            if O:s.nhom(giay,*O,moc=moc)                       # ô có công thức: ô bảng để trống, công thức đặt đè lên
+            return
         t+=k.ho();it=[s.the(l,t,r,b,nen,M['vien'] if k.ket else None,1.5)]
         if k.loai=='anh':it+=k._ve_anh(l+12,t+(26 if k.nhan_ngoai else 10),r-12,b-10)
         else:
@@ -212,7 +226,7 @@ class Khoi:
             else:it.append(s.tb(l+k.LE,tt,W,k.chu,h=b-tt-8,**kieu))
         if k.nhan_ngoai:it+=k._nhan(l,t,r)
         s.nhom(giay,*it,moc=moc)
-    def _dong(k,w):f,pt=k.s.M['than'];return [x for q in layout(doc(k.chu,fam=f,pt=pt),w)[1] for x in q]
+    def _dong(k,w):f,pt=k.s.M['than'];return [x for q in layout(doc(k.phang,fam=f,pt=pt),w)[1] for x in q]
     def _nhan(k,l,t,r):
         f,pt=k.s.M['dau'];w=layout(doc([k.nhan],fam=f,pt=pt,b=True),2000)[1][0][0][1]+44
         if w>r-l-20:k.s.warn.append(('NHÃN DÀI HƠN KHUNG',k.nhan));w=r-l-20
@@ -309,43 +323,73 @@ def bang_noi(y,d):
     it=[y.the(l,t,l+w,t+h,'FFFFFF',y.M['vien'],2,bong=False),y.tb(l+24,t+18,w-48,td,font=f,pt=pt,b=True,mau=y.M['mau_dau'],align='Center')]
     y.nhom(0,*it,mo=False);kw=k.b;kw['nen']='nhat' if k.loai=='chu' and not k.anh else None;k.ve(0,l+20,t+58,l+w-20,t+h-66)
     n=y.nut(540-70,t+h-54,540+70,t+h-12,'Đóng');y.bam(n,'dong_lop',y);y.mot(0,n,False)
+def phan_hoi(s,ten,tieu,x,mau,nut,am=None):
+    y=s.lop(ten);y.am=am;P=doan(x);h=min(max(y.cao(P,640)+150,210),520);l,tt=540-360,304-h/2;M=s.M;f,pt=M['dau'];y.mot(0,y.mo_nen(),False);n=y.nut(540-90,tt+h-58,540+90,tt+h-14,nut,nen=mau)
+    if y.cao(P,640)+150>520:s.warn.append(('CHẬT TRONG PHẢN HỒI',ten))
+    y.nhom(0,y.the(l,tt,l+720,tt+h,'FFFFFF',mau,3,bong=False),y.tb(l+40,tt+22,640,tieu,font=f,pt=pt,b=True,mau='#'+mau,align='Center'),y.tb(l+40,tt+62,640,P,h=h-130,va='m',align='Center' if len(P)==1 or tieu!='Chính xác' and len(P)==2 else 'Left'));y.bam(n,'dong_lop',y);y.mot(0,n,False);return y
 def trac_nghiem(s,S,t):
+    ph=lambda *a,**k:phan_hoi(s,*a,**k)
     M=s.M;A=S['dap_an'];n=len(A);A=[re.sub(r'^\s*[A-Fa-f][.)]\s*','',a) for a in A] if all(re.match(r'\s*'+x+r'[.)]\s*\S',a,re.I) for x,a in zip('ABCDEF',A)) else A;d=S['dung'];d=[d] if isinstance(d,str) else d;nhieu=len(d)>1 or S.get('nhieu');anh=S.get('anh');t+=12
     wq=960 if not anh else 610;CH=doan(S['cau_hoi']);hq=max(s.cao(CH,wq-48)+28,64);s.nhom(.5,s.the(60,t,60+wq,t+hq,M['nhat']),s.tb(84,t,wq-48,CH,h=hq,va='m'))
     if anh:
         a=anh[0] if isinstance(anh,list) else anh;ct=S.get('chu_thich');s.nhom(.5,s.the(686,t,1020,540),s.anh(a,698,t+10,310,540-t-20-(34 if ct else 0),alt=ct or 'Hình của câu hỏi'),*([s.chu(698,506,310,ct)] if ct else []))
     day=536;y0=t+hq+18;ng=[]
-    for cot in(1,2) if max(len(a) for a in A)>42 or anh else (2,1):
+    for cot in(1,2) if max(len(a) for a in cong_thuc.phang(A))>42 or anh else (2,1):
         w=(wq-(cot-1)*18)/cot;hang=-(-n//cot);cao=[max(s.cao([f'{"ABCDEF"[i]}. {A[i]}' for i in range(r*cot,min(n,r*cot+cot))][k:k+1],w-52) for k in range(min(cot,n-r*cot)))+24 for r in range(hang)]
-        if sum(max(52,c) for c in cao)+14*(hang-1)<=day-y0 or cot==(2 if max(len(a) for a in A)>42 or anh else 1):break
+        if sum(max(52,c) for c in cao)+14*(hang-1)<=day-y0 or cot==(2 if max(len(a) for a in cong_thuc.phang(A))>42 or anh else 1):break
     cao=[max(52,c) for c in cao];du=min(22,max(0,(day-y0-sum(cao)-14*(hang-1))/hang));cao=[c+du for c in cao]
     if sum(cao)+14*(hang-1)>day-y0+.5:s.warn.append((f'CHẬT: đáp án thiếu {sum(cao)+14*(hang-1)-day+y0:.0f}px',S['cau_hoi'][:50]))
-    O=[];y=y0
+    O=[];y=y0;nen_ct={}
     for r in range(hang):
         for k in range(cot):
             i=r*cot+k
             if i>=n:break
-            l=60+k*(w+18);e=s.the(l,y,l+w,y+cao[r],'FFFFFF',M['vien'],2,bong=False);q=s.tb(0,0,w-52,f'**{"ABCDEF"[i]}.** {A[i]}',align='Left');settext(e,q.find('text').text);e.set('name','Dap an '+'ABCDEF'[i]);e.set('vertAlign','m')
+            l=60+k*(w+18);ct=cong_thuc.co(A[i]);rc=width('D. ',M['than'][0],True,False,M['than'][1]*PX);e=s.the(l,y,l+w,y+cao[r],'FFFFFF',M['vien'],2,bong=False,mo=1 if ct else None);chu=f'**{"ABCDEF"[i]}.** {A[i]}'
+            if ct:nen_ct[i]=s.the(l,y,l+w,y+cao[r],'FFFFFF',None,bong=False),s.tb(l+26+rc,y,w-52-rc,A[i],h=cao[r],va='m')      # công thức nằm dưới, khung bấm trong suốt nằm trên
+            settext(e,s.tb(0,0,w-52,f'**{"ABCDEF"[i]}.**' if ct else chu,align='Left').find('text').text)
+            e.set('name','Dap an '+'ABCDEF'[i]);e.set('vertAlign','m')
             m=e.find('textMargin');[m.set(a,v) for a,v in zip('ltrb',('26','5','26','5'))]
-            s.trang_thai(e,Hover=(M['nhat'],M['nhan'],2),Selected=(M['nhat'],M['nhan'],3),dung=('E3F8E0','2E9E44',3),Sai=('FFE3E1','D64545',3),Disabled=('F1F3F5','C9CED6',2)) if not nhieu else s.trang_thai(e,Hover=(M['nhat'],M['nhan'],2),Selected=(M['nhat'],M['nhan'],3.5))
+            s.trang_thai(e,Hover=(M['nhat'],M['nhan'],2),Selected=(M['nhat'],M['nhan'],3),dung=('E3F8E0','2E9E44',3),Sai=('FFE3E1','D64545',3),Disabled=('F1F3F5','C9CED6',2),duc=35 if ct else None) if not nhieu else s.trang_thai(e,Hover=(M['nhat'],M['nhan'],2),Selected=(M['nhat'],M['nhan'],3.5),Disabled=('E3F8E0','2E9E44',3) if 'ABCDEF'[i] in d else ('F1F3F5','C9CED6',2),duc=35 if ct else None)
             O.append(e)
         y+=cao[r]+14
-    pd=S.get('phan_hoi_dung') or 'Chính xác!';ps=S.get('phan_hoi_sai') or 'Chưa chính xác, em hãy thử lại.'
-    def ph(ten,tieu,x,mau,nut):
-        y=s.lop(ten);P=doan(x);h=min(max(y.cao(P,640)+150,210),520);l,tt=540-360,304-h/2;f,pt=M['dau'];y.mot(0,y.mo_nen(),False);n=y.nut(540-90,tt+h-58,540+90,tt+h-14,nut,nen=mau)
-        if y.cao(P,640)+150>520:s.warn.append(('CHẬT TRONG PHẢN HỒI',ten))
-        y.nhom(0,y.the(l,tt,l+720,tt+h,'FFFFFF',mau,3,bong=False),y.tb(l+40,tt+22,640,tieu,font=f,pt=pt,b=True,mau='#'+mau,align='Center'),y.tb(l+40,tt+62,640,P,h=h-130,va='m',align='Center' if len(P)==1 else 'Left'));y.bam(n,'dong_lop',y);y.mot(0,n,False);return y
-    LD=ph('dung','Chính xác',pd,'2E9E44','Đóng');LS=ph('Sai','Chưa chính xác',ps,'D64545','Làm lại');D=[O['ABCDEF'.index(x)] for x in d]
+    s.giu_bai=True;pd=S.get('phan_hoi_dung') or 'Chính xác!';ps=S.get('phan_hoi_sai') or 'Chưa chính xác, em hãy thử lại.';hai=n>2 or nhieu   # hai: có hai lượt làm
+    DA=' và '.join([', '.join(d[:-1]),d[-1]]) if len(d)>1 else d[0];pc=[f'Đáp án đúng: **{DA}**'+(f'**.** {A["ABCDEF".index(d[0])]}' if len(d)==1 else '')]+[]+doan(S.get('phan_hoi_dung'))
+    def hien(giay,i,e):
+        if i in nen_ct:s.nhom(giay,*nen_ct[i])
+        s.mot(giay,e)
+    D=[O['ABCDEF'.index(x)] for x in d];LD=ph('dung','Chính xác',pd,'2E9E44','Đóng','dung.mp3');LS=ph('Sai','Chưa chính xác',ps,'D64545','Làm lại','sai.mp3')
+    LH=ph('Het luot','Chưa chính xác',pc,'D64545','Đóng','sai.mp3') if hai else None
     if not nhieu:
-        for e in O:
-            la=e in D
-            for q in O:                    # đáp án chọn trước đó về bình thường; chọn đúng rồi thì khoá các đáp án còn lại
-                if q is not e:s.bam(e,'doi',q,'Disabled' if la else 'Normal')
-            s.bam(e,'doi',e,'dung' if la else 'Sai');s.bam(e,'hien_lop',LD if la else LS)
-        for i,e in enumerate(O):s.mot(1.5+i,e)
+        c=D[0];X=[e for e in O if e is not c]                # hai lượt: lượt đầu đánh dấu đáp án sai, lượt sau hiện đáp án đúng rồi khoá
+        for e in X:
+            K=[q for q in X if q is not e];chua=[(e,False,'Sai'),(c,False,'dung')]
+            s.bam(e,'hien_lop',LS,neu=chua+[(q,False,'Sai') for q in K])
+            for q in K:s.bam(e,'hien_lop',LH,neu=chua+[(q,True,'Sai')])
+            s.bam(e,'doi',e,'Sai',neu=[(c,False,'dung')])
+            for q in K:s.bam(e,'doi',c,'dung',neu=[(q,True,'Sai')])
+        if s.B.diem:
+            for q in X:s.bam(c,'bien',s.B.diem,5,neu=[(c,False,'dung'),(q,True,'Sai')],phep='add')
+            s.bam(c,'bien',s.B.diem,10,neu=[(c,False,'dung')]+[(q,False,'Sai') for q in X],phep='add')
+        s.bam(c,'hien_lop',LD,neu=[(c,False,'dung')]);s.bam(c,'doi',c,'dung')
+        for i,e in enumerate(O):hien(1.5+i,i,e)
     else:
-        for i,e in enumerate(O):s.mot(1.5+i,e)
-        b=s.nut(540-100,548,540+100,592,'Kiểm tra');s.bam(b,'hien_lop',LD,neu=[(e,e in D,'Selected') for e in O]);s.bam(b,'hien_lop',LS,neu=[(e,e not in D,'Selected') for e in O],noi='or');s.mot(1.5+len(O),b)
+        for i,e in enumerate(O):hien(1.5+i,i,e)
+        # trạng thái của nút giữ lượt làm: Normal lượt 1, Lan2 lượt 2, Xong đã khoá; Rong, Rong2 chỉ dùng trong một lần bấm khi chưa chọn gì
+        LT=ph('Chua chon','Chưa làm xong','Em hãy chọn đáp án rồi bấm Kiểm tra.','C77700','Đóng')
+        b=s.nut(540-100,548,540+100,592,'Kiểm tra');v=(M['nhan'],M['nhan'],0);s.trang_thai(b,Lan2=v,Rong=v,Rong2=v,Xong=('C9CED6','C9CED6',0));khac=lambda *T:[(b,False,x) for x in T];trong=[(e,False,'Selected') for e in O];het=[(e,e in D,'Selected') for e in O];lech=[(e,e not in D,'Selected') for e in O]
+        s.bam(b,'doi',b,'Rong2',neu=[(b,True,'Lan2')]+trong);s.bam(b,'doi',b,'Rong',neu=khac('Lan2','Rong2','Xong')+trong)
+        for x in('Rong','Rong2'):s.bam(b,'hien_lop',LT,neu=[(b,True,x)])
+        if s.B.diem:s.bam(b,'bien',s.B.diem,5,neu=[(b,True,'Lan2')]+het,phep='add');s.bam(b,'bien',s.B.diem,10,neu=khac('Lan2','Rong','Rong2','Xong')+het,phep='add')
+        s.bam(b,'hien_lop',LD,neu=khac('Xong')+het)
+        for q in lech:s.bam(b,'hien_lop',LH,neu=[(b,True,'Lan2'),q])
+        for q in lech:s.bam(b,'hien_lop',LS,neu=khac('Lan2','Rong','Rong2','Xong')+[q])
+        s.bam(b,'doi',b,'Xong',neu=khac('Rong','Rong2')+het)
+        for q in lech:s.bam(b,'doi',b,'Xong',neu=[(b,True,'Lan2'),q])
+        for q in lech:s.bam(b,'doi',b,'Lan2',neu=khac('Rong','Rong2','Xong')+[q])
+        s.bam(b,'doi',b,'Normal',neu=[(b,True,'Rong')]);s.bam(b,'doi',b,'Lan2',neu=[(b,True,'Rong2')])
+        for e in O:s.bam(b,'doi',e,'Disabled',neu=[(b,True,'Xong')])
+        s.mot(1.5+len(O),b)
+    s.khoa_dap_an(60,y0-6,60+wq,596)
 # ================================================================ các kiểu slide
 def danh_sach(s,S,so=False):
     """mục tiêu, nội dung bài: danh sách thẻ xếp dọc"""
@@ -368,6 +412,7 @@ def dung_bai(K,ra,V,nho=None):
     soat(K,V);tp=os.path.join(V,K['template']) if K.get('template') else (sorted(glob.glob(V+'/T_*.story')) or [None])[0]
     if not tp:raise SystemExit(f'DỪNG: chưa có template. Chép file template của môn vào {V} và đặt tên bắt đầu bằng T_, ví dụ T_mon.story')
     B=Bai(K['ma'],K['mon'],K['ten'],tp,V+'/ppt.pptx',V+'/hinh_anh',{k:(v,'') if isinstance(v,str) else tuple(v) for k,v in (K.get('nguon_anh') or {}).items()});ten=set()
+    if K.get('diem'):B.diem=B.bien('tongdiem','num',0)
     for i,S in enumerate(K['slide'],1):
         k=S['kieu'];td=re.sub(r'\*\*|~|[_^]','',S.get('ten') or S.get('tieu_de') or K['ten']);T=td;q=2
         if S.get('phu') and not S.get('ten') and k=='noi_dung':T=td=f'{td}: {S["phu"]}' if isinstance(S['phu'],str) else td
@@ -380,7 +425,15 @@ def dung_bai(K,ra,V,nho=None):
         elif k in('muc_tieu','noi_dung_bai'):danh_sach(s,S)
         else:
             t=s.tieude(S.get('tieu_de') or S['ten'],S.get('phu'),S.get('so'),t=s.M.get('tieude_t',30) if not S.get('phu') else 22)
-            (trac_nghiem if k=='trac_nghiem' else noi_dung)(s,S,t)
+            if B.diem and k in('trac_nghiem',)+bai_tap.DANG:s.mot(0,s.tb(72,555,250,f'Điểm: %{B.diem["name"]}%',b=True),False)
+            if k in bai_tap.DANG:bai_tap.bai_tap(s,S,t+12,lambda *a:phan_hoi(s,*a))
+            else:(trac_nghiem if k=='trac_nghiem' else noi_dung)(s,S,t)
+    CT={}
+    for i,S in enumerate(K['slide'],1):
+        for b in [S]*(S['kieu']=='trac_nghiem')+(S.get('khoi') or [])+(S.get('lop') or []):
+            a=b.get('anh');a=a if isinstance(a,list) else [a] if a else [];c=b.get('chu_thich');c=[x for x in(c if isinstance(c,list) else [c]) if x]
+            if len(a)>len(c) and len(c)!=1:CT.setdefault(i,[]).extend(a[len(c):])
+    if CT:print('  (xem lại) ảnh chưa có chú thích:','; '.join(f'slide {i}: {", ".join(v)}' for i,v in CT.items()))
     B.nap_giong({i:S['loi_thoai'] if isinstance(S['loi_thoai'],str) else '\n'.join(S['loi_thoai']) for i,S in enumerate(K['slide'],1) if S.get('loi_thoai')},{i:[S['giong']] if isinstance(S['giong'],str) else S['giong'] for i,S in enumerate(K['slide'],1) if S.get('giong')},{i for i,S in enumerate(K['slide'],1) if S.get('giong') is False or K.get('giong') is False},vi_tri(K),{i for i,S in enumerate(K['slide'],1) if S.get('giong_du')})
     if B.them:open(ra[:-6]+'_ngoai_ppt.txt','w').write(' '.join(str(i) for i,S in enumerate(K['slide'],1) if S.get('ngoai_ppt')))
     B.ghi(ra,nho);return B

@@ -93,7 +93,8 @@ class Story:
                 s.fonts.add((base,w,it));mx=max(mx,px*NAT.get(base,1.2))
                 e={'Subscript':'font-size:.65em;vertical-align:-.22em;line-height:0','Superscript':'font-size:.65em;vertical-align:.42em;line-height:0'}.get(y.get('Elevation'),'')
                 t=html.escape(q.get('Text').replace('\n',' '));t=f'<span style="{e}">{t}</span>' if e else t
-                h+=f'<span style="font-family:\'{base}\',Arial,\'Arial du phong\',sans-serif;font-size:{px:.2f}px;color:{s.tcol(y.get("ForegroundColor"))};font-weight:{w}'+(';font-style:italic' if it=='italic' else '')+(f';letter-spacing:{float(y.get("Spacing") or 0)/K*PXPT:.2f}px' if float(y.get('Spacing') or 0) else '')+(';text-decoration:underline' if y.get('FontIsUnderline')=='True' else '')+f'">{t}</span>'
+                ho="'Cong thuc','Cong thuc 2','Cambria Math'" if base=='Cambria Math' else f"'{base}'"
+                h+=f'<span style="font-family:{ho},Arial,\'Arial du phong\',sans-serif;font-size:{px:.2f}px;color:{s.tcol(y.get("ForegroundColor"))};font-weight:{w}'+(';font-style:italic' if it=='italic' else '')+(f';letter-spacing:{float(y.get("Spacing") or 0)/K*PXPT:.2f}px' if float(y.get('Spacing') or 0) else '')+(';text-decoration:underline' if y.get('FontIsUnderline')=='True' else '')+f'">{t}</span>'
             mx=mx or 16
             ls=float(a.get('LineSpacing') or 20);lh=ls/K*PXPT if a.get('LineSpacingRule')=='Exactly' else mx*ls/20
             m=[float(a.get(k) or 0)/K*PXPT for k in('SpacingBefore','SpacingAfter','LeadingMargin','FirstLineMargin')]
@@ -144,8 +145,11 @@ class Story:
         elif t0=='roundDiagCorner':rad=f'border-radius:{m*.17:.1f}px 0 {m*.17:.1f}px 0;'
         elif t0=='oval':rad='border-radius:50%;'
         elif t0 in P:rad=P[t0]
+        elif t0=='arrow':
+            s.dem('đường kẻ có mũi tên');X1,Y1,X2,Y2=(w if fx else 0),(h if fy else 0),(0 if fx else w),(0 if fy else h);dx,dy=X2-X1,Y2-Y1;v=(dx*dx+dy*dy)**.5 or 1;dx/=v;dy/=v;z=max(4.,lw*3)
+            return f'<svg class="s" style="{pos}min-width:1px;min-height:1px;overflow:visible"><path d="M{X1:.2f} {Y1:.2f}L{X2:.2f} {Y2:.2f}M{X2-z*dx+z*.6*dy:.2f} {Y2-z*dy-z*.6*dx:.2f}L{X2:.2f} {Y2:.2f}L{X2-z*dx-z*.6*dy:.2f} {Y2-z*dy+z*.6*dx:.2f}" fill="none" stroke="{ln}" stroke-width="{lw}" stroke-linejoin="round" stroke-linecap="round"/></svg>'
         elif t0=='line':
-            s.dem('đường kẻ');return f'<svg class="s" style="{pos}overflow:visible"><line x1="{w if fx else 0}" y1="{h if fy else 0}" x2="{0 if fx else w}" y2="{0 if fy else h}" stroke="{ln}" stroke-width="{lw}"/></svg>'
+            s.dem('đường kẻ');return f'<svg class="s" style="{pos}min-width:1px;min-height:1px;overflow:visible"><line x1="{w if fx else 0}" y1="{h if fy else 0}" x2="{0 if fx else w}" y2="{0 if fy else h}" stroke="{ln}" stroke-width="{lw}"/></svg>'
         elif t0 not in('rect','textBox'):
             s.dem('hình chưa hỗ trợ: '+t0,False)
             if x.findtext('text') is None or '<Span' not in x.findtext('text'):return ''
@@ -168,7 +172,8 @@ class Story:
         return f'<div class="s" style="{pos}{"transform:rotate("+x.get("rot")+"deg);" if rot>0 else ""}">{hinh}{chu}</div>'
     # ---- trigger
     VIEC=('jumpToSlide','CompleteCourse','exitProject','showSubSlide','hideSubSlide','changeShapeState','adjustVar')
-    SK={'OnClick','OnStart','OnEnd','OnMouseHover','OnTimelineEvent','OnNextButtonClick','OnPreviousButtonClick','OnStateChange','OnVarChange','OnVariableChange','OnMediaComplete'}
+    SK={'OnClick','OnStart','OnEnd','OnMouseHover','OnTimelineEvent','OnNextButtonClick','OnPreviousButtonClick','OnStateChange','OnVarChange','OnVariableChange','OnMediaComplete','OnDrop','OnHover','OnStopIntersect','OnClicksOutSide'}
+    THA=dict(OnDrop='dropLst',OnHover='hoverLst',OnStopIntersect='stopIntersectLst')
     def ma(s,g):return s.maG.setdefault(g,len(s.maG))
     def dk(s,c):
         """một điều kiện: ['s', vật, bằng?, tên trạng thái, nối] hoặc ['v', biến, phép so, giá trị, biến khác, nối]"""
@@ -184,6 +189,7 @@ class Story:
         d=t.find('data');a=d.get('action');ev=d.get('event')
         if d.get('enabled')=='false':return None
         o=dict(ev=ev,a=a)
+        if a=='playMedia' and d.find('audio') is not None and d.find('audio').get('playG') in s.nhac:return None   # nhạc nền, đã đọc ở slide()
         if a=='playMedia' and ev in('OnStart','OnMediaComplete'):s.dem('trigger phát nhạc '+ev,False);return None
         if a not in s.VIEC or ev not in s.SK:s.dem(f'trigger {a} khi {ev}',False);return None
         if a=='jumpToSlide':
@@ -202,6 +208,11 @@ class Story:
             if v is None:s.dem('trigger đổi biến không có trong bài',False);return None
             if q.get('op') not in('ass','add','minus','sub','mul','div') or q.get('useVar')=='true' or q.get('useRandom')=='true':s.dem(f'phép tính biến {q.get("op")}'+(' với biến khác' if q.get('useVar')=='true' else ''),False);return None
             o.update(bien=v[0],op=q.get('op'),gt=(q.get('boolVal') or '').lower()=='true' if v[1]=='bool' else float(q.get('dblVal') or 0) if v[1] in('num','number','double','int') else q.get('varVal1') or '')
+        if ev in s.THA:
+            g=[x.text for x in d.find('shape/'+s.THA[ev])]
+            if not g:s.dem(f'trigger {ev} không ghi đích',False);return None
+            o['dich']=[s.ma(x) for x in g];s.dem('trigger kéo thả '+ev)
+        if ev=='OnClicksOutSide':o['tru']=[s.ma(x.text) for x in d.find('clickLst')]
         if ev=='OnTimelineEvent':
             m=re.fullmatch(r'PT(?:(\d+)M)?([\d.]+)S',d.find('other').get('time') or '')
             if not m:s.dem('trigger theo mốc cue point',False);return None
@@ -271,6 +282,7 @@ class Story:
         end=0
         for x,cha in s.order(q.find('shapeLst')):
             if x.tag=='ph' and q is Y:s.dem('chữ gợi ý của layout: bỏ qua, khi chạy không hiện');continue
+            if x.tag=='sound' and x.get('g') in s.nhac:continue
             a,d,ue=s.tg(x) if q is not Y else (0,0,True);f=s.fx(x)
             if q is not Y:end=max(end,a+d)
             for g in cha:
@@ -278,12 +290,20 @@ class Story:
                 if gf is not None and 'entr' not in f:m=re.fullmatch(r'PT([\d.]+)S',gf.get('dur'));f['entr']=float(m.group(1))*1000
             T=[s.trig(t,i) for t in x.findall('trigLst/trig')];T=[t for t in T if t]
             if x.tag=='sound':
-                s.dem('âm thanh');z=dict(u=s.url(x.get('assetG')),s=a,d=d);c=x.find('sndProps');c=s.phu_de(c.get('ccG') if c is not None else None,x.get('assetG'))
+                s.dem('âm thanh');z=dict(u=s.url(x.get('assetG')),s=a,d=d,**s.am_luong(x));c=x.find('sndProps');c=s.phu_de(c.get('ccG') if c is not None else None,x.get('assetG'))
                 if c:z['cc']=c
                 sounds.append(z);continue
             if x.tag=='group':continue
             for g in cha:T+=[q_ for q_ in (s.trig(t,i) for t in g.findall('trigLst/trig')) if q_]
-            if x.tag in('video','dragDropIntr'):s.dem('đối tượng chưa hỗ trợ: '+x.tag+(' (kéo thả)' if x.tag=='dragDropIntr' else ''),False);continue
+            if x.tag=='dragDropIntr':
+                k=x.find('dragDrop')
+                if k.get('revealDrag')=='true' or k.get('snapLoc') not in('cntr','free'):s.dem(f'kéo thả kiểu {k.get("snapLoc")}',False)
+                s.keo.append(dict(the=[s.ma(c.get('shpG')) for c in x.findall('choices/*')],dich=[s.ma(g) for g in dict.fromkeys(c.get('matchShpG') for c in x.findall('choices/*')) if g and g!=ZERO],giua=k.get('snapLoc')=='cntr',mot=k.get('onlyOne')=='true',ve=k.get('returnStart')=='true'));s.dem('bài kéo thả');continue
+            if x.tag=='textEntry':
+                h=s.o_nhap(x)
+                if h:O.append(dict(id=s.ma(x.get('g')),h=h[0],s=round(a),nhap=h[1],**({} if ue else {'e':round(a+d)}),**({'f':round(f['entr'])} if 'entr' in f else {})));s.dem('ô nhập chữ')
+                continue
+            if x.tag=='video':s.dem('đối tượng chưa hỗ trợ: video',False);continue
             base=s.shp(x);lc=x.find('loc');ox,oy=min(float(lc.get('l')),float(lc.get('r'))),min(float(lc.get('t')),float(lc.get('b')))
             ini=x.get('initState') or '';S=s.trang(x,ox,oy)
             if S.get(ini or 'Normal',{}).get('h'):base=S[ini or 'Normal']['h']
@@ -294,10 +314,18 @@ class Story:
             if 'exit' in f:o['x']=round(f['exit'])
             if T:o['t']=T
             if S:o['st']=S
+            if re.fullmatch(r'(O|The|Nhom|Dong|Đúng|Sai) \d+',x.get('name') or ''):o['ten']=x.get('name')
+            if x.get('name') in('Khoa dap an','Khoa bai lam'):o['chan']=1;s.dem('tấm khoá đáp án khi đang đọc đề')
             if ini and ini!='Normal':o['ini']=ini
             if cha:o['nhom']=[[s.ma(g.get('g')),g.get('initState') or 'Normal'] for g in cha]
             O.append(o)
         return end
+    def o_nhap(s,x):
+        """ô gõ chữ: (html, tên biến). Giá trị ghi vào biến khi rời ô, như trigger OnLostFocus của Storyline"""
+        lc=x.find('loc');v=s.bien.get(x.get('createVarG'));f=x.find('bG/defaultFont')
+        if v is None:s.dem('ô nhập chữ không gắn với biến nào',False);return None
+        l,t,r,b=[float(lc.get(k)) for k in 'ltrb'];ten=f.get('name') if f is not None else 'Arial';pt=float(f.get('sz'))/K if f is not None else 20;s.fonts.add((ten,400,'normal'))
+        return f'<input class="s" autocomplete="off" spellcheck="false" aria-label="Ô điền" style="left:{l:.1f}px;top:{t:.1f}px;width:{r-l:.1f}px;height:{b-t:.1f}px;font:{pt*PXPT:.1f}px \'{ten}\',\'Arial du phong\',Arial;text-align:center">',v[0]
     def phu_de(s,g,am):
         """phụ đề VTT gắn với âm thanh: [[bắt đầu ms, kết thúc ms, câu]]"""
         n=s.media.get(g or '') or s.media.get(s.cc.get(am,''))
@@ -306,8 +334,14 @@ class Story:
         for a,b,c in re.findall(r'((?:\d+:)?\d+:\d+[.,]\d+)\s*-->\s*((?:\d+:)?\d+:\d+[.,]\d+)[^\n]*\n(.*?)(?:\n\s*\n|$)',s.z.read(n).decode('utf-8-sig','replace').replace('\r','')+'\n\n',re.S):o.append([ms(a),ms(b),' '.join(re.sub(r'<[^>]+>','',c).split())])
         if o:s.dem('phụ đề')
         return o or None
+    def am_luong(s,x):
+        """Storyline ghi 0..100, mặc định 50. Trình duyệt không phát to hơn bản ghi nên chỉ giảm."""
+        p=x.find('sndProps');v=0 if p is not None and p.get('mute')=='true' else float(p.get('volume') or 50) if p is not None else 50
+        return dict(v=round(v/50,3)) if v<50 else {}
     def slide(s,i,r):
-        s.bangmau(s.lay.get(r.get('layoutG')),r)
+        A={t.find('data/audio').get('playG') for t in r.findall('trigLst/trig') if t.find('data').get('action')=='playMedia' and t.find('data').get('event')=='OnStart' and t.find('data').get('enabled')!='false' and t.find('data/audio') is not None and not t.findall('condLst/trigCond')}
+        N=[x for x in r.find('shapeLst') if x.tag=='sound' and x.get('g') in A and x.find('sndProps') is not None and x.find('sndProps').get('advMode')=='user'][:1];s.nhac={x.get('g') for x in N}
+        s.bangmau(s.lay.get(r.get('layoutG')),r);s.keo=[]
         O=[];sounds=[];end=0;Y=s.lay.get(r.get('layoutG'));nen=''
         for q in(r,Y):
             if q is None or nen:continue
@@ -328,6 +362,9 @@ class Story:
         g={k:next((t['to'] for t in T if t['a']=='jumpToSlide' and (t.get('nav')==v or t['ev']==w)),None) for k,v,w in(('prev','Previous','OnPreviousButtonClick'),('next','Next','OnNextButtonClick'))}
         S=dict(n=r.get('name'),nen=nen or '#fff',o=O,snd=sounds,dur=round(max(end,1000)),prev=g['prev'] if nv.get('prev')=='true' else None,next=g['next'] if nv.get('next')=='true' else None,menu=nv.get('menu')=='true',seek=nv.get('seek')=='true',t=[t for t in T if t['ev'] in('OnStart','OnEnd','OnTimelineEvent','OnStateChange') and t.get('nav') not in('Previous','Next')])
         if LP:S['lop']=LP
+        if s.keo:S['keo']=s.keo
+        if r.get('resetMode')=='n':S['giu']=1                  # quay lại slide thì giữ nguyên trạng thái đã làm
+        for x in N:S['nhac']=dict(u=s.url(x.get('assetG')),lap=any(t.find('data').get('action')=='playMedia' and t.find('data').get('event')=='OnMediaComplete' for t in x.findall('trigLst/trig')) or x.find('sndProps').get('loop')=='true',**s.am_luong(x));s.dem('nhạc nền')
         return S
     def toc(s,L):
         o=[]
@@ -350,7 +387,7 @@ class Story:
             for v in q:yield from s._dk(v)
     def dung(s):
         D=dict(player=s.player(),slides=[s.slide(i,r) for i,r in enumerate(s.slides)],toc=s.toc(s.st.find('toc')))
-        dung_=set(re.findall(r'"bien": "([^"]*)"',json.dumps(D,ensure_ascii=False)))|{c[1] for q in D['slides'] for c in s._dk(q)}
+        dung_=set(re.findall(r'"bien": "([^"]*)"',json.dumps(D,ensure_ascii=False)))|{c[1] for q in D['slides'] for c in s._dk(q)};q=json.dumps(D,ensure_ascii=False);dung_|=set(re.findall(r'"nhap": "([^"]*)"',q))|{v[0] for v in s.bien.values() if v[0] and f'%{v[0]}%' in q}
         D['bien']={n:(v or '').lower()=='true' if t_=='bool' else float(v or 0) if t_ in('num','number','double','int') else v or '' for n,t_,v in s.bien.values() if n in dung_}
         D['nguon']=dict(file=s.ten,sha256=s.sha,so_slide=len(s.slides))
         css=''
@@ -363,6 +400,12 @@ class Story:
             f=FONTS.get(b,{}).get((w,i)) or FONTS.get(b,{}).get((w,'normal'))
             p=next((os.path.join(d,f) for d in FDIR if f and os.path.exists(os.path.join(d,f))),None)
             if p:s.out['font/'+f]=open(p,'rb').read();css+=f"@font-face{{font-family:'{b}';font-weight:{w};font-style:{i};src:url(font/{f})}}\n"
+            elif b=='Cambria Math':              # font của Microsoft không được kèm, thay bằng Caladea (cùng bề rộng chữ) và Liberation Serif
+                d_='Bold' if w>=700 else 'Regular'
+                for ten_,f in(('Cong thuc',f'Caladea-{d_}.ttf'),('Cong thuc 2',f'LiberationSerif-{d_}.ttf')):
+                    p=next((os.path.join(d,f) for d in FDIR if os.path.exists(os.path.join(d,f))),None)
+                    if p and i=='normal' or p and 'font/'+f not in s.out:
+                        s.out['font/'+f]=open(p,'rb').read();q=f"@font-face{{font-family:'{ten_}';font-weight:{w};src:url(font/{f})}}\n";css+=q if q not in css else ''
             elif b not in('Arial',):s.dem(f'font {b} {w} {i}: gói không kèm, dùng font của máy',False)
         ten=D['player']['ten'] or s.ten
         s.out['index.html']=open(HERE+'/khung_xem.html',encoding='utf-8').read().replace('/*FONT*/',css).replace('{{TEN}}',html.escape(ten)).encode()

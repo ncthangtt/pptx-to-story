@@ -52,7 +52,7 @@ def kiem(V,K=None,mon=None):
         else:
             F,thua=giong.tim(V,len(S),khai,ke_hoach.vi_tri(K) if K else None);so={v:k for k,v in enumerate(ke_hoach.vi_tri(K),1)} if K else {}
             for i,s in enumerate(S,1):
-                if not F.get(i) and s.get('giong') is not False:(NHAC if s.get('kieu')=='trac_nghiem' else THIEU).append(f'slide {i}: chưa có giọng đọc'+('' if s.get('kieu')=='trac_nghiem' else f'. Cần file Slide{so.get(i,i)}.mp3, hoặc ghi "giong": false cho slide này'))
+                if not F.get(i) and s.get('giong') is not False:(NHAC if s.get('kieu') in('trac_nghiem','dien','chon','keo_tha','phan_loai','dung_sai') else THIEU).append(f'slide {i}: chưa có giọng đọc'+('' if s.get('kieu') in('trac_nghiem','dien','chon','keo_tha','phan_loai','dung_sai') else f'. Cần file Slide{so.get(i,i)}.mp3, hoặc ghi "giong": false cho slide này'))
             if thua:NHAC.append('file giọng không thuộc slide nào: '+', '.join(os.path.basename(f) for f in thua[:12])+('...' if len(thua)>12 else ''))
     return THIEU,NHAC
 if __name__=='__main__':

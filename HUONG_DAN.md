@@ -5,7 +5,7 @@
 ## Điều chắc chắn và điều chưa biết
 
 - Chắc: `.story` là gói hợp lệ, cấu trúc XML chỉ dùng thẻ và thuộc tính đã gặp trong file `.story` thật. SCORM đọc từ chính `.story` đó, trong gói có tên file và SHA-256.
-- Chưa biết: `.story` có mở được trong Storyline 360 hay không, và lớp, trạng thái, trigger mới tạo có chạy đúng trong Storyline hay không. Chưa ai mở thử.
+- Chưa biết: `.story` có mở được trong Storyline 360 hay không, và lớp, trạng thái, trigger mới tạo có chạy đúng trong Storyline hay không. Chưa ai mở thử. Khi có người mở, nên thử kĩ: quay lại slide câu hỏi có giữ bài đã làm không, tấm khoá trong suốt có chặn bấm khi đang đọc đề không, thả thẻ vào ô đã có thẻ khác thì sao, và dòng chữ có công thức có bị lệch không.
 - SCORM này không phải do Storyline publish.
 
 ## Lệnh `lam.sh` làm gì
@@ -14,7 +14,7 @@
 2. Dựng lần 1 để lấy ảnh thu nhỏ. Dựng lần 2, gắn giọng và phụ đề, xuất SCORM.
 3. Soát cấu trúc bằng hai bộ kiểm viết độc lập, rồi mở gói bằng .NET Packaging (PowerShell do `cai_dat.sh` tải).
 4. Kiểm font, lỗi chính tả thường gặp, so chữ với PPT.
-5. Đối chiếu SCORM với `.story`, chạy hết bài trong trình duyệt, bấm thử mọi đáp án và bảng nổi.
+5. Đối chiếu SCORM với `.story`, chạy hết bài trong trình duyệt, bấm thử mọi đáp án, bài điền, bài kéo và bảng nổi.
 6. Chép kết quả. Có bước hỏng thì dừng, không chép gì.
 
 | Đặt trước lệnh | Tác dụng |
@@ -99,6 +99,9 @@ B.ghi(sys.argv[1],sys.argv[3] if len(sys.argv)>3 else None)
 | `nhap.py` | PPT thành `ke_hoach.json` |
 | `kiem_dau_vao.py` | Kiểm đủ thiếu trước khi dựng |
 | `ke_hoach.py` | Dàn trang, quiz, bảng nổi từ kế hoạch |
+| `bai_tap.py` | Bài điền, chọn, kéo thả, phân loại, đúng sai |
+| `cong_thuc.py` | Phân số, căn, vectơ |
+| `am_them.py`, `am/` | Tiếng đúng, sai |
 | `giong.py` | Nghe, đối chiếu, khớp giọng |
 | `dung.py`, `lib.py`, `khuon/` | Ghi XML `.story` |
 | `xuat_scorm.py`, `khung_xem.html` | `.story` thành SCORM |
@@ -116,4 +119,4 @@ B.ghi(sys.argv[1],sys.argv[3] if len(sys.argv)>3 else None)
 
 ## Bộ chuyển SCORM chưa làm
 
-Hiệu ứng ngoài Fade (thay bằng hiện ngay), ảnh crop, hình ghép, kéo thả, ô nhập chữ, JavaScript, video, Results slide. Gặp thì ghi vào mục "CHƯA CHUYỂN" của báo cáo; bài loại này hãy publish bằng Storyline.
+Hiệu ứng ngoài Fade (thay bằng hiện ngay), ảnh crop, hình ghép, đường vẽ tự do, trigger Move, JavaScript, video, Results slide. Gặp thì ghi vào mục "CHƯA CHUYỂN" của báo cáo; bài loại này hãy publish bằng Storyline.

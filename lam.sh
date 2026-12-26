@@ -39,10 +39,10 @@ dung() { # $1 = thư mục ảnh thu nhỏ (lần 2 mới có)
 echo "[2/6] Dựng lần 1 để lấy ảnh thu nhỏ"; dung > "$T/lan1.txt" 2>&1 || { cat "$T/lan1.txt"; exit 1; }
 echo "[3/6] Dựng lần 2, gắn giọng, xuất SCORM từ .story"; dung "$ANH"
 echo "[4/6] Soát .story bằng hai bộ kiểm"; soat "$T/$M.story" "$KHUON"
-echo "[5/6] Kiểm font, chính tả, chữ so với PPTX"; python3 "$C/kiem_noi_dung.py" "$T/$M.story" "$V/ppt.pptx" "$MON" "$THEM"
+echo "[5/6] Kiểm font, chính tả, chữ so với PPTX"; python3 "$C/kiem_noi_dung.py" "$T/$M.story" "$V/ppt.pptx" "$MON" "$THEM" | tee "$T/chu.txt"
 echo "[6/6] Đối chiếu SCORM với .story và chạy thử"; doi_chieu "$T/$M"
 if [ -f "$KH" ]; then node "$C/thu_quiz.js" "$GOI" "$KH"; fi
-chep "$R"; cp "$T/${M}_NGUON_ANH.xlsx" "$R/"; rm -f "$R/${M}_GIONG.txt"; [ ! -f "$T/${M}_GIONG.txt" ] || cp "$T/${M}_GIONG.txt" "$R/"
+chep "$R"; cp "$T/${M}_NGUON_ANH.xlsx" "$R/"; { cat "$T/chu.txt"; grep "chưa có chú thích" "$T/lan1.txt" || true; } > "$R/${M}_KIEM_CHU.txt"; rm -f "$R/${M}_GIONG.txt"; [ ! -f "$T/${M}_GIONG.txt" ] || cp "$T/${M}_GIONG.txt" "$R/"
 [ "$NHAP" != 1 ] || echo "BẢN NHÁP (NHAP=1): có thể còn thiếu ảnh hoặc giọng, không dùng để nộp." | tee "$R/BAN_NHAP.txt"
 [ "$NHAP" = 1 ] || rm -f "$R/BAN_NHAP.txt"
 echo "XONG: $R"

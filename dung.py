@@ -21,19 +21,33 @@ def tim_mon(mon,ma=''):
 def noi(p):
     f=lambda t:re.sub(r' ([^ ]+)$','\u00a0\\1',t)
     return (p[0],f(p[1])) if isinstance(p,tuple) else f(p)
+import cong_thuc
 parse=lambda p:etree.parse(p,etree.XMLParser(huge_tree=True)).getroot()
 class Slide:
     def __init__(s,B,r,n,jpg,ten,cap,loai):
         s.B=B;s.M=B.M;s.r=r;s.n=n;s.jpg=jpg;s.ten=ten;s.cap=cap;s.loai=loai;s.L=r.find('shapeLst');s.old=list(s.L)
         for x in s.old:s.L.remove(x)
-        s.z=0;s.tl=[];s.warn=[];s.khoi=[];s.lops=[];s.giong=None
+        s.z=0;s.tl=[];s.warn=[];s.khoi=[];s.lops=[];s.giong=None;s.khoa=[];s.nhac=None;s.giu_bai=False;s.kem={}
     def giu(s,f):
         for x in s.old:
             if x.tag!='sound' and f(x):s.L.append(x);s.z=max(s.z,int(x.get('zOrder'))+1);s.tl.append((x,0));anim(x,False)
+    def giu_nhac(s,to=12):
+        """giữ nhạc nền của template ở bìa: âm thanh được một trigger OnStart của slide bật, hết thì tự phát lại. to: âm lượng 0..100 (giọng đọc là 50)"""
+        T=[t for t in s.r.findall('trigLst/trig') if t.find('data').get('action')=='playMedia' and t.find('data').get('event')=='OnStart'];G={t.find('data/audio').get('playG'):t for t in T if t.find('data/audio') is not None}
+        x=next((x for x in s.old if x.tag=='sound' and x.get('g') in G),None)
+        if x is None:return
+        x.find('sndProps').set('volume',str(to));x.set('zOrder',str(s.z));s.z+=1;s.L.append(x);s.nhac=(x,G[x.get('g')])
     # ---- phần tử
     def tb(s,l,t,w,paras,h=None,va='t',font=None,pt=None,mau='dk1,00',b=False,i=False,align='Left',ls=20,ul0=False,nho=False):
         """hộp chữ. **đậm**, _chỉ số dưới_, ^chỉ số trên^; ('*',chữ) là gạch đầu dòng. h có thì kiểm tràn."""
-        e=reid(copy.deepcopy(KH['textBox']));P=paras if isinstance(paras,list) else [paras];k=dict(fam=font or s.M['than'][0],pt=pt or s.M['than'][1],color=mau,b=b,i=i,align=align,ls=ls,ul0=ul0,gian=-0.4 if (font or '')=='League Spartan' else 0)
+        P=paras if isinstance(paras,list) else [paras]
+        if cong_thuc.co(P):
+            th,ve,bao=cong_thuc.dan(s,P,w,font or s.M['than'][0],pt or s.M['than'][1],mau=mau,b=b,i=i,align=align,ls=ls);s.warn+=bao
+            if h is not None:
+                if th>h+.5:s.warn.append(('TRÀN %.0f > %.0f'%(th,h),str(P)[:70]))
+                t+=(h-th)/2 if va=='m' else h-th if va=='b' else 0
+            O=ve(l,t);s.kem[O[0].get('g')]=O[1:];return O[0]        # các mảnh còn lại đi kèm mảnh đầu khi gắn vào slide
+        e=reid(copy.deepcopy(KH['textBox']));k=dict(fam=font or s.M['than'][0],pt=pt or s.M['than'][1],color=mau,b=b,i=i,align=align,ls=ls,ul0=ul0,gian=-0.4 if (font or '')=='League Spartan' else 0)
         d=doc(P,**k);th,L=layout(d,w)
         P=[noi(p) if len(q)>1 and len(q[-1][0].split())==1 else p for p,q in zip(P,L)];d=doc(P,**k);th,L=layout(d,w)
         for q in L:
@@ -45,7 +59,17 @@ class Slide:
             for ln in q:
                 pass
         setloc(e,l,t,l+w,t+th+1);settext(e,d);q=e.find('bounds');q.set('r',fmt(w));q.set('b',fmt(th+1));e.set('name','Text');return e
+    def net_ke(s,l,t,r,b,mau):
+        e=reid(copy.deepcopy(KH['rect']));fill(e,s._mau(mau));setloc(e,l,t,r,b);e.set('name','Net');return e
+    def net_cheo(s,l,t,r,b,day,mau,mui=False):
+        """nét kẻ từ (l,t) tới (r,b), dùng cho dấu căn, dấu góc, mũi tên vectơ"""
+        e=reid(copy.deepcopy(KH['mui_ten_net' if mui else 'net']));line(e,s._mau(mau),round(day,2));setloc(e,l,t,r,b);e.set('name','Net');return e
+    def _mau(s,mau):return RGB(mau[1:]) if mau.startswith('#') else SCH(mau.split(',')[0])
+    KH=property(lambda s:KH)
+    def _kem(s,it):return [y for x in it for y in [x,*s.kem.pop(x.get('g'),[])]]
     def cao(s,paras,w,**k):
+        P=paras if isinstance(paras,list) else [paras]
+        if cong_thuc.co(P):return cong_thuc.dan(s,P,w,k.get('font') or s.M['than'][0],k.get('pt') or s.M['than'][1],b=k.get('b',False),i=k.get('i',False),ls=k.get('ls',20))[0]
         q=Slide.tb(s,0,0,w,paras,**k);return float(q.find('loc').get('b'))-1
     def the(s,l,t,r,b,nen=None,vien=None,net=1,bo=14,bong=True,mo=None):
         """khung bo góc. bo: bán kính px; mo: độ đục nền 0..100; bong: bóng đổ nhẹ kiểu template"""
@@ -106,14 +130,15 @@ class Slide:
         fill(e,RGB('FFFFFF'));setloc(e,l,t,l+sum(cot),t+sum(hang));e.set('name','Table');return e
     # ---- gắn vào slide, giây bắt đầu
     def nhom(s,giay,*it,mo=True,moc=None):
-        E=[{k:float(x.find('loc').get(k)) for k in 'ltrb'} for x in it];g=reid(copy.deepcopy(KH['group']))
-        setloc(g,min(min(q['l'],q['r']) for q in E),min(q['t'] for q in E),max(max(q['l'],q['r']) for q in E),max(q['b'] for q in E));cl=g.find('childLst')
+        it=s._kem(it);E=[{k:float(x.find('loc').get(k)) for k in 'ltrb'} for x in it];g=reid(copy.deepcopy(KH['group']))
+        setloc(g,min(min(q['l'],q['r']) for q in E),min(min(q['t'],q['b']) for q in E),max(max(q['l'],q['r']) for q in E),max(max(q['t'],q['b']) for q in E));cl=g.find('childLst')
         for x in list(cl):cl.remove(x)
         s.khoi.append(dict(ms=giay*1000,vat=[g,*it],moc=moc));g.set('zOrder',str(s.z));s.z+=1;anim(g,mo);s.L.append(g);s.tl.append((g,giay*1000))
         for i,x in enumerate(it):
             x.set('parentG',g.get('g'));x.set('zOrder',str(i));anim(x,False);etree.SubElement(cl,'g').text=x.get('g');s.L.append(x);s.tl.append((x,giay*1000))
         return g
     def mot(s,giay,x,mo=True,moc=None):
+        if s.kem.get(x.get('g')):return s.nhom(giay,x,mo=mo,moc=moc)
         s.khoi.append(dict(ms=giay*1000,vat=[x],moc=moc));x.attrib.pop('parentG',None);x.set('zOrder',str(s.z));s.z+=1;anim(x,mo);s.L.append(x);s.tl.append((x,giay*1000));return x
     def tieude(s,chu,phu=None,so=None,t=30):
         """tiêu đề slide (font đầu mục, in hoa) và dòng đề mục con đậm; trả về toạ độ y dưới cùng"""
@@ -145,18 +170,33 @@ class Slide:
         q=s.tb(0,0,r-l-16,chu,font=f,pt=pt,b=True,mau=mau,align='Center');settext(e,q.find('text').text);e.set('vertAlign','m');[e.find('textMargin').set(a,v) for a,v in zip('ltrb',('8','0','8','0'))];[e.find('bounds').set(a,fmt(v)) for a,v in zip('ltrb',(8,0,r-l-8,b-t))]
         if len(layout(q.find('text').text,r-l-16)[1][0])>1:s.warn.append(('CHỮ TRÊN NÚT BỊ XUỐNG DÒNG',chu))
         return e
-    def bam(s,e,viec,dich=None,trang_thai=None,neu=(),noi='and',luc='OnClick'):
+    def bam(s,e,viec,dich=None,trang_thai=None,neu=(),noi='and',luc='OnClick',phep='ass'):
         """gắn trigger cho vật e (hoặc cho lớp). viec: hien_lop (dich là lớp), dong_lop (dich là lớp), doi (dich là vật, trang_thai là tên trạng thái).
         neu: [(vật, True/False, tên trạng thái)], nối bằng and hoặc or"""
         t=reid(copy.deepcopy(KH['trig']));d=t.find('data');t.set('copiedG',e.get('g'));d.set('event',luc)
         if viec=='hien_lop':d.set('action','showSubSlide');d.set('actSubType','spec');d.find('sldLayer').set('showG',dich.r.get('g'))
         elif viec=='dong_lop':d.set('action','hideSubSlide');d.set('actSubType','me');d.find('sldLayer').set('hideG',dich.r.get('g'))
         elif viec=='doi':d.set('action','changeShapeState');d.set('actSubType','spec');d.find('shape').set('setStateG',dich.get('g'));d.find('shape').set('setStateName',trang_thai)
+        elif viec=='bien':
+            d.set('action','adjustVar');o=d.find('other');o.set('varG',dich['g']);o.set('op',phep);o.set('dblVal' if dich['kieu']=='num' else 'varVal1',str(trang_thai))
         else:raise SystemExit('DỪNG: không có loại việc '+viec)
-        for v,la,ten in neu:
+        for v,la,ten,*gt in neu:
+            if v=='bien':                      # điều kiện trên biến: ('bien', bằng?, biến, giá trị)
+                c=reid(copy.deepcopy(KH['dieu_kien']));c.set('andOr',noi);c.set('dataType','value');c.set('varG',ten['g']);c.set('op','eq' if la else 'noteq');c.set('floatVal1' if ten['kieu']=='num' else 'strVal1',str(gt[0]));t.find('condLst').append(c);continue
             c=reid(copy.deepcopy(KH['dieu_kien']));c.set('andOr',noi);q=c.find('shapeState');q.set('shapeG',v.get('g'));q.set('op','eq' if la else 'noteq');q.set('name',ten);t.find('condLst').append(c)
         e.find('trigLst').append(t);return t
-    def trang_thai(s,e,**kieu):
+    def tha(s,the,dich,bien,so):
+        """thả thẻ vào dich thì bien = so; nhấc thẻ đó ra (rê ngang qua dich) thì bien về 0. Cặp trigger OnDrop, OnHover như file mẫu"""
+        for luc,gt in(('OnHover',0),('OnDrop',so)):
+            t=s.bam(the,'bien',bien,gt,neu=[('bien',True,bien,so)] if luc=='OnHover' else (),luc=luc);q=t.find('data/shape');t.find('data').set('actSubType','me')
+            for k in(('dropLst','intersectLst') if luc=='OnDrop' else ('intersectLst','stopIntersectLst','hoverLst')):etree.SubElement(q.find(k),'g').text=dich.get('g')
+    def keo(s,cap,vi_tri,mot):
+        """khai báo bài kéo thả. cap: [(thẻ, đích)]; vi_tri: cntr hoặc free; mot: mỗi đích chỉ nhận một thẻ"""
+        e=reid(copy.deepcopy(KH['keo_tha']));C=e.find('choices');c0=C[0];C.remove(c0);O=e.find('dragDrop/order');d=e.find('dragDrop');d.set('snapLoc',vi_tri);d.set('onlyOne','true' if mot else 'false')
+        for a,b in cap:
+            c=reid(copy.deepcopy(c0));c.set('shpG',a.get('g'));c.set('matchShpG',b.get('g') if b is not None else '00000000-0000-0000-0000-000000000000');c.set('shpMainGrpG','00000000-0000-0000-0000-000000000000');c.set('matchShpMainGrpG','00000000-0000-0000-0000-000000000000');C.append(c);etree.SubElement(O,'g').text=a.get('g')
+        e.find('intrProps').set('intrG',G());s.mot(0,e,False);return e
+    def trang_thai(s,e,duc=None,**kieu):
         """thêm trạng thái cho một khung có chữ. kieu: tên=(màu nền, màu viền, độ dày viền). Chữ nằm ở trạng thái Normal, trạng thái khác dùng lại chữ đó như file thật."""
         L=e.find('stateLst');goc=copy.deepcopy(e);w=float(e.find('loc').get('r'))-float(e.find('loc').get('l'));h=float(e.find('loc').get('b'))-float(e.find('loc').get('t'))
         for ten,k in [('Normal',None),*kieu.items()]:
@@ -164,7 +204,7 @@ class Slide:
             for a in('trigLst','stateLst','childLst'):
                 for c in list(x.find(a)):x.find(a).remove(c)
             setloc(x,0,0,w,h);x.set('zOrder','0');x.set('editCtx','Normal');x.set('initState','');x.set('state','106503' if ten=='Normal' else '98311')
-            if k:fill(x,RGB(k[0]));line(x,RGB(k[1]),k[2])
+            if k:fill(x,RGB(k[0]) if duc is None else f'<srgbClr val="{k[0]}"/><alpha val="{duc*1000}"/>');line(x,RGB(k[1]),k[2])
             if ten!='Normal' and x.find('text') is not None:x.remove(x.find('text'))
             st.set('name',ten);st.set('defG',x.get('g'));st.find('shapeLst').append(x);L.append(st)
         for a in('text','plain'):
@@ -173,6 +213,9 @@ class Slide:
     def lop(s,ten):
         """thêm một lớp (layer) cho slide; trả về đối tượng vẽ được như slide: L.nhom, L.mot, L.tb..."""
         y=Lop(s,ten);s.lops.append(y);return y
+    def khoa_dap_an(s,l,t,r,b):
+        """tấm gần như trong suốt phủ lên các đáp án trong lúc đang đọc đề"""
+        e=s.thanh(l,t,r,b,'FFFFFF');fill(e,'<srgbClr val="FFFFFF"/><alpha val="1000"/>');e.set('name','Khoa dap an');e.attrib.pop('parentG',None);e.set('zOrder',str(s.z));s.z+=1;anim(e,False);s.L.append(e);s.khoa.append(e)
     def mo_nen(s):
         """màn tối phủ kín slide, đặt dưới bảng nổi của lớp"""
         e=s.thanh(0,0,1080,608,'000000');fill(e,'<srgbClr val="000000"/><alpha val="45000"/>');e.set('name','Nen toi');return e
@@ -188,24 +231,34 @@ class Slide:
         ds=sorted(K);chu=[' '.join(x for k in K[m] for v in k['vat'] if v.tag!='group' for x in [s._chu(v)] if x) for m in ds];cum=[next((k['moc'] for k in K[m] if k['moc']),None) for m in ds];nhan=[next((k['nhan'] for k in K[m] if k.get('nhan')),None) for m in ds]
         kq=s.giong.moc(list(zip(chu,cum,nhan))) if ds else [];doi=dict(zip(ds,kq))
         s.tl=[(e,doi[st][0] if st in doi else st) for e,st in s.tl];s.bao_giong=[(doi[m][0]/1000,doi[m][1],c or '[hình không có chữ]') for m,c in zip(ds,chu)]
-        return max(5000,s.giong.ms+800,max(st for _,st in s.tl)+1000)
+        if s.loai=='bia':                      # nút Bắt đầu chỉ hiện khi đọc xong lời chào
+            s.tl=[(e,float(s.giong.ms) if any(t.find('data').get('action')=='jumpToSlide' for t in e.iter('trig')) else st) for e,st in s.tl]
+            for e,st in s.tl:
+                if st:anim(e,True)
+        return max(5000,s.giong.ms+800,max(st for _,st in s.tl)+(500 if s.loai=='bia' else 1000))
     def _xong(s,i,n):
         r=s.r;r.set('name',s.ten);dur=max(5000,max(st for _,st in s.tl)+2000)
         if s.giong:dur=s._khop_giong()
         for e,st in s.tl:
             c=e.find('tmCtxLst')[0]
             for k,v in dict(start=fmt(st),dur=fmt(dur-st),untilEnd='true',alwysShw='false').items():c.set(k,v)
+        for e in s.khoa:                       # tấm trong suốt chặn bấm đáp án cho tới khi đọc xong đề
+            het=min(s.giong.ms,dur-500) if s.giong else 0
+            if not het:s.L.remove(e);continue
+            c=e.find('tmCtxLst')[0]
+            for k,v in dict(start='0',dur=fmt(het),untilEnd='false',alwysShw='false').items():c.set(k,v)
         r.find('tmProps').set('min',fmt(dur));nv=r.find('navData')
         for k in('prev','prevGesture'):nv.set(k,'false' if i==0 else 'true')
         for k in('next','nextGesture'):nv.set(k,'false' if i in(0,n-1) else 'true')
         nv.set('seek','true');nv.set('menu','true');r.set('advMode','user');r.set('hideToc','false')
-        if s.lops:r.set('resetMode','y')      # quay lại slide có quiz hoặc bảng nổi thì bắt đầu lại từ đầu
+        if s.lops:r.set('resetMode','n' if s.giu_bai else 'y')   # câu hỏi: quay lại thì giữ bài đã làm; bảng nổi: bắt đầu lại từ đầu
         old=r.find('trigLst')
         if old is not None:r.remove(old)
         T=etree.Element('trigLst');s.L.addnext(T)
         if 0<i<n-1:T.append(reid(copy.deepcopy(KH['trig_tiep'])))
         if i:T.append(reid(copy.deepcopy(KH['trig_truoc'])))
         for t in T:t.set('copiedG',r.get('g'))
+        if s.nhac:T.append(s.nhac[1])
         y=r.find('sldLayerLst')
         if y is not None:r.remove(y)
         if s.lops:
@@ -229,8 +282,13 @@ def nang(x):
 class Lop(Slide):
     """một lớp của slide. Dùng layout Blank của bộ layout phản hồi có trong mọi template, như bài làm bằng Storyline."""
     def __init__(L,s,ten):
-        r=reid(copy.deepcopy(KH['lop']));L.B=s.B;L.M=s.M;L.r=r;L.ten=ten;L.loai='lop';L.L=r.find('shapeLst');L.old=[];L.z=0;L.tl=[];L.warn=s.warn;L.khoi=[];L.lops=[];L.giong=None
+        r=reid(copy.deepcopy(KH['lop']));L.B=s.B;L.M=s.M;L.r=r;L.ten=ten;L.loai='lop';L.L=r.find('shapeLst');L.old=[];L.z=0;L.tl=[];L.warn=s.warn;L.khoi=[];L.lops=[];L.giong=None;L.kem={}
         r.set('name',ten);r.set('layoutG',s.B.layout_lop);r.set('modal','true');r.set('stop','true');r.set('hideEnd','false');r.set('pause','true')   # mở bảng nổi thì giọng của slide tạm dừng
+    def ngoai(L,V):
+        """bấm ra ngoài các vật V thì đóng lớp (danh sách chọn)"""
+        t=reid(copy.deepcopy(KH['trig']));d=t.find('data');t.set('copiedG',L.r.get('g'));d.set('event','OnClicksOutSide');d.set('action','hideSubSlide');d.set('actSubType','me')
+        for v in V:etree.SubElement(d.find('clickLst'),'g').text=v.get('g')
+        L.r.find('trigLst').append(t)
     def dong(L):
         dur=max([5000]+[st+2000 for _,st in L.tl]);L.r.find('tmProps').set('min',fmt(dur))
         for e,st in L.tl:
@@ -265,6 +323,12 @@ class Bai:
             if any(q.get('name')=='Correct Feedback' for q in L):
                 for q in L:
                     if q.get('name')=='Blank':return q.get('internalG')
+    def bien(B,ten,kieu,gt):
+        """thêm một biến của bài. kieu: num hoặc text"""
+        v=reid(copy.deepcopy(KH['bien']));co={x.get('name') for x in B.st.find('varLst')}
+        while ten in co:ten+='_'
+        v.set('name',ten);v.set('dataType',kieu);v.set('val',str(gt));B.st.find('varLst').append(v);return dict(g=v.get('g'),name=ten,kieu=kieu)
+    diem=None
     def S(B,n):return B.W+f'story/slides/slide{n}.xml'
     def slide(B,loai,ten,cap=0):
         """loai: bia, muctieu, noidung, phan. Slide lấy vỏ (nền, layout) của template rồi thay toàn bộ nội dung."""
@@ -298,7 +362,7 @@ class Bai:
         return s
     def bia(B,chuong,ten=None):
         s=B.slide('bia',B.ten);tieu=[x for x in s.old if x.tag=='textBox'];tieu.sort(key=lambda x:float(x.find('loc').get('t')));s.giu(lambda x:True)
-        O=B.M['bia'];ND=(chuong,ten or B.ten) if len(O)>1 else ([chuong,ten or B.ten] if chuong else ten or B.ten,)   # bìa chỉ có một ô thì dồn chương và tên bài vào ô đó
+        s.giu_nhac();O=B.M['bia'];ND=(chuong,ten or B.ten) if len(O)>1 else ([chuong,ten or B.ten] if chuong else ten or B.ten,)   # bìa chỉ có một ô thì dồn chương và tên bài vào ô đó
         for x,c,(l,t,w,h,pt,ls) in zip(tieu,ND,O):
             q=s.tb(l,t,w,c,h=h,va='m',font=B.M['dau'][0],pt=pt,b=True,align='Center',ls=ls,mau=B.M.get('mau_bia','dk1,00'))
             for k in 'ltrb':x.find('loc').set(k,q.find('loc').get(k))
@@ -331,6 +395,7 @@ class Bai:
         if sai and os.environ.get('NHAP')=='1':print('  GIỌNG KHÔNG KHỚP LỜI GIẢNG (vẫn dựng vì NHAP=1):\n    '+'\n    '.join(sai))
         elif sai:raise SystemExit('DỪNG: giọng đọc không khớp lời giảng\n  '+'\n  '.join(sai)+'\nĐã nghe lại và chấp nhận giọng đó thì ghi "giong_du": true vào slide ấy trong ke_hoach.json (bài viết bằng Python: gọi B.nap_giong(du={số slide}) trước B.ghi).')
         for i,g in B.G.items():B.SL[i-1].giong=g
+        for x in giong.soi_am(B.G):print('  NGHE LẠI',x)
     def bao_giong(B):
         L=['GIỌNG ĐỌC VÀ LÚC CHỮ, HÌNH HIỆN RA','"nghe": khớp chắc với lời giảng. "đoán": chỉ khớp một phần. "ước": lời đọc không nhắc tới, giây hiện chỉ là chia khoảng. Cần nghe lại các dòng "đoán" và "ước"; muốn đặt chắc thì thêm "moc" vào khối đó.','']
         for i,s in enumerate(B.SL,1):
@@ -348,6 +413,7 @@ class Bai:
             s._xong(i,n)
             for t in list(s.r.iter('trig')):
                 d=t.find('data');a=d.get('action')
+                if a=='playMedia' and s.nhac and d.find('audio').get('playG')==s.nhac[0].get('g'):continue
                 if a=='playMedia' or a=='executeJavaScript':t.getparent().remove(t)
                 elif a=='jumpToSlide':d.set('actSubType','spec');d.find('slide').set('jumpG',gs[i-1] if d.get('NavigationIntent')=='Previous' else gs[min(i+1,n-1)])
         for r,p in((B.st,'mediaLst/mediaLst'),(B.th,'assetLst/mediaLst')):
@@ -433,6 +499,10 @@ class Bai:
         with zipfile.ZipFile(out,'w') as z:
             for x,ct in N:zi=zipfile.ZipInfo(x,dt);zi.compress_type=ct;z.writestr(zi,open(W+x,'rb').read())
         for q in sorted(set(lib.RONG)):print('  từ rộng hơn ô:',*q);B.phai_sua.append(f'từ "{q[0]}" rộng {q[1]}px, ô chỉ có {q[2]}px')
+        V=[(i,y.ten,HERE+'/am/'+y.am) for i,s in enumerate(B.SL,1) for y in s.lops if getattr(y,'am',None)]
+        if V:
+            import am_them
+            os.replace(out,out+'.am');am_them.gan(out+'.am',V,out);os.remove(out+'.am')
         if B.G:
             import giong
             os.replace(out,out+'.cam');giong.gan(out+'.cam',B.G,out);os.remove(out+'.cam');bc=B.bao_giong();open(out[:-6]+'_GIONG.txt','w',encoding='utf-8').write(bc)

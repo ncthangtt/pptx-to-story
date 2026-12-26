@@ -45,7 +45,7 @@ Thư mục đầu vào của một bài:
 
 Lần chạy đầu công cụ đọc PPT, ghi `ke_hoach.json` (bản nháp của bài) và liệt kê mục "CẦN XEM LẠI". Danh sách này cũng nằm ở `can_xem_lai` đầu file: xử lý xong mục nào thì xoá mục đó, xoá hết công cụ mới dựng bản chính. Sau đó chạy lại đúng lệnh cũ. Cách sửa: [KE_HOACH.md](KE_HOACH.md).
 
-Kết quả: `<mã>.story`, `<mã>_SCORM.zip`, `<mã>_GIONG.txt` (giây hiện của từng khối, chỗ nào khớp lời, chỗ nào chỉ ước chừng), `<mã>_NGUON_ANH.xlsx`, `<mã>_BAO_CAO.txt`, `xem_truoc/` (ảnh từng slide và từng bảng nổi).
+Kết quả: `<mã>.story`, `<mã>_SCORM.zip`, `<mã>_GIONG.txt` (giây hiện của từng khối, chỗ nào khớp lời, chỗ nào chỉ ước chừng), `<mã>_KIEM_CHU.txt` (nhắc về chữ và chú thích), `<mã>_NGUON_ANH.xlsx`, `<mã>_BAO_CAO.txt`, `xem_truoc/` (ảnh từng slide và từng bảng nổi).
 
 Thử nhanh: `python3 vi_du/tao_bai_mau.py /tmp/thu SH10`, chép template Sinh 10 của bạn vào `/tmp/thu/T_SH10.story`, rồi `bash lam.sh SH10B01 /tmp/thu /tmp/ra`.
 
@@ -54,7 +54,10 @@ Thử nhanh: `python3 vi_du/tao_bai_mau.py /tmp/thu SH10`, chép template Sinh 1
 - Tạo nháp từ PPT: chữ, ảnh, bảng về đúng slide; ghép ảnh thiết kế gửi vào chỗ của nó; sửa lỗi gõ thường gặp.
 - Tự dàn trang theo font và màu của môn. Chữ tràn hay slide quá chật thì **dừng** và liệt kê chỗ phải sửa, không tự thu nhỏ chữ.
 - Tự nghe giọng đọc tiếng Việt ngay trên máy (không gửi đi đâu), đặt lúc hiện của từng khối theo lời đọc, thêm phụ đề. Chỗ khớp yếu được ghi riêng để người nghe lại. Phát hiện file giọng nhầm slide, hỏng, đọc thiếu hoặc thừa.
-- Câu trắc nghiệm một hoặc nhiều đáp án, nút mở bảng nổi (layer). Chạy thử tự bấm hết các đáp án.
+- Câu trắc nghiệm một hoặc nhiều đáp án, bài điền vào ô trống, chọn trong danh sách, kéo thả, phân loại, đúng sai. Có hai lượt làm, tiếng báo đúng sai, và giữ bài khi quay lại slide.
+- Nút mở bảng nổi (layer). Chạy thử tự bấm, gõ và kéo hết các câu hỏi rồi so với đáp án.
+- Phân số, căn, vectơ gõ bằng chữ trong kế hoạch, không cần ảnh.
+- Nhắc những lỗi hay bị trả bài: thiếu dấu chấm cuối câu, viết hoa sau dấu hai chấm, ảnh chưa có chú thích, mục lục không phân cấp, giọng to nhỏ không đều. Ghi trong `<mã>_KIEM_CHU.txt` và `<mã>_GIONG.txt`.
 - SCORM được đọc ra từ chính file `.story`, có lệnh đối chiếu.
 - Sửa một file `.story` có sẵn mà không phải dựng lại: xem [HUONG_DAN.md](HUONG_DAN.md).
 
@@ -72,14 +75,16 @@ Môn hoặc lớp khác: [THEM_MON.md](THEM_MON.md).
 - Hình vẽ tô ảnh trong PPT (Canva hay xuất kiểu này, có khi là cả một câu chữ) không tự đưa vào bài. Công cụ trích ra thư mục `can_xem/` và báo; bạn mở ra, là chữ thì gõ lại.
 - Bảng hiện cả bảng một lần, không hiện từng hàng theo lời đọc. Muốn hiện dần thì tách thành nhiều khối.
 - Biểu đồ và SmartArt trong PPT: công cụ báo, bạn chụp thành ảnh.
-- Kéo thả, điền từ, chấm điểm bằng Results slide: chưa dựng được. Bài có sẵn những thứ này thì gói SCORM do công cụ xuất sẽ thiếu, báo cáo ghi rõ; hãy publish bằng Storyline.
-- Công thức nhiều tầng (phân số, căn, ma trận): dùng ảnh.
-- Điểm trắc nghiệm không gửi lên LMS. SCORM chỉ báo đã học xong hay chưa, và tính là xong khi mọi slide đã được mở, **kể cả khi chưa nghe hết hoặc chưa trả lời câu hỏi**. Chưa thử trên LMS thật.
+- Results slide của Storyline và gửi điểm lên LMS: chưa dựng được. Điểm chỉ hiện được trong bài (`"diem": true`).
+- Ma trận, hệ phương trình, cung tròn: dùng ảnh.
+- Kéo thả chỉ dùng được bằng chuột hoặc chạm, chưa dùng được bằng bàn phím. Điền chữ thiếu dấu tiếng Việt bị tính là sai. SCORM chỉ báo đã học xong hay chưa, và tính là xong khi mọi slide đã được mở, **kể cả khi chưa nghe hết hoặc chưa trả lời câu hỏi**. Chưa thử trên LMS thật.
 
 ## Nguồn gốc
 
 - `bo_sua/` lấy từ bộ skill "storyline", đã vá thêm. Cách ghi thẳng XML `.story` dựa trên tài liệu `AGENT.MD`. Phần kiểm font, chính tả, nguồn ảnh dựa trên một bộ 4 skill dựng Storyline. Tác giả skill "storyline" và `AGENT.MD` đã đồng ý cho đăng công khai.
-- Font trong `font/`: Mulish, League Spartan, Liberation Sans, giấy phép SIL OFL 1.1, xem `font/*_OFL.txt`.
+- Font trong `font/`: Mulish, League Spartan, Liberation Sans, Liberation Serif, Caladea, giấy phép SIL OFL 1.1, xem `font/*_OFL.txt`.
+- Trên máy không có Cambria Math thì công thức trong gói SCORM dùng Caladea thay. File `.story` vẫn ghi Cambria Math.
+- Tiếng đúng, sai trong `am/` do công cụ tự tạo, dùng tự do.
 - `cai_dat.sh` tải mô hình nghe tiếng Việt của dự án [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (zipformer-vi-int8-2025-04-20). Trang phát hành không ghi rõ giấy phép của mô hình; kho này không chép lại mô hình. Dùng cho việc kinh doanh thì nên hỏi lại.
 - Giọng trong `vi_du/bai_mau/giong/` là giọng máy, tạo bằng Piper với giọng vais1000 (dữ liệu VAIS-1000, CC BY 4.0).
 - Kho này chưa đặt giấy phép chung cho phần mã. Muốn dùng lại ngoài nhóm, hãy hỏi chủ kho.
