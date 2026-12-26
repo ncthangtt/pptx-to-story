@@ -1,0 +1,7 @@
+__pycache__/
+node_modules/
+bai/*.py
+T_*.story
+player_*.xml
+dau_vao/
+ket_qua/

@@ -1,0 +1,45 @@
+{
+ "template": "template.story",
+ "audio": "audio",
+ "tieu_de": "Bài 1: Dao động điều hoà",
+ "font": {
+  "dau_muc": {"ten": "League Spartan", "pt": 24, "dam": true, "mau": "#1F497D"},
+  "noi_dung": {"ten": "Arial", "pt": 20},
+  "cong_thuc": {"ten": "Cambria Math", "pt": 20},
+  "chu_thich": {"ten": "Mulish", "pt": 16, "nghieng": true}
+ },
+ "vung": {"l": 90, "t": 92, "r": 990, "b": 596},
+ "slide": [
+  {
+   "ten": "Mở đầu", "slide_mau": 1, "xoa": ["#1"], "ghi_chu": "Số slide_mau và số # phải đọc từ doc_story.py trên template của bạn.",
+   "doi_tuong": [
+    {"id": "bia", "kieu": "co_san", "thay": "#3", "text": ["CHƯƠNG I. DAO ĐỘNG", "Bài 1: Dao động điều hoà"]}
+   ]
+  },
+  {
+   "ten": "Phương trình dao động", "slide_mau": 5, "xoa": ["#5", "#6", "#7", "#8"], "thoi_luong": 24000,
+   "loi_thoai": "Dao động điều hoà là dao động trong đó li độ của vật là một hàm côsin của thời gian.",
+   "doi_tuong": [
+    {"id": "td", "kieu": "chu", "vai": "dau_muc", "thay": "#4", "text": "1. Phương trình dao động, pha ban đầu $φ$"},
+    {"id": "dn", "kieu": "chu", "text": "Dao động điều hoà là dao động trong đó **li độ** $x$ của vật là một hàm côsin của thời gian.", "l": 90, "t": 100, "r": 990, "bat_dau": 500},
+    {"id": "ct", "kieu": "cong_thuc", "text": "x = A.cos(ωt + φ)", "cx": 540, "cy": 200, "bat_dau": 6000},
+    {"id": "h1", "kieu": "hop", "l": 152, "t": 240, "r": 530, "b": 330, "theo": "c1"},
+    {"id": "c1", "kieu": "chu", "text": "$A$: biên độ dao động", "trong": "h1", "bat_dau": 9000},
+    {"id": "h2", "kieu": "hop", "l": 550, "t": 240, "r": 928, "b": 330, "theo": "c2"},
+    {"id": "c2", "kieu": "chu", "text": "$ω$: tần số góc (rad/s)", "trong": "h2", "bat_dau": 12000},
+    {"id": "ck", "kieu": "cong_thuc", "text": "T = {2π|ω} = 2π√{{m|k}}", "cx": 540, "cy": 400, "bat_dau": 16000},
+    {"id": "vien", "kieu": "hop", "quanh": ["ck"], "dem": 14, "nen": "#FFFFFF", "vien": "#1F497D", "day_vien": 2, "theo": "ck"}
+   ]
+  },
+  {
+   "ten": "Đồ thị và bảng tổng hợp", "slide_mau": 5, "xoa": ["#5", "#6", "#7", "#8"], "thoi_luong": 24000,
+   "doi_tuong": [
+    {"id": "td2", "kieu": "chu", "vai": "dau_muc", "thay": "#4", "text": "2. Đồ thị và bảng tổng hợp"},
+    {"id": "do_thi", "kieu": "khung_anh", "text": "đồ thị li độ theo thời gian", "l": 90, "t": 110, "r": 480, "b": 400, "bat_dau": 1000},
+    {"id": "bang", "kieu": "bang", "l": 510, "t": 110, "r": 920, "cot": [2, 1, 1.4], "bat_dau": [2000, 5000, 8000, 11000],
+     "hang": [["Đại lượng", "Kí hiệu", "Đơn vị"], ["Biên độ", "$A$", "m"], ["Tần số góc", "$ω$", "rad/s"], ["Chu kì", "$T$", "s"]]}
+   ]
+  },
+  {"ten": "Hoàn thành", "slide_mau": 16}
+ ]
+}

@@ -1,0 +1,175 @@
+{
+ "ma": "DL10B01",
+ "mon": "DL10",
+ "ten": "Bài 1: Vòng tuần hoàn của nước",
+ "chuong": "CHƯƠNG 1. NƯỚC TRÊN TRÁI ĐẤT",
+ "slide": [
+  {
+   "kieu": "bia"
+  },
+  {
+   "kieu": "muc_tieu",
+   "tieu_de": "MỤC TIÊU BÀI HỌC",
+   "y": [
+    "Nêu được các giai đoạn chính của vòng tuần hoàn nước.",
+    "Giải thích được vì sao nước trên Trái Đất không mất đi.",
+    "Nêu được việc làm giúp tiết kiệm nước."
+   ]
+  },
+  {
+   "kieu": "noi_dung_bai",
+   "tieu_de": "NỘI DUNG BÀI HỌC",
+   "y": [
+    [
+     "Phần I",
+     "Các giai đoạn của vòng tuần hoàn"
+    ],
+    [
+     "Phần II",
+     "Vai trò của nước"
+    ]
+   ]
+  },
+  {
+   "kieu": "phan",
+   "tieu_de": "PHẦN I. CÁC GIAI ĐOẠN CỦA VÒNG TUẦN HOÀN"
+  },
+  {
+   "kieu": "noi_dung",
+   "con": true,
+   "tieu_de": "1. Bốc hơi và ngưng tụ",
+   "khoi": [
+    {
+     "nhan": "Bốc hơi",
+     "chu": "**Mặt Trời** làm nóng nước ở sông, hồ, biển. Nước biến thành hơi và bay lên cao.",
+     "anh": "slide5_1.png",
+     "chu_thich": "Nước biển bốc hơi dưới nắng."
+    },
+    {
+     "nhan": "Ngưng tụ",
+     "chu": "Lên cao gặp lạnh, hơi nước **ngưng tụ** thành những hạt nhỏ li ti, tạo thành mây.",
+     "anh": "slide5_2.png",
+     "chu_thich": "Mây hình thành trên trời."
+    }
+   ]
+  },
+  {
+   "kieu": "noi_dung",
+   "con": true,
+   "tieu_de": "2. Mưa và dòng chảy",
+   "khoi": [
+    {
+     "nhan": "Mưa",
+     "chu": "Các hạt nước trong mây lớn dần rồi rơi xuống thành mưa.",
+     "anh": "slide6_1.png",
+     "chu_thich": "Mưa rơi từ đám mây."
+    },
+    {
+     "nhan": "Dòng chảy",
+     "chu": "Nước mưa chảy theo sông suối ra biển, một phần thấm xuống đất.",
+     "anh": "slide6_2.png",
+     "chu_thich": "Sông chảy từ núi ra biển."
+    }
+   ],
+   "lop": [
+    {
+     "nut": "Vì sao có mưa đá?",
+     "chu": "Khi luồng khí bốc lên mạnh, hạt nước bị đẩy lên rất cao và đóng băng trước khi rơi xuống."
+    },
+    {
+     "nut": "Nước ngầm là gì?",
+     "chu": "Nước mưa thấm xuống đất, đọng lại trong các lớp đất đá, tạo thành nước ngầm."
+    }
+   ]
+  },
+  {
+   "kieu": "phan",
+   "tieu_de": "PHẦN II. VAI TRÒ CỦA NƯỚC"
+  },
+  {
+   "kieu": "noi_dung",
+   "con": true,
+   "tieu_de": "Vai trò của nước trong đời sống",
+   "khoi": [
+    {
+     "bang": [
+      [
+       "Lĩnh vực",
+       "Vai trò của nước",
+       "Ví dụ"
+      ],
+      [
+       "Sinh hoạt",
+       "Ăn uống, tắm giặt",
+       "Nấu cơm"
+      ],
+      [
+       "Sản xuất",
+       "Tưới cây, làm mát máy",
+       "Tưới ruộng lúa"
+      ],
+      [
+       "Năng lượng",
+       "Làm quay tua bin",
+       "Nhà máy thuỷ điện"
+      ]
+     ]
+    },
+    {
+     "chu": "Nước sạch có hạn nên mỗi người cần dùng nước **tiết kiệm**."
+    }
+   ]
+  },
+  {
+   "kieu": "noi_dung",
+   "tieu_de": "TỔNG KẾT",
+   "khoi": [
+    {
+     "chu": "Nước luôn chuyển động giữa mặt đất và bầu trời."
+    },
+    {
+     "chu": "Bốn giai đoạn: bốc hơi, ngưng tụ, mưa, dòng chảy."
+    },
+    {
+     "chu": "Tổng lượng nước trên Trái Đất gần như không đổi."
+    }
+   ]
+  },
+  {
+   "kieu": "trac_nghiem",
+   "ngoai_ppt": true,
+   "giong": false,
+   "tieu_de": "LUYỆN TẬP",
+   "ten": "Câu 1",
+   "cau_hoi": "Hơi nước gặp lạnh trên cao thì chuyển thành gì?",
+   "dap_an": [
+    "Nắng",
+    "Những hạt nước nhỏ tạo thành mây",
+    "Gió",
+    "Nước biển"
+   ],
+   "dung": "B",
+   "phan_hoi_dung": "Hơi nước gặp lạnh sẽ ngưng tụ thành hạt nước nhỏ, tạo thành mây."
+  },
+  {
+   "kieu": "trac_nghiem",
+   "ngoai_ppt": true,
+   "giong": false,
+   "tieu_de": "LUYỆN TẬP",
+   "ten": "Câu 2",
+   "cau_hoi": "Những giai đoạn nào thuộc vòng tuần hoàn của nước? (Chọn nhiều đáp án)",
+   "dap_an": [
+    "Bốc hơi",
+    "Ngưng tụ",
+    "Động đất",
+    "Mưa"
+   ],
+   "dung": [
+    "A",
+    "B",
+    "D"
+   ],
+   "phan_hoi_sai": "Còn đáp án chưa đúng. Em hãy xem lại bốn giai đoạn đã học."
+  }
+ ]
+}

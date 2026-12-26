@@ -1,0 +1,8 @@
+lxml
+pillow
+python-pptx
+python-docx
+openpyxl
+fonttools
+numpy
+sherpa-onnx

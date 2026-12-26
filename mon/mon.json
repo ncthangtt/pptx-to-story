@@ -1,0 +1,566 @@
+{
+ "HH10": {
+  "ten": "Hoá học 10",
+  "dau": [
+   "League Spartan",
+   24
+  ],
+  "than": [
+   "Arial",
+   20
+  ],
+  "chu": [
+   "Arial",
+   16
+  ],
+  "player": "player_xanhduong.xml",
+  "mau_dau": "custom2,0a",
+  "mau_phu": "#006F79",
+  "nhan": "0B8C93",
+  "vien": "8FD9C9",
+  "vo": {
+   "bia": "",
+   "muctieu": "2",
+   "noidung": "5",
+   "phan": "4"
+  },
+  "bia": [
+   [
+    242,
+    224,
+    593,
+    48,
+    24,
+    20
+   ],
+   [
+    318,
+    276,
+    441,
+    97,
+    24,
+    25
+   ]
+  ],
+  "bongden": [
+   "5",
+   "6fe117a6"
+  ],
+  "nhat": "D3F7EB",
+  "bong": "6FA79B",
+  "nhan_manh": "#C2410C"
+ },
+ "VL10": {
+  "ten": "Vật lí 10",
+  "dau": [
+   "League Spartan",
+   24
+  ],
+  "than": [
+   "Arial",
+   20
+  ],
+  "chu": [
+   "Mulish",
+   16
+  ],
+  "cong_thuc": "Cambria Math",
+  "player": "player_xanhduong.xml",
+  "mau_dau": "#173F8A",
+  "mau_phu": "#1D5FC2",
+  "nhan": "2468C8",
+  "vien": "A9C9F2",
+  "vo": {
+   "bia": "",
+   "muctieu": "4",
+   "noidung": "4",
+   "phan": "3"
+  },
+  "bia": [
+   [
+    250,
+    222,
+    580,
+    48,
+    24,
+    20
+   ],
+   [
+    240,
+    290,
+    600,
+    84,
+    24,
+    24
+   ]
+  ],
+  "bongden": [
+   "4",
+   "6fe117"
+  ],
+  "nhat": "DCEBFF",
+  "bong": "6C8FC0",
+  "logo": [
+   "noidung",
+   "33150475",
+   [
+    0,
+    552.35,
+    54.63,
+    600.03
+   ]
+  ]
+ },
+ "LS10": {
+  "ten": "Lịch sử 10",
+  "dau": [
+   "League Spartan",
+   22
+  ],
+  "than": [
+   "Mulish",
+   18
+  ],
+  "chu": [
+   "Mulish",
+   14
+  ],
+  "player": "player_cam.xml",
+  "mau_dau": "#6B0F2A",
+  "mau_phu": "#8A3B12",
+  "nhan": "7A1F33",
+  "vien": "D8B777",
+  "vo": {
+   "bia": "",
+   "muctieu": "5",
+   "noidung": "5",
+   "phan": "4"
+  },
+  "bia": [
+   [
+    284,
+    250,
+    532,
+    72,
+    22,
+    20
+   ],
+   [
+    270,
+    332,
+    560,
+    110,
+    22,
+    20
+   ]
+  ],
+  "mau_bia": "#3A2A20",
+  "bongden": [
+   "2",
+   "6fe117"
+  ],
+  "nhat": "F6E1BD",
+  "the": "FFFBF1",
+  "bong": "B08A57",
+  "nhan_manh": "#B3261E"
+ },
+ "VL11": {
+  "ten": "Vật lí 11",
+  "dau": [
+   "League Spartan",
+   24
+  ],
+  "than": [
+   "Arial",
+   20
+  ],
+  "chu": [
+   "Mulish",
+   16
+  ],
+  "cong_thuc": "Cambria Math",
+  "player": "player_xanhduong.xml",
+  "mau_dau": "#0A5D63",
+  "mau_phu": "#0E8187",
+  "nhan": "0E8187",
+  "vien": "9BDDE0",
+  "nhat": "D9F5F5",
+  "bong": "7FB5B8",
+  "vo": {
+   "bia": "",
+   "muctieu": "4",
+   "noidung": "4",
+   "phan": "3"
+  },
+  "bia": [
+   [
+    250,
+    214,
+    580,
+    58,
+    24,
+    20
+   ],
+   [
+    240,
+    292,
+    600,
+    78,
+    24,
+    22
+   ]
+  ],
+  "bongden": [
+   "4",
+   "6fe117"
+  ],
+  "logo": [
+   "noidung",
+   "331504",
+   [
+    0,
+    552.35,
+    54.63,
+    600.03
+   ]
+  ]
+ },
+ "DL10": {
+  "ten": "Địa lí 10",
+  "dau": [
+   "Mulish Black",
+   22
+  ],
+  "than": [
+   "Mulish",
+   18
+  ],
+  "chu": [
+   "Mulish",
+   14
+  ],
+  "player": "player_xanhduong.xml",
+  "mau_dau": "#1E2A78",
+  "mau_phu": "#3949AB",
+  "nhan": "4A56B8",
+  "vien": "B8C4F5",
+  "nhat": "E3E8FF",
+  "bong": "7C88C9",
+  "vo": {
+   "bia": "",
+   "muctieu": "5",
+   "noidung": "5",
+   "phan": "4"
+  },
+  "bia": [
+   [
+    262,
+    226,
+    556,
+    56,
+    22,
+    20
+   ],
+   [
+    258,
+    292,
+    564,
+    82,
+    22,
+    20
+   ]
+  ],
+  "bongden": [
+   "5",
+   "6fe117"
+  ]
+ },
+ "DL11": {
+  "ten": "Địa lí 11",
+  "dau": [
+   "Mulish Black",
+   22
+  ],
+  "than": [
+   "Mulish",
+   18
+  ],
+  "chu": [
+   "Mulish",
+   14
+  ],
+  "player": "player_xanhduong.xml",
+  "mau_dau": "#7A3A0C",
+  "mau_phu": "#A84E0C",
+  "nhan": "C2600C",
+  "vien": "F5C48F",
+  "nhat": "FFE9CF",
+  "bong": "C79A6B",
+  "vo": {
+   "bia": "",
+   "muctieu": "5",
+   "noidung": "5",
+   "phan": "4"
+  },
+  "bia": [
+   [
+    250,
+    257,
+    576,
+    86,
+    22,
+    20
+   ]
+  ],
+  "bongden": [
+   "5",
+   "6fe117"
+  ]
+ },
+ "SH10": {
+  "ten": "Sinh học 10",
+  "dau": [
+   "League Spartan",
+   22
+  ],
+  "than": [
+   "Mulish",
+   18
+  ],
+  "chu": [
+   "Mulish",
+   14
+  ],
+  "player": "player_xanhla.xml",
+  "mau_dau": "#14532D",
+  "mau_phu": "#1F7A4A",
+  "nhan": "2B7F50",
+  "vien": "A9DDB8",
+  "nhat": "E0F5E3",
+  "bong": "8FB59A",
+  "vo": {
+   "bia": "",
+   "muctieu": "5",
+   "noidung": "5",
+   "phan": "4"
+  },
+  "bia": [
+   [
+    268,
+    234,
+    544,
+    64,
+    22,
+    20
+   ],
+   [
+    262,
+    311,
+    556,
+    64,
+    22,
+    20
+   ]
+  ],
+  "bongden": [
+   "5",
+   "6fe117"
+  ]
+ },
+ "TO4": {
+  "ten": "Toán 4",
+  "dau": [
+   "Mulish",
+   24
+  ],
+  "than": [
+   "Mulish",
+   20
+  ],
+  "chu": [
+   "Mulish",
+   16
+  ],
+  "cong_thuc": "Cambria Math",
+  "player": "player_xanhduong.xml",
+  "mau_dau": "#154A9E",
+  "mau_phu": "#2563C4",
+  "nhan": "2563C4",
+  "vien": "9CC7F2",
+  "nhat": "DDEEFF",
+  "bong": "7FA6CF",
+  "vo": {
+   "bia": "",
+   "muctieu": "3",
+   "noidung": "3"
+  },
+  "bia": [
+   [
+    232,
+    206,
+    616,
+    60,
+    24,
+    20
+   ],
+   [
+    240,
+    276,
+    600,
+    76,
+    24,
+    20
+   ]
+  ],
+  "bongden": [
+   "3",
+   "6fe117"
+  ],
+  "logo": [
+   "noidung",
+   "331504",
+   [
+    0,
+    552.35,
+    54.63,
+    600.03
+   ]
+  ]
+ },
+ "TO5": {
+  "ten": "Toán 5",
+  "dau": [
+   "Mulish",
+   24
+  ],
+  "than": [
+   "Mulish",
+   20
+  ],
+  "chu": [
+   "Mulish",
+   16
+  ],
+  "cong_thuc": "Cambria Math",
+  "player": "player_xanhduong.xml",
+  "mau_dau": "#0B5E80",
+  "mau_phu": "#147FA8",
+  "nhan": "147FA8",
+  "vien": "A5DBEE",
+  "nhat": "DDF4FB",
+  "bong": "86B5C6",
+  "vo": {
+   "bia": "",
+   "muctieu": "3",
+   "noidung": "3"
+  },
+  "bia": [
+   [
+    424,
+    252,
+    606,
+    62,
+    24,
+    20
+   ],
+   [
+    424,
+    322,
+    606,
+    86,
+    24,
+    20
+   ]
+  ],
+  "bongden": [
+   "3",
+   "6fe117"
+  ],
+  "logo": [
+   "noidung",
+   "331504",
+   [
+    0,
+    552.35,
+    54.63,
+    600.03
+   ]
+  ]
+ },
+ "TO8": {
+  "ten": "Toán 8",
+  "dau": [
+   "Mulish",
+   24
+  ],
+  "than": [
+   "Mulish",
+   20
+  ],
+  "chu": [
+   "Mulish",
+   16
+  ],
+  "cong_thuc": "Cambria Math",
+  "player": "player_xanhduong.xml",
+  "mau_dau": "#1B4F8F",
+  "mau_phu": "#1F6FA8",
+  "nhan": "1F7FB5",
+  "vien": "A8CDED",
+  "nhat": "E1EFFB",
+  "bong": "8FAFCB",
+  "vo": {
+   "bia": "",
+   "muctieu": "4",
+   "noidung": "4"
+  },
+  "bia": [
+   [
+    404,
+    229,
+    612,
+    99,
+    24,
+    20
+   ],
+   [
+    404,
+    342,
+    612,
+    94,
+    24,
+    20
+   ]
+  ],
+  "bongden": [
+   "4",
+   "6fe117"
+  ],
+  "logo": [
+   "noidung",
+   "30edc2",
+   [
+    0,
+    552.35,
+    54.63,
+    600.03
+   ]
+  ]
+ },
+ "TA": {
+  "ten": "Tiếng Anh",
+  "dau": [
+   "League Spartan",
+   24
+  ],
+  "than": [
+   "Mulish",
+   20
+  ],
+  "chu": [
+   "Mulish",
+   20
+  ],
+  "player": "player_xanhduong.xml"
+ }
+}

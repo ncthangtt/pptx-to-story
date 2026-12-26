@@ -1,3 +1,85 @@
 # pptx-to-story
 
-Đang chuẩn bị nội dung.
+Bộ công cụ dựng bài giảng Articulate Storyline từ PowerPoint: đưa vào PPT, kịch bản, ảnh, giọng đọc và template của môn, nhận về file `.story` cùng gói SCORM 1.2, chữ và hình hiện đúng lúc giọng đọc nhắc tới. Không cần mở Storyline trong lúc dựng.
+
+> **Đọc trước khi dùng.** Chưa ai mở thử file `.story` do công cụ này tạo ra trong Storyline 360. File đã qua hai bộ kiểm cấu trúc và chạy được trong trình duyệt, nhưng điều đó không chứng minh Storyline mở được. Trước khi nộp, hãy mở `.story` bằng máy có Storyline, xem lại và publish từ đó.
+
+## Quy trình
+
+1. Người viết nội dung làm PPT và kịch bản.
+2. **Thiết kế gửi ảnh minh hoạ và giọng đọc trước.**
+3. Học liệu chạy công cụ này để ra bản final: chữ, ảnh, giọng khớp nhau.
+4. Mở `.story` bằng Storyline để kiểm và publish.
+
+Thiếu ảnh hoặc giọng thì công cụ liệt kê hết những thứ còn thiếu **trước khi dựng** rồi dừng.
+
+## Cách 1: nhờ Claude làm (không cần biết lệnh)
+
+Mở Claude ở chỗ chạy được lệnh trên máy Linux đám mây (Claude Code trên web, hoặc một dự án trong app Claude), gửi kèm file của bài rồi nhắn:
+
+> Dùng bộ công cụ ở https://github.com/ncthangtt/pptx-to-story, đọc file CLAUDE.md trong đó rồi dựng bài này cho tôi. Mã bài là DL10B07. File đính kèm gồm PPT, kịch bản, ảnh, giọng đọc và template của môn.
+
+Không vào được GitHub thì gửi thẳng file `pptx-to-story.zip` cho Claude và nhắn y như trên, thay đường dẫn bằng "trong file zip đính kèm".
+
+## Cách 2: tự chạy
+
+Cần Linux hoặc WSL trên Windows. Chưa thử trên macOS.
+
+```bash
+git clone https://github.com/ncthangtt/pptx-to-story && cd pptx-to-story
+bash cai_dat.sh                                  # chạy một lần, cần mạng
+bash lam.sh DL10B07 <thư mục đầu vào> <thư mục kết quả>
+```
+
+Thư mục đầu vào của một bài:
+
+| Tên | Bắt buộc | Là gì |
+|---|---|---|
+| `ppt.pptx` | có | Quyết định số slide và nội dung |
+| `T_<môn>.story` | có | Template của môn, ví dụ `T_DL10.story`. **Kho này không kèm template**, bạn dùng template của đơn vị mình |
+| `hinh_anh/` | có | Ảnh thiết kế gửi. Tên có số slide: `slide5_1.png`, `Slide 5.2.png` |
+| `giong/` | có | Giọng đọc. Tên có số slide: `Slide5.mp3`. Một slide nhiều file: `Slide5_a.mp3`, `Slide5_b.mp3` |
+| `kich_ban.docx` | nên có | Lời giảng từng slide. Có thì phụ đề đúng chữ, đúng dấu câu |
+| `player_cam.xml`, `player_xanhduong.xml`, `player_xanhla.xml` | không | Màu thanh điều khiển theo môn. Không có thì giữ màu của template |
+| `nguon_anh_goc.csv` | không | Cột 2 là tên ảnh, cột 3 là nguồn |
+
+Lần chạy đầu công cụ đọc PPT, ghi `ke_hoach.json` (bản nháp của bài) và liệt kê mục "CẦN XEM LẠI". Sửa file đó cho đúng rồi chạy lại đúng lệnh cũ. Cách sửa: [KE_HOACH.md](KE_HOACH.md).
+
+Kết quả: `<mã>.story`, `<mã>_SCORM.zip`, `<mã>_GIONG.txt` (giây hiện của từng khối, chỗ nào khớp lời, chỗ nào chỉ ước chừng), `<mã>_NGUON_ANH.xlsx`, `<mã>_BAO_CAO.txt`, `xem_truoc/` (ảnh từng slide và từng bảng nổi).
+
+Thử nhanh: `python3 vi_du/tao_bai_mau.py /tmp/thu SH10`, chép template Sinh 10 của bạn vào `/tmp/thu/T_SH10.story`, rồi `bash lam.sh SH10B01 /tmp/thu /tmp/ra`.
+
+## Làm được gì
+
+- Tạo nháp từ PPT: chữ, ảnh, bảng về đúng slide; ghép ảnh thiết kế gửi vào chỗ của nó; sửa lỗi gõ thường gặp.
+- Tự dàn trang theo font và màu của môn. Chật quá thì báo, không tự thu nhỏ chữ.
+- Tự nghe giọng đọc tiếng Việt ngay trên máy (không gửi đi đâu), khớp lúc hiện của từng khối, thêm phụ đề. Phát hiện file giọng nhầm slide, hỏng, đọc thiếu hoặc thừa.
+- Câu trắc nghiệm một hoặc nhiều đáp án, nút mở bảng nổi (layer). Chạy thử tự bấm hết các đáp án.
+- SCORM được đọc ra từ chính file `.story`, có lệnh đối chiếu.
+- Sửa một file `.story` có sẵn mà không phải dựng lại: xem [HUONG_DAN.md](HUONG_DAN.md).
+
+| Môn | Đã khai | Ghi chú |
+|---|---|---|
+| Hoá 10, Lí 10, Sử 10 | có | Đã dựng bài thật có giọng |
+| Lí 11, Địa 10, Địa 11, Sinh 10, Toán 4, 5, 8 | có | Đã dựng bằng bài mẫu, chưa làm bài thật nào |
+| Tiếng Anh | mới có font | Chưa có template nên chưa dựng được |
+
+Môn hoặc lớp khác: [THEM_MON.md](THEM_MON.md).
+
+## Chưa làm được
+
+- Bản nháp chỉ đúng nội dung, **chưa chắc đẹp**. PPT vẽ bảng, sơ đồ bằng ô chữ rời thì phải viết lại thành bảng trong kế hoạch.
+- Biểu đồ và SmartArt trong PPT: công cụ báo, bạn chụp thành ảnh.
+- Kéo thả, điền từ, chấm điểm bằng Results slide: chưa dựng được. Bài có sẵn những thứ này thì gói SCORM do công cụ xuất sẽ thiếu, báo cáo ghi rõ; hãy publish bằng Storyline.
+- Công thức nhiều tầng (phân số, căn, ma trận): dùng ảnh.
+- Điểm trắc nghiệm không gửi lên LMS. SCORM chỉ báo đã học xong hay chưa.
+
+## Nguồn gốc
+
+- `bo_sua/` lấy từ bộ skill "storyline", đã vá thêm. Cách ghi thẳng XML `.story` dựa trên tài liệu `AGENT.MD`. Phần kiểm font, chính tả, nguồn ảnh dựa trên một bộ 4 skill dựng Storyline. Tác giả skill "storyline" và `AGENT.MD` đã đồng ý cho đăng công khai.
+- Font trong `font/`: Mulish, League Spartan, Liberation Sans, giấy phép SIL OFL 1.1, xem `font/*_OFL.txt`.
+- `cai_dat.sh` tải mô hình nghe tiếng Việt của dự án [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (zipformer-vi-int8-2025-04-20). Trang phát hành không ghi rõ giấy phép của mô hình; kho này không chép lại mô hình. Dùng cho việc kinh doanh thì nên hỏi lại.
+- Giọng trong `vi_du/bai_mau/giong/` là giọng máy, tạo bằng Piper với giọng vais1000 (dữ liệu VAIS-1000, CC BY 4.0).
+- Kho này chưa đặt giấy phép chung cho phần mã. Muốn dùng lại ngoài nhóm, hãy hỏi chủ kho.
+
+Không thuộc và không được Articulate bảo trợ. "Articulate" và "Storyline" là nhãn hiệu của Articulate Global.

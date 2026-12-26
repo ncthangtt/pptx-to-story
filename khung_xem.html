@@ -1,0 +1,82 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{TEN}}</title><style>
+/*FONT*/
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#eef1f5;font:15px/1.4 Mulish,Arial,sans-serif;color:#2b3a4a}
+#app{display:flex;flex-direction:column;height:100%}header,footer{display:flex;align-items:center;gap:12px;padding:0 16px;background:#fff;flex:none}
+header{height:46px;border-bottom:1px solid #dde3ea}footer{height:54px;border-top:1px solid #dde3ea}
+h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{font:inherit;border:0;background:none;color:var(--m);cursor:pointer;padding:8px 12px;border-radius:6px}button:hover{background:#eaf1f9}button:focus-visible{outline:2px solid var(--m)}
+.nav{background:var(--m);color:#fff;font-weight:700;min-width:96px}.nav:hover{background:var(--m);filter:brightness(.92)}[hidden]{display:none!important}
+#khung{flex:1;position:relative;min-height:0}#san{position:absolute;left:50%;top:50%;width:1080px;height:608px;transform-origin:0 0;overflow:hidden;background:#fff;box-shadow:0 2px 14px #0002}
+#san .o{position:absolute;inset:0;pointer-events:none}#san .o.bam>*,#san .o.bam>* *{pointer-events:auto;cursor:pointer}
+.s,.c,#san img{position:absolute}.c{display:flex}.t{position:absolute;inset:0;display:flex;flex-direction:column}.b{white-space:pre-wrap;position:relative}.u{position:absolute;font-style:normal}
+#san .man{position:absolute;inset:0;pointer-events:none}.chan{position:absolute;inset:0;pointer-events:auto}#san .o.bam:focus-visible>*{outline:3px solid var(--m)}#cc{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:80%;background:#000c;color:#fff;padding:6px 14px;border-radius:6px;font-size:18px;text-align:center;z-index:4}#bcc[aria-pressed=true]{background:var(--m);color:#fff}
+#tua{flex:1;accent-color:var(--m);min-width:60px}#gio{font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+#muc{position:absolute;right:12px;top:8px;z-index:5;width:min(400px,90%);max-height:calc(100% - 16px);overflow:auto;background:#fff;border-radius:8px;box-shadow:0 6px 24px #0003;padding:8px}
+#muc a{display:block;padding:8px 10px;border-radius:5px;color:inherit;text-decoration:none;cursor:pointer}#muc a:hover{background:#eaf1f9}#muc a.on{background:var(--m);color:#fff}#muc a.xem:not(.on)::after{content:" ✓";color:var(--m)}#muc div{padding-left:18px}
+#tt{position:absolute;inset:auto 12px 12px auto;z-index:6;max-width:520px;background:#fff;border-radius:8px;box-shadow:0 6px 24px #0003;padding:14px;font-size:13px;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.o{transition:none!important}}
+</style></head><body><div id="app"><header><h1 id="ten"></h1><button id="bmuc"></button><button id="btt" title="Nguồn của gói" aria-label="Nguồn của gói">ⓘ</button></header>
+<div id="khung"><div id="san"></div><div id="cc" hidden></div><nav id="muc" hidden></nav><div id="tt" hidden></div></div>
+<footer><button id="choi" aria-label="Phát hoặc dừng"></button><button id="lai" aria-label="Phát lại slide">↻</button><input id="tua" type="range" min="0" value="0" aria-label="Thời gian"><span id="gio"></span><button id="bcc" aria-pressed="false" title="Phụ đề" hidden>CC</button><button class="nav" id="lui"></button><button class="nav" id="tiep"></button></footer></div>
+<script src="bai.js"></script><script>
+const B=window.BAI,P=B.player,$=i=>document.getElementById(i);document.documentElement.style.setProperty('--m',P.mau);
+$('ten').textContent=P.ten;$('lui').textContent=P.lui;$('tiep').textContent=P.tiep;$('bmuc').textContent=P.muc;$('bmuc').hidden=!P.menu;
+// SCORM 1.2
+let A=null;(function(){let w=window;for(let q of[w,w.opener]){for(let n=0;q&&n<12;n++){try{if(q.API){A=q.API;return}if(q.parent===q)break;q=q.parent}catch(e){break}}}})();
+const L={get:k=>{try{return A?A.LMSGetValue(k):''}catch(e){return''}},set:(k,v)=>{try{A&&A.LMSSetValue(k,String(v))}catch(e){}},com:()=>{try{A&&A.LMSCommit('')}catch(e){}}};
+let T0=Date.now(),xong=false,het=false;const seen=new Set();try{A&&A.LMSInitialize('')}catch(e){}
+(L.get('cmi.suspend_data')||'').split(',').forEach(x=>{if(x!==''&&B.slides[+x])seen.add(+x)});const st0=L.get('cmi.core.lesson_status');xong=st0==='completed'||st0==='passed';if(!xong)L.set('cmi.core.lesson_status','incomplete');
+function hoanThanh(){if(!xong){xong=true;L.set('cmi.core.lesson_status','completed');L.com()}}
+function dong(){if(het)return;het=true;let s=Math.floor((Date.now()-T0)/1000),z=n=>String(n).padStart(2,'0');L.set('cmi.core.session_time',z(Math.floor(s/3600))+':'+z(Math.floor(s/60)%60)+':'+z(s%60));L.com();try{A&&A.LMSFinish('')}catch(e){}}
+addEventListener('pagehide',dong);
+// Một "màn" là slide gốc hoặc một lớp đang mở: có vật, âm thanh và đồng hồ riêng.
+let i=-1,goc=null,mo=[],last=0,quay=false,cc=false,vong=0;const TT={},BIEN=Object.assign({},B.bien||{});
+const tt=k=>TT[k]===undefined?'Normal':TT[k],anVat=o=>tt(o.id)==='Hidden'||(o.nhom||[]).some(g=>tt(g[0])==='Hidden');
+function dung(ds){let kq=true;(ds||[]).forEach((c,k)=>{let v;if(c[0]==='s')v=(tt(c[1])===c[3])===!!c[2];else{const a=BIEN[c[1]],b=c[3];v={eq:a===b,noteq:a!==b,gt:a>b,gte:a>=b,lt:a<b,lte:a<=b}[c[2]]}
+ kq=k===0?v:c[c.length-1]?kq||v:kq&&v});return kq}
+function dat(id,s){if(tt(id)===s)return;TT[id]=s;[goc,...mo].forEach(m=>m&&m.els.forEach(e=>e.o.id===id&&hinh(e)));if(++vong<50)[goc,...mo].forEach(m=>m&&m.nghe.forEach(x=>{if(x.khi===s&&x.nghe.includes(id))lam(x,m)}));vong--}
+function hinh(e){const o=e.o,s=tt(o.id);if(!o.st)return;let n=s;if(e.re&&s!=='Disabled')n=o.st[s+' Hover']?s+' Hover':s==='Normal'&&o.st.Hover?'Hover':s;if(e.nhan&&s==='Normal'&&o.st.Down)n='Down';const h=(o.st[n]||o.st.Normal||{h:o.h}).h;if(e.ht!==h){e.ht=h;e.d.innerHTML=h}}
+function lam(a,m){if(!dung(a.neu))return;switch(a.a){case'jumpToSlide':di(a.to);break;case'CompleteCourse':hoanThanh();break;case'exitProject':dong();try{window.top.close()}catch(e){}break;
+ case'showSubSlide':moLop(a.lop);break;case'hideSubSlide':dongLop(a.lop==null&&m?m.id:a.lop);break;case'changeShapeState':dat(a.vat,a.st);ve();break;
+ case'adjustVar':{const v=BIEN[a.bien];BIEN[a.bien]=a.op==='ass'?a.gt:a.op==='add'?v+a.gt:a.op==='minus'||a.op==='sub'?v-a.gt:a.op==='mul'?v*a.gt:v/a.gt}}}
+const chayT=(m,ev)=>{const n=i;for(const x of m.t)if(x.ev===ev){lam(x,m);if(i!==n)return}};
+function dungMan(q,id){const m={id,q,t:0,xong:false,t_:q.t||[]};m.t=0;const h=document.createElement('div');h.className='man';m.hop=h;m.nghe=m.t_.filter(x=>x.ev==='OnStateChange');
+ m.els=q.o.map(o=>{const d=document.createElement('div');d.className='o'+(o.t||(o.st&&o.st.Selected)?' bam':'');const e={d,o,ht:null};if(TT[o.id]===undefined||q.moi!==false)TT[o.id]=o.ini||'Normal';(o.nhom||[]).forEach(g=>{if(TT[g[0]]===undefined||q.moi!==false)TT[g[0]]=g[1]});
+  d.innerHTML=e.ht=o.h;h.append(d);
+  if(d.classList.contains('bam')){d.tabIndex=0;d.setAttribute('role','button');
+   const k=()=>{const s=tt(o.id),n=i;if(s==='Disabled'||s==='Hidden')return;if(o.st&&o.st.Selected){if(s==='Selected')dat(o.id,'Normal');else if(s==='Normal'||s==='Visited')dat(o.id,'Selected')}else if(o.st&&o.st.Visited&&s==='Normal')dat(o.id,'Visited');
+     for(const x of o.t||[])if(x.ev==='OnClick'){lam(x,m);if(i!==n)return}ve()};
+   d.onclick=k;d.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();k()}};
+   d.onpointerover=()=>{if(e.re)return;e.re=true;hinh(e);const a=o.st&&o.st.Hover&&o.st.Hover.snd;if(a)new Audio(a).play().catch(()=>{});(o.t||[]).forEach(x=>x.ev==='OnMouseHover'&&lam(x,m))};
+   d.onpointerleave=()=>{e.re=e.nhan=false;hinh(e)};d.onpointerdown=()=>{e.nhan=true;hinh(e)};d.onpointerup=()=>{e.nhan=false;hinh(e)}}
+  return e});m.els.forEach(hinh);
+ m.aus=q.snd.map(z=>{const a=new Audio(z.u);a.q=z;return a});m.moc=m.t_.filter(x=>x.ev==='OnTimelineEvent');m.luc=0;m.t=m.t_;return m}
+function tatMan(m){m.aus.forEach(a=>a.pause());m.hop.remove()}
+const gocDung=()=>mo.some(m=>m.q.dung);
+function moLop(id){const q=(B.slides[i].lop||[]).find(l=>l.id===id);if(!q)return;if(mo.some(m=>m.id===id))dongLop(id);if(q.mot)[...mo].forEach(m=>dongLop(m.id));
+ const m=dungMan(q,id);if(q.nen)m.hop.style.background=q.nen;if(q.modal){const c=document.createElement('div');c.className='chan';m.hop.prepend(c)}$('san').append(m.hop);mo.push(m);m.dh=0;if(q.dung)goc.aus.forEach(a=>a.pause());chayT(m,'OnStart');ve();phat(true)}
+function dongLop(id){const k=mo.findIndex(m=>m.id===id);if(k<0)return;const[m]=mo.splice(k,1);tatMan(m);ve();if(goc.dh<goc.q.dur&&!goc.nghi)phat(true)}
+function di(n){if(!B.slides[n])return;i=n;const s=B.slides[n];if(goc)tatMan(goc);mo.forEach(tatMan);mo=[];$('san').innerHTML='';$('san').style.background=s.nen;
+ goc=dungMan(Object.assign({moi:true},s),-1);goc.dh=0;$('san').append(goc.hop);seen.add(n);L.set('cmi.core.lesson_location',n);L.set('cmi.suspend_data',[...seen].join(','));if(seen.size===B.slides.length)hoanThanh();else L.com();
+ $('lui').hidden=s.prev==null;$('tiep').hidden=s.next==null;$('tua').max=s.dur;$('tua').disabled=!s.seek;$('tua').style.visibility=P.seek?'':'hidden';$('bcc').hidden=![s,...(s.lop||[])].some(q=>q.snd.some(z=>z.cc));
+ document.querySelectorAll('#muc a').forEach(a=>{a.classList.toggle('on',+a.dataset.i===n);a.classList.toggle('xem',seen.has(+a.dataset.i))});$('muc').hidden=true;chayT(goc,'OnStart');if(i!==n)return;ve();phat(true)}
+function veMan(m){const t=m.dh;for(const e of m.els){const o=e.o,d=e.d;let v=t>=o.s?1:0;if(v&&o.f)v=Math.min(1,(t-o.s)/o.f);if(o.e!=null&&t>=o.e&&!(o.e>=m.q.dur&&t>=m.q.dur))v=0;else if(o.e!=null&&o.x&&t>o.e-o.x&&o.e<m.q.dur)v=Math.min(v,(o.e-t)/o.x);if(anVat(o))v=0;d.style.opacity=v;d.style.visibility=v?'':'hidden'}}
+function ve(){if(!goc)return;[goc,...mo].forEach(veMan);let c='';if(cc)[goc,...mo].forEach(m=>m.q.snd.forEach(z=>(z.cc||[]).forEach(p=>{const k=m.dh-z.s;if(k>=p[0]&&k<p[1])c=p[2]})));$('cc').hidden=!c;if($('cc').textContent!==c)$('cc').textContent=c;
+ const f=x=>Math.floor(x/60000)+':'+String(Math.floor(x/1000)%60).padStart(2,'0'),D=goc.q.dur;$('tua').value=goc.dh;$('gio').textContent=f(goc.dh)+' / '+f(D)}
+let chay=false;
+function phat(v){chay=v;$('choi').textContent=v?'❚❚':'▶';last=performance.now();[goc,...mo].forEach(m=>{if(!v)m.aus.forEach(a=>a.pause())});if(v&&!quay){quay=true;requestAnimationFrame(nhip)}}
+function buoc(m,dt){if(m.xong)return false;const D=m.q.dur,cu=m.dh;m.dh=Math.min(D,cu+dt);
+ m.aus.forEach(a=>{const on=m.dh>=a.q.s&&m.dh<a.q.s+a.q.d;if(on&&a.paused&&!a.ended){a.currentTime=(m.dh-a.q.s)/1000;a.play().catch(()=>{})}});
+ const n=i;for(const x of m.moc)if(x.luc>=cu&&x.luc<m.dh){lam(x,m);if(i!==n)return false}
+ if(m.dh>=D){m.xong=true;chayT(m,'OnEnd');if(i!==n)return false;if(m!==goc&&m.q.tat)dongLop(m.id);return false}return true}
+function nhip(n){quay=false;if(!chay)return;const dt=n-last;last=n;const s=i;let con=false;for(const m of[goc,...mo]){if(m===goc&&gocDung())continue;if(m!==goc&&!mo.includes(m))continue;con=buoc(m,Math.max(0,dt))||con;if(i!==s)break}
+ ve();if(chay&&(con||i!==s||[goc,...mo].some(m=>!m.xong&&!(m===goc&&gocDung())))){if(!quay){quay=true;requestAnimationFrame(nhip)}}else if(chay)phat(false)}
+function keo(x){goc.dh=Math.min(x,goc.q.dur);goc.xong=goc.dh>=goc.q.dur;goc.aus.forEach(a=>{a.pause();a.currentTime=Math.max(0,(goc.dh-a.q.s)/1000)})}
+$('choi').onclick=()=>{if(chay){goc.nghi=true;phat(false)}else{goc.nghi=false;if(goc.xong&&!mo.some(m=>!m.xong))return di(i);phat(true)}};$('lai').onclick=()=>di(i);
+$('tua').oninput=e=>{const c=chay;phat(false);keo(+e.target.value);ve();if(c&&!goc.xong)phat(true)};$('bcc').onclick=()=>{cc=!cc;$('bcc').setAttribute('aria-pressed',cc);ve()};
+$('lui').onclick=()=>di(B.slides[i].prev);$('tiep').onclick=()=>di(B.slides[i].next);$('bmuc').onclick=()=>{$('muc').hidden=!$('muc').hidden};$('btt').onclick=()=>{$('tt').hidden=!$('tt').hidden};
+(function m(k,p){k.forEach(e=>{const a=document.createElement('a');a.textContent=B.slides[e.i].n;a.dataset.i=e.i;a.onclick=()=>di(e.i);p.append(a);if(e.k.length){const d=document.createElement('div');p.append(d);m(e.k,d)}})})(B.toc,$('muc'));
+$('tt').innerText='Chuyển trực tiếp từ file: '+B.nguon.file+'\nSHA-256: '+B.nguon.sha256+'\nSố slide: '+B.nguon.so_slide+'\n\nGói do công cụ chuyển đổi tạo ra, không phải do Articulate Storyline publish. Phần chưa chuyển được ghi trong bao_cao_chuyen_doi.txt.';
+function co(){const k=$('khung').getBoundingClientRect(),z=Math.min((k.width-16)/1080,(k.height-16)/608);$('san').style.transform=`scale(${z}) translate(-50%,-50%)`}addEventListener('resize',co);co();
+const loc=L.get('cmi.core.lesson_location');window.XEM={di,cuoi:()=>{phat(false);[goc,...mo].forEach(m=>{m.dh=m.q.dur;m.xong=true});ve()},dat:x=>{phat(false);keo(x);ve()},lop:()=>mo.map(m=>m.q.n),tt:()=>TT,bien:()=>BIEN};di(loc!==''&&B.slides[+loc]?+loc:0);
+</script></body></html>

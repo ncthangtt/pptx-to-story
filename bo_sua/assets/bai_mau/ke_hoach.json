@@ -1,0 +1,47 @@
+{
+ "ghi_chu": "Bài mẫu chạy được ngay, khung 1920 x 1080. Lời giảng là file câm kèm phụ đề, chỉ để thử. Bài thật: số slide_mau và số # đọc từ doc_story.py trên template của bạn.",
+ "template": "template.story",
+ "audio": "audio",
+ "tieu_de": "Bài mẫu: Góc trong tam giác",
+ "font": {
+  "dau_muc": {"ten": "Arial", "pt": 44, "dam": true, "mau": "#1F497D"},
+  "noi_dung": {"ten": "Arial", "pt": 36},
+  "cong_thuc": {"ten": "Cambria Math", "pt": 40},
+  "chu_thich": {"ten": "Arial", "pt": 28, "nghieng": true}
+ },
+ "vung": {"l": 110, "t": 160, "r": 1810, "b": 950},
+ "slide": [
+  {
+   "ten": "Mở đầu", "slide_mau": 1,
+   "doi_tuong": [
+    {"id": "bia", "kieu": "co_san", "thay": "Tiêu đề", "text": "GÓC TRONG TAM GIÁC"}
+   ]
+  },
+  {
+   "ten": "Tính góc", "slide_mau": 2, "audio": "loi02.mp3",
+   "ghi_chu": "Chữ ở đây sẽ nằm trong phần Notes của slide.",
+   "doi_tuong": [
+    {"id": "td", "kieu": "co_san", "thay": "Tiêu đề", "text": "1. Tính góc"},
+    {"id": "nd", "kieu": "chu", "vai": "noi_dung", "thay": "Nội dung", "text": "Tam giác **ABC** vuông tại A.\nBiết góc B bằng 60°.", "bat_dau": [700, 4000]},
+    {"id": "ct", "kieu": "cong_thuc", "text": "hat{ACB} = 90° - 60° = 30°", "cx": 960, "cy": 520, "bat_dau": 5500},
+    {"id": "vien", "kieu": "hop", "quanh": ["ct"], "dem": 28, "nen": "#FFFFFF", "vien": "#1F497D", "day_vien": 4, "theo": "ct"},
+    {"id": "kl", "kieu": "chu", "text": "Vậy góc C bằng 30°.", "l": 110, "duoi": "vien", "cach": 48, "r": 1810, "can": "giua", "bat_dau": 7500}
+   ]
+  },
+  {
+   "ten": "Kết luận", "slide_mau": 2, "xoa": ["Nội dung"], "thoi_luong": 8000,
+   "doi_tuong": [
+    {"id": "td", "kieu": "co_san", "thay": "Tiêu đề", "text": "2. Ghi nhớ"},
+    {"id": "h1", "kieu": "hop", "l": 160, "t": 240, "r": 930, "b": 440, "theo": "c1"},
+    {"id": "c1", "kieu": "chu", "text": "$A + B + C = 180°$", "trong": "h1", "bat_dau": 500},
+    {"id": "h2", "kieu": "hop", "l": 990, "t": 240, "r": 1760, "b": 440, "theo": "c2"},
+    {"id": "c2", "kieu": "chu", "text": "Tam giác vuông: $B + C = 90°$", "trong": "h2", "bat_dau": 3000},
+    {"id": "s", "kieu": "cong_thuc", "text": "S = {AB . AC|2}", "cx": 960, "cy": 640, "bat_dau": 5000}
+   ]
+  },
+  {
+   "ten": "Kết thúc", "slide_mau": 3,
+   "doi_tuong": []
+  }
+ ]
+}
