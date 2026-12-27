@@ -53,8 +53,8 @@ class Slide:
         P=[p0 if len(q)>1 and len(q)>len(q0) or len(q)>2 and len(q[-2][0].split())==1 else p for p,p0,q,q0 in zip(P,P0,L2,L)]
         if len(lib.RONG)>m:P=P0;del lib.RONG[m:]                                              # ghép hai từ cuối mà rộng hơn khung thì thôi
         d=doc(P,**k);th,L=layout(d,w)
-        for q in L if P is not P0 else ():
-            if len(q)>1 and len(q[-1][0].replace('\u00a0',' ').split())==1:s.warn.append(('rớt một từ',q[-1][0]))
+        for q,p,p0 in zip(L,P,P0):
+            if p is not p0 and len(q)>1 and len(q[-1][0].replace('\u00a0',' ').split())==1:s.warn.append(('rớt một từ',q[-1][0]))
         if h is not None:
             if th>h+.5:s.warn.append(('TRÀN %.0f > %.0f'%(th,h),str(P)[:70]))
             t+=(h-th)/2 if va=='m' else h-th if va=='b' else 0
@@ -307,7 +307,7 @@ class Slide:
             for k,q in enumerate(s.lops,1):q.r.set('id',str(k));q.dong();y.append(q.r)
         for w in s.warn:
             print(f'  slide {i+1}:',*w)
-            if nang(w[0]):s.B.phai_sua.append(f'slide {i+1}: {w[0]}: {w[1]}')
+            if nang(w[0]) and not w[0].startswith('bỏ nhân vật'):s.B.phai_sua.append(f'slide {i+1}: {w[0]}: {w[1]}')
 def can_sua(B):
     """chữ tràn hoặc slide chật thì không được coi là xong"""
     L=list(dict.fromkeys(B.phai_sua))

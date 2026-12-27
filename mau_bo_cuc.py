@@ -115,7 +115,7 @@ class O:
         k=o.k;s=o.s;l+=LE;r-=LE;t+=st[1];b-=st[1];W=r-l;al='Center' if giua else 'Left'
         if k.cap:
             it=gom(s,lambda:k.cap.ve(0,l-LE,t-st[1]+(12-min(12,st[1])),r+LE,b+st[1]));return it[1:]
-        if not k.anh:return [s.tb(l,t,W,k.chu,h=b-t+4,va='t' if tren else 'm',align=al,ls=st[0])]
+        if not k.anh:return [s.tb(l,t-4,W,k.chu,h=b-t+4,va='t' if tren else 'm',align=al,ls=st[0])]
         if not k.chu:return k._ve_anh(l,t,r,b)
         uv=[]
         for q in(.28,.31,.34,.38,.42,.46,.5,.55,.6) if len(k.anh)==1 and W>264 else ():
@@ -125,7 +125,7 @@ class O:
         hc=o.chu_cao(W,st);cw=(W-12*(len(k.anh)-1))/len(k.anh);h=b-t-hc-10-k._ct_cao(W+24)
         if h>40:uv.append((sum(min(h,cw/x)**2*x for x in k.ti),0))
         a=max(uv)[1] if uv else 0
-        if a:return [s.tb(l,t,W-a-16,k.chu,h=b-t+4,va='m',align='Left',ls=st[0]),*k._ve_anh(r-a,t,r,b)]
+        if a:return [s.tb(l,t-4,W-a-16,k.chu,h=b-t+4,va='m',align='Left',ls=st[0]),*k._ve_anh(r-a,t,r,b)]
         return [s.tb(l,t,W,k.chu,align=al,ls=st[0]),*k._ve_anh(l,t+hc+10,r,b)]
 HS=42                                                  # cao của dải tiêu đề trên đầu thẻ
 def dau_cao(s,x,w,le=10):
@@ -383,7 +383,7 @@ def cong_thuc_(s,S,D,L,R,st,H):
         for j,o in enumerate(C):
             l=L+j*w;it=[s.the(L,t,R,b)] if not j else [s.net_cheo(l,t+16,l,b-16,1.5,'#'+M['vien'])];y=t+st[1]
             if hd[j]:it.append(de_muc(s,o.b['nhan'],w-32,mau_nhan(s,o.goc) if o.b.get('mau') else None,'Center' if giua else 'Left',l+16,y))
-            gan(s,o,it+[s.tb(l+16,y+hd[j],w-32,o.k.chu,h=b-st[1]-y-hd[j]+4,va='m' if giua else 't',align='Center' if giua else 'Left',ls=st[0])])
+            gan(s,o,it+[s.tb(l+16,y+hd[j]-4,w-32,o.k.chu,h=b-st[1]-y-hd[j]+4,va='m' if giua else 't',align='Center' if giua else 'Left',ls=st[0])])
     return [PA(c0+16+ca,c0+ca+76,ve,60 if w<220 else 0)]
 def chu_trinh(s,S,D,L,R,st,H):
     """hai hàng nối thành vòng theo chiều kim đồng hồ: hàng trên trái sang phải, hàng dưới phải sang trái"""
