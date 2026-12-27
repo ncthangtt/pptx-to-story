@@ -73,7 +73,7 @@ for i,(r,ps) in enumerate([(r,None if k in THEM else next(PS,None)) for k,r in e
     chu=[]
     for x,d in D:
         for b in etree.fromstring(d.replace('\r','')).iter('Block'):
-            t=re.sub(r'%\w+%','',''.join(q.get('Text') for q in b.iter('Span'))).rstrip('\n');chu.append(t)
+            t=re.sub(r'%\w+%','',''.join(q.get('Text') for q in b.iter('Span'))).rstrip('\n');chu+=[t]*(x.get('name')!='So bai')      # BÀI <số> ở sơ đồ tổng kết do công cụ thêm, không so với PPTX
             for q in b.iter('Span'):
                 y=q.find('Style');pt=round(float(y.get('FontSize'))/K,1);f=y.get('FontFamily');it=y.get('FontIsItalic')=='True'
                 if not q.get('Text').strip():continue

@@ -165,19 +165,33 @@ class Slide:
     def muiten(s,l,t,r,b,nen=None):
         e=reid(copy.deepcopy(KH['muiten']));fill(e,RGB(nen or s.M['vien']));line(e,RGB(nen or s.M['vien']),1);setloc(e,l,t,r,b);e.set('name','Arrow');return e
     def bongden(s,*_):
-        """nhân vật ở góc: đúng chỗ, đúng cỡ template đặt, không dời, không phóng. Slide nào của template có thì công cụ tự thêm, gọi tay cũng được"""
+        """nhân vật ở góc: đúng chỗ, đúng cỡ template đặt, không dời, không phóng. Slide nào không có gì chạm vào thì công cụ tự thêm (_dat_den)"""
         if s.den and not s.co_den:
-            s.co_den=True;m=s.B.goc_bongden[0];e=reid(copy.deepcopy(m));e.attrib.pop('parentG',None);e.set('initState','Teach' if any(q.get('name')=='Teach' for q in e.iter('state')) else e.get('initState'))
+            s.co_den=True;m=s.B.goc_bongden[0];e=reid(copy.deepcopy(m));e.attrib.pop('parentG',None);co={q.get('name') for q in e.iter('state')};e.set('initState',next((q for q in(('Question','Teach') if s.giu_bai else ('Teach',)) if q in co),e.get('initState')))      # slide bài tập: dáng đang hỏi, như template
             setloc(e,*s.den);e.set('name','Nhan vat');s.mot(0,e,False)
-    def _soat_den(s):
-        """không khối nào được chạm vào vùng của nhân vật"""
+    def _dat_den(s):
+        """nội dung luôn ở giữa slide; nhân vật che nội dung thì bỏ ở slide đó, không thì đặt đúng chỗ của template"""
         L,T,R,D=s.den;v=lambda x:[float(x.find('loc').get(k)) for k in 'ltrb'];co=set()
         for x in s.L:
             if x.tag in('group','sound','dragDropIntr') or x.find('loc') is None or x.get('name') in('Nhan vat','Khoa dap an','Khoa bai lam'):continue
             l,t,r,b=v(x)
             if r-l>1000 and b-t>580:continue                 # ảnh nền phủ kín slide
             if min(r,R)-max(l,L)>1 and min(b,D)-max(t,T)>1:co.add(s._chu(x)[:40] or 'khối '+(x.get('name') or x.tag))
-        if co:s.warn.append(('ĐÈ LÊN NHÂN VẬT Ở GÓC (nhân vật đứng yên, phải dời nội dung)',f'vùng cần chừa: từ x {L:.0f}, y {T:.0f} trở đi. '+'; '.join(sorted(co)[:4])))
+        den=next((e for e in s.L if e.get('name')=='Nhan vat'),None)
+        if not co:return s.bongden()
+        if den is not None:s.L.remove(den);s.tl=[(e,g) for e,g in s.tl if e is not den]
+        s.warn.append(('SLIDE BÀI TẬP PHẢI BỎ NHÂN VẬT vì nội dung quá chật, nên bớt chữ để giữ lại' if s.giu_bai else 'bỏ nhân vật ở slide này vì che nội dung','; '.join(sorted(co)[:3])))
+    def _soat_giua(s):
+        """khối nội dung phải cân quanh trục giữa slide"""
+        X=[]
+        for x in s.L:
+            if x.tag in('group','sound','dragDropIntr') or x.find('loc') is None or x.get('name') in('Nhan vat','Khoa dap an','Khoa bai lam','Diem'):continue
+            l,t,r,b=(float(x.find('loc').get(k)) for k in 'ltrb')
+            if r-l>1000 or b<100 or r<=60 or l>=1020:continue       # nền, tiêu đề, nút và logo ở mép slide
+            X.append((l,r))
+        if X:
+            l,r=min(q[0] for q in X),max(q[1] for q in X);lech=(l+r)/2-540
+            if abs(lech)>15:s.warn.append(('NỘI DUNG LỆCH TÂM',f'lệch {abs(lech):.0f}px sang {"trái" if lech<0 else "phải"} (từ x {l:.0f} đến {r:.0f}). Đặt khối cân quanh x 540, đừng dồn sang bên để né nhân vật'))
     def sotron(s,cx,cy,x,d=46,nen=None):
         """số thứ tự trong hình tròn"""
         f,pt=s.M['dau'];return [s.the(cx-d/2,cy-d/2,cx+d/2,cy+d/2,nen or s.M['nhan'],'FFFFFF',3,bo=d/2),s.tb(cx-d/2,cy-d/2+1,d,str(x),h=d,va='m',font=f,pt=pt,b=True,mau='lt1,00',align='Center')]
@@ -259,7 +273,8 @@ class Slide:
                 if st:anim(e,True)
         return max(5000,s.giong.ms+800,max(st for _,st in s.tl)+(500 if s.loai=='bia' else 1000))
     def _xong(s,i,n):
-        if s.den:s.bongden();s._soat_den()
+        if s.den:s._dat_den()
+        if s.loai not in('bia','lop'):s._soat_giua()
         r=s.r;r.set('name',s.ten);dur=max(5000,max(st for _,st in s.tl)+2000)
         if s.giong:dur=s._khop_giong()
         for e,st in s.tl:

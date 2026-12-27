@@ -101,7 +101,7 @@ Trường của slide:
 | Trường | Ghi gì |
 |---|---|
 | `hang` | `"anh_phai"` hoặc `"anh_trai"`: dồn ảnh về một cột, chữ ở cột kia. `[3, 1]`: tự chia, hàng đầu 3 khối, hàng sau 1 khối (cách này bỏ qua phân cấp) |
-| `tam` | Chủ đề ở giữa sơ đồ tổng kết, 2 đến 6 khối nối ra xung quanh. Dùng cho slide Tổng kết |
+| `tam` | Chủ đề ở giữa sơ đồ tổng kết, 2 đến 6 khối nối ra xung quanh. Dùng cho slide Tổng kết. Chỉ ghi tên bài, công cụ tự thêm "BÀI <số>" ở trên theo mã bài |
 
 ```json
 {"kieu": "noi_dung", "tieu_de": "1. Vật nổi, vật chìm", "khoi": [

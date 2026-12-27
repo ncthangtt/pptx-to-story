@@ -145,6 +145,8 @@ python3 bai_hoc.py ghi VL "Công thức chính để khung đậm riêng, không
 - Không tự đoán đáp án đúng khi kịch bản không ghi. Hỏi.
 - PPT có bài điền, nối, kéo thả, phân loại, đúng sai thì đổi `kieu` cho đúng dạng (KE_HOACH.md), đừng để thành ảnh hay chữ thường. Dạng nào công cụ chưa có thì báo người dùng, đừng tự chế cấu trúc `.story`.
 - Hình vẽ bằng code phải có căn cứ đã mở ra đọc, từng chi tiết khoa học đã đối chiếu, và phải có **người** duyệt trước khi giao. AI không tự ghi là đã duyệt.
-- Nhân vật (bóng đèn) ở góc: để nguyên đúng chỗ, đúng cỡ template đặt, kể cả slide chật. Không dời, không phóng, không ẩn. Nội dung phải tránh ra; công cụ tự chừa và báo "ĐÈ LÊN NHÂN VẬT" nếu có khối chạm vào. Template không có nhân vật thì không thêm.
+- **Nội dung luôn nằm giữa slide**, cân hai bên. Không dồn sang trái để né nhân vật (bóng đèn) ở góc.
+- Nhân vật ở góc: che nội dung thì bỏ ở slide đó, không che thì giữ đúng chỗ, đúng cỡ template. Slide luyện tập, bài tập thì giữ: nội dung thu hẹp đều hai bên. Công cụ tự làm việc này và in ra slide nào đã bỏ. Slide bài tập mà báo "PHẢI BỎ NHÂN VẬT" thì bớt chữ rồi dựng lại, không bớt được thì nói với người dùng. Template không có nhân vật thì không thêm.
+- Sơ đồ tổng kết có "BÀI <số>" nổi bật phía trên tên bài ở ô giữa. Công cụ tự lấy số từ mã bài. Đây là chỗ duy nhất được thêm chữ ngoài PPT.
 - Không nói `.story` "chắc chắn mở được trong Storyline". Tới nay mới mở được một bài Vật lí 10 trong Storyline thật (chữ, ảnh, công thức, giọng). Câu hỏi, kéo thả, lớp, publish và gắn thêm bằng `--bo-sung` sau khi đã lưu lại trong Storyline thì chưa ai thử. Nhắc người dùng mở thử và publish bằng Storyline trước khi nộp.
 - Không đưa template, ảnh, giọng, bài giảng, hình SGK, sổ bài học của người dùng lên kho công khai này.

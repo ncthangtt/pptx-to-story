@@ -143,7 +143,8 @@ B.ghi(sys.argv[1],sys.argv[3] if len(sys.argv)>3 else None)
 - Có ý chính, ý nhánh, kết luận rõ ràng, không để các khối ngang hàng to bằng nhau (KE_HOACH.md, mục Phân cấp).
 - Số slide và nội dung giống PPT. Không vừa ở cỡ chữ quy định thì báo, không tự giảm cỡ chữ.
 - Không tự thêm dòng nguồn ảnh trên slide. Ảnh cần nguồn đã có chữ trong ảnh, không được cắt mất. Nguồn đầy đủ nằm trong file Excel.
-- Nhân vật ở góc giữ đúng chỗ, đúng cỡ template đặt, slide chật cũng không dời, không bỏ. Công cụ tự thêm, kể cả bài viết tay bằng Python. Nội dung phải chừa vùng đó (Vật lí 10: từ x 931, y 459 trở đi trên khung 1080 × 608; mỗi môn mỗi khác, `s.den` cho biết), đè lên thì công cụ báo.
+- Nội dung luôn cân quanh trục giữa slide (x 540 trên khung 1080 × 608). Lệch quá 15px thì công cụ báo "NỘI DUNG LỆCH TÂM".
+- Nhân vật ở góc do công cụ tự đặt, đúng chỗ, đúng cỡ template, kể cả bài viết tay bằng Python. Có khối nào chạm vào vùng đó (`s.den` cho biết) thì slide đó không có nhân vật. Slide bài tập thì công cụ thu hẹp đều hai bên để giữ nhân vật.
 - Fade 0,5 giây. Không có giọng thì khối đầu ở 0,5 giây, các khối sau cách nhau 1 giây.
 - Slide đầu ẩn nút điều hướng, slide cuối ẩn "Tiếp tục".
 

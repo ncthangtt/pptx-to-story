@@ -91,19 +91,18 @@ def nhom_hang(B):
             m=(len(K)+1)//2;o+=[(loai,K[:m]),(loai,K[m:])]
         else:o.append((loai,K))
     return o
-def dan(s,B,L,T,R,Bt,dan_vung,ne=None,ep=None):
+def dan(s,B,L,T,R,Bt,dan_vung,ep=None):
     """dàn các dải. Trả về (điểm phạt, [(khối,l,t,r,b)], số px thiếu, đường nối)"""
     H=nhom_hang(B);W=R-L;n=len(H);suy=[k for k in B if k.b.get('suy_ra')]
     for k in suy:k.cap.cung=[q.cap.rong_tt for q in suy]       # các bước suy ra thẳng cột với nhau
-    can=[];muon=[];rong=[W]*n
+    can=[];muon=[]
     noi=[i>0 and H[i][0]=='nhanh' and len(H[i][1])>1 and len(H[i-1][1])==1 and H[i-1][1][0].b.get('bac')!='dan' for i in range(n)]
     def mot(loai,K,l,t,r,b):
         if loai=='nhanh':
             m=(r-l-16*(len(K)-1))/len(K);h=max(k.do(m) for k in K);return sum(k.hep(m) for k in K),[(k,l+j*(m+16),t,l+j*(m+16)+m,b) for j,k in enumerate(K)],max(0,h-(b-t))
-        e=ep if isinstance(ep,str) and any(k.loai=='anh' for k in K) and any(k.loai!='anh' for k in K) else None;return dan_vung(s,K,l,t,r,b,None,e)
+        e=ep if isinstance(ep,str) and any(k.loai=='anh' for k in K) and any(k.loai!='anh' for k in K) else None;return dan_vung(s,K,l,t,r,b,e)
     for i,(loai,K) in enumerate(H):
-        if ne and (loai=='mot' or loai=='vung' and len(K)==1 and not K[0].anh) and (i==n-1 or K[0] in suy and H[-1][1][0] in suy):rong[i]=ne[0]-12-L
-        w=rong[i]
+        w=W
         if loai=='mot':h=K[0].do(w);can.append(h);muon.append(min(h*1.12,h+14) if not K[0].anh else K[0].dep(w))
         else:
             h=mot(loai,K,L,0,L+w,0)[2];can.append(h);m=(w-16*(len(K)-1))/len(K)
@@ -113,14 +112,13 @@ def dan(s,B,L,T,R,Bt,dan_vung,ne=None,ep=None):
     if n>1:g=min(10,con/(n-1));ho=[0]+[x+g for x in ho[1:]];con-=g*(n-1)
     y=T+min(con/2,14);o=[];N=[];P=0
     for i,(loai,K) in enumerate(H):
-        y+=ho[i];r=L+rong[i]
+        y+=ho[i];r=R
         if loai=='mot':z=[(K[0],L,y,r,y+can[i])]
         else:
             p,z,_=mot(loai,K,L,y,r,y+can[i])[:3];P+=p
             if loai=='nhanh':z=[(k,l,y,rr,y+can[i]) for k,l,_,rr,_ in z]
         if noi[i]:N.append((z[0][0],o[-1],[(a+c)/2 for _,a,_,c,_ in z],y))
         o+=z;y=max(c[4] for c in z)
-    if ne and any(r>ne[0]-6 and b>ne[1]-6 for _,_,_,r,b in o):return None
     if tm>1:P+=(1-q)*8                                # khối phải co lại thì kém thoáng hơn
     return P,o,thieu,N
 def ve_noi(s,giay,cha,X,y1):
@@ -128,28 +126,34 @@ def ve_noi(s,giay,cha,X,y1):
     k,l,t,r,b=cha;xg=(l+r)/2 if not k.b.get('suy_ra') else l+80;y=(b+y1)/2;mau='#'+s.M['nhan'];X=sorted(X);n=lambda *a:s.net_cheo(*a,2.5,mau)
     s.nhom(giay,n(xg,b,xg,y),n(min(X+[xg]),y,max(X+[xg]),y),*[n(x,y,x,y1) for x in X])
 def so_do(s,B,tam,T,Bt,den=None):
-    """sơ đồ tổng kết: chủ đề ở giữa, 2 đến 6 ý hai bên. den: vùng của nhân vật ở góc, sơ đồ phải tránh"""
+    """sơ đồ tổng kết: chủ đề ở giữa, 2 đến 6 ý hai bên. den: vùng của nhân vật ở góc, tránh được mà vẫn ở giữa slide thì tránh"""
     cham=lambda V:den and any(r>den[0]-6 and b>den[1]-6 for _,_,_,r,b in V);PA=[]
-    for R,D in [(1020,Bt)]+([(1020,den[1]-8),(den[0]-12,Bt)] if den else []):
-        for f in(_bon_goc,_hai_ben):
-            q=f(s,B,tam,T,D,R)
-            if q and not cham(q[1]):PA.append(q)
-        if PA and min(q[0] for q in PA)<=0:break
-    thieu,V,ve=min(PA,key=lambda q:q[0])
+    for D in (Bt,den[1]-8) if den else (Bt,):
+        PA+=[q for q in(f(s,B,tam,T,D,1020) for f in(_bon_goc,_hai_ben)) if q]
+    thieu,V,ve=min(PA,key=lambda q:(max(0,q[0]),bool(cham(q[1]))))
     if thieu>0:s.warn.append((f'CHẬT: thiếu {thieu:.0f}px chiều cao, bớt chữ (không tự thu nhỏ cỡ chữ)',s.ten))
     ve()
+def _o_giua(s,tam,w):
+    """chữ ở ô giữa sơ đồ: BÀI <số> to và vàng ở trên, tên bài ở dưới. Trả về (chiều cao, hàm tạo chữ theo mép trái và mép trên)"""
+    f,pt=s.M['dau'];K=dict(font=f,b=True,align='Center');so=re.search(r'B0*(\d+)$',s.B.ma);so='BÀI '+so[1] if so else ''
+    ten=re.sub(r'^\s*bài\s+\d+\s*[.:–-]?\s*','',tam,flags=re.I) or tam;h1=s.cao(so,w,pt=pt+6,**K)+2 if so else 0;h2=s.cao(ten,w,pt=pt,ls=26,**K)
+    def ve(l,t):
+        o=[s.tb(l,t+h1,w,ten,h=h2+2,pt=pt,ls=26,mau='lt1,00',**K)]
+        if so:q=s.tb(l,t,w,so,h=h1,pt=pt+6,mau='#FFD966',**K);q.set('name','So bai');o.insert(0,q)
+        return o
+    return h1+h2,ve
 def _bon_goc(s,B,tam,T,Bt,R):
     """3 hoặc 4 ý: chủ đề nằm giữa hai hàng, mỗi góc một ý. Trả về (px thiếu, vị trí, hàm vẽ) hoặc None"""
     M=s.M;f,pt=M['dau'];n=len(B)
     if n not in(3,4):return None
-    xg0=(60+R)/2;w=min(430,(R-60-100)/2);mau='#'+M['nhan'];net=lambda *a:s.net_cheo(*a,2.5,mau);rt=min(520,max(300,layout(doc([tam],fam=f,pt=pt,b=True),2000)[1][0][0][1]+70));ht=s.cao(tam,rt-40,font=f,pt=pt,b=True,ls=26)+34;co_=(Bt-T-ht-28)/2
+    xg0=(60+R)/2;w=min(430,(R-60-100)/2);mau='#'+M['nhan'];net=lambda *a:s.net_cheo(*a,2.5,mau);rt=min(520,max(300,layout(doc([tam],fam=f,pt=pt,b=True),2000)[1][0][0][1]+70));hc,chu=_o_giua(s,tam,rt-40);ht=hc+26;co_=(Bt-T-ht-28)/2
     H=[k.do(w) for k in B];h1,h2=max(H[:2]),max(H[2:])
     if h1+h2>2*co_:return None
     g=min(50,(2*co_-h1-h2)/2);h1+=g;h2+=g;y0=T+(2*co_-h1-h2)/2;yt=y0+h1+14;yb=yt+ht;y2=yb+14;V=[]
     for i,k in enumerate(B):
         l=60+(i%2)*(R-60-w) if not(n==3 and i==2) else xg0-w/2;t,b=(y0,y0+h1) if i<2 else (y2,y2+h2);V.append((k,l,t,l+w,b))
     def ve():
-        s.nhom(.3,s.the(xg0-rt/2,yt,xg0+rt/2,yb,M['nhan'],'FFFFFF',4,bo=min(30,ht/2)),s.tb(xg0-rt/2+20,yt,rt-40,tam,h=ht,va='m',font=f,pt=pt,b=True,mau='lt1,00',align='Center',ls=26))
+        s.nhom(.3,s.the(xg0-rt/2,yt,xg0+rt/2,yb,M['nhan'],'FFFFFF',4,bo=min(30,ht/2)),*chu(xg0-rt/2+20,yt+13))
         for i,(k,l,t,r,b) in enumerate(V):
             xg=xg0-40 if i%2==0 else xg0+40;y=(t+k.ho()+b)/2
             s.nhom(1+i,*([net(xg0,yb,xg0,y2+k.ho())] if n==3 and i==2 else [net(xg,min(y,yt),xg,max(y,yt)) if i<2 else net(xg,yb,xg,y),net(r,y,xg,y) if i%2==0 else net(xg,y,l,y)]));k.ve(1+i,l,t,r,b)
@@ -158,7 +162,7 @@ def _hai_ben(s,B,tam,T,Bt,R):
     """chủ đề ở giữa, các ý thành hai cột trái phải"""
     M=s.M;f,pt=M['dau'];n=len(B)
     tr=B[:(n+1)//2];ph=B[(n+1)//2:];w=min(376,max([350]+[layout(doc([k.nhan],fam=f,pt=pt,b=True),2000)[1][0][0][1]+68 for k in B if k.nhan]));w=min(w,(R-60-190)/2);xt,xp=60,R-w;q=(R-60-2*w)*.13;gt,gp=60+w+q,R-w-q;mau='#'+M['nhan'];net=lambda *a:s.net_cheo(*a,2.5,mau)
-    ht=s.cao(tam,gp-gt-16,font=f,pt=pt,b=True,ls=26)+36;cy=(T+Bt)/2;V=[];thieu=0
+    hc,chu=_o_giua(s,tam,gp-gt-16);ht=hc+32;cy=(T+Bt)/2;V=[];thieu=0
     for K,x in((tr,xt),(ph,xp)):
         if not K:continue
         h=[k.do(w) for k in K];du=Bt-T-sum(h)-18*(len(K)-1);thieu=max(thieu,-du)
@@ -166,7 +170,7 @@ def _hai_ben(s,B,tam,T,Bt,R):
         for k,hh in zip(K,h):V.append((k,x,y,x+w,y+hh+c));y+=hh+c+18
     V.sort(key=lambda v:B.index(v[0]))
     def ve():
-        s.nhom(.3,s.the(gt,cy-ht/2,gp,cy+ht/2,M['nhan'],'FFFFFF',4,bo=26),s.tb(gt+8,cy-ht/2,gp-gt-16,tam,h=ht,va='m',font=f,pt=pt,b=True,ls=26,mau='lt1,00',align='Center'))
+        s.nhom(.3,s.the(gt,cy-ht/2,gp,cy+ht/2,M['nhan'],'FFFFFF',4,bo=26),*chu(gt+8,cy-ht/2+16))
         for i,(k,l,t,r,b) in enumerate(V):
             y=(t+k.ho()+b)/2;xm=r+q/2 if l<300 else gp+q/2;ym=min(max(y,cy-ht/2+14),cy+ht/2-14)
             D=[net(r,y,gt,y) if l<300 else net(gp,y,l,y)] if abs(ym-y)<2 else [net(r,y,xm,y),net(xm,min(y,ym),xm,max(y,ym)),net(xm,ym,gt,ym)] if l<300 else [net(xm,y,l,y),net(xm,min(y,ym),xm,max(y,ym)),net(gp,ym,xm,ym)]
