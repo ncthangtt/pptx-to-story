@@ -16,7 +16,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Đổi thư mục người dùng
         if: matrix.nha
         shell: pwsh
@@ -28,14 +28,23 @@ jobs:
         shell: pwsh
         run: |
           [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $OutputEncoding = [Console]::OutputEncoding
-          $kho = "$env:USERPROFILE\pptx-to-story"; Copy-Item . $kho -Recurse -Force
+          $kho = "$env:USERPROFILE\pptx-to-story"; Copy-Item win.ps1 $env:USERPROFILE
+          powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\win.ps1" tai      # tải kho từ link như người dùng, rồi đè bản đang thử lên
+          if (-not (Test-Path "$kho\AGENTS.md")) { Write-Output '::error::không tải được kho từ link'; exit 1 }
+          Copy-Item .\* $kho -Recurse -Force
           $ra = "$env:RUNNER_TEMP\Bài giảng\ra"; $ra2 = "$env:RUNNER_TEMP\Bài giảng\khớp"
           function Goi { powershell -NoProfile -ExecutionPolicy Bypass -File "$kho\win.ps1" @args 2>&1 | ForEach-Object { "$_" } | Tee-Object -Variable d | Out-Host
             $ma = $LASTEXITCODE; $cuoi = ($d | Select-Object -Last 45) -join '%0A'
-            if ($ma) { Write-Output "::error title=$($args[0]) mã $ma::$cuoi"; exit 1 } else { Write-Output "::notice title=$($args[0]) xong::$(($d | Select-Object -Last 6) -join '%0A')" } }
+            if ($ma) { Write-Output "::error title=$($args -join " ") mã $ma::$cuoi"; exit 1 } else { Write-Output "::notice title=$($args -join " ") xong::$(($d | Select-Object -Last 6) -join '%0A')" } }
           Goi bat_dau
           Goi thu_may.py "$ra\"
           Goi sua.sh "$ra\SH99B01.story" $ra2 --khop
+          $vao = "$env:RUNNER_TEMP\Bài giảng\đầu vào"; $ve = "$env:RUNNER_TEMP\Bài giảng\vẽ"; Copy-Item "$kho\vi_du\hinh_ve\VL10" $ve -Recurse
+          Goi vi_du/tao_bai_mau.py $vao SH10
+          Goi ra_soat.py $vao hoc_lieu SH10B01
+          Goi soat_noi_dung.py xem $vao
+          Goi thiet_ke.py xem $vao SH10B01
+          Goi MON=VL10 ve_hinh.py ve $ve
           Goi bat_dau
       - uses: actions/upload-artifact@v4
         if: always()

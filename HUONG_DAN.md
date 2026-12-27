@@ -13,7 +13,7 @@
 
 1. In sổ bài học, vẽ các hình trong `hinh_ve/` nếu có, rồi kiểm đầu vào: PPT, template, ảnh, giọng, kế hoạch. Thiếu thì dừng.
 2. Dựng lần 1 để lấy ảnh thu nhỏ. Dựng lần 2, gắn giọng và phụ đề, xuất SCORM.
-3. Soát cấu trúc bằng hai bộ kiểm viết độc lập, so nền, bố cục mẫu, bảng màu với template, rồi mở gói bằng .NET Packaging (PowerShell do `cai_dat.sh` tải).
+3. Soát cấu trúc bằng hai bộ kiểm viết độc lập, so nền, bố cục mẫu, bảng màu với template, rồi mở gói bằng .NET Packaging (Windows dùng PowerShell có sẵn, Linux dùng bản do `cai_dat.sh` tải).
 4. Kiểm font, lỗi chính tả thường gặp, so chữ với PPT.
 5. Đối chiếu SCORM với `.story`, chạy hết bài trong trình duyệt, bấm thử mọi đáp án, bài điền, bài kéo và bảng nổi.
 6. Chép kết quả. Có bước hỏng thì dừng, không chép gì.
@@ -111,8 +111,10 @@ B.ghi(sys.argv[1],sys.argv[3] if len(sys.argv)>3 else None)
 
 | File | Việc |
 |---|---|
-| `lam.sh`, `sua.sh`, `cai_dat.sh` | Lệnh chính |
-| `win.ps1`, `win.sh` | Gọi các lệnh trên từ Windows, tự đổi đường dẫn |
+| `lam.py`, `sua.py`, `chung.py` | Lệnh chính và phần dùng chung. `lam.sh`, `sua.sh` chỉ gọi lại hai file này |
+| `cai_dat.sh`, `cai_dat_win.py` | Cài trên Linux, cài trên Windows |
+| `win.ps1` | Chạy mọi lệnh của kho trên Windows |
+| `thu_may.py`, `.github/workflows/windows.yml` | Bài tự thử; GitHub chạy nó trên máy Windows mỗi lần đẩy mã |
 | `bo_sung.py` | Đưa ảnh, giọng gửi sau vào `.story` |
 | `can_thiet_ke.py` | Danh sách ảnh và giọng còn thiếu, theo từng slide PPT |
 | `thiet_ke.py`, `kem_chu.py` | Việc của thiết kế: xem cần ảnh nào, gom ảnh giao đi; cất chữ của hình vẽ vào PNG |
@@ -134,7 +136,7 @@ B.ghi(sys.argv[1],sys.argv[3] if len(sys.argv)>3 else None)
 | `dung.py`, `lib.py`, `khuon/` | Ghi XML `.story` |
 | `xuat_scorm.py`, `khung_xem.html` | `.story` thành SCORM |
 | `kiem_template.py` | So bài với template |
-| `kiem_story.py`, `mau.json`, `kiem_goi.sh`, `kiem_noi_dung.py`, `chup.js`, `thu_quiz.js` | Kiểm tra |
+| `kiem_story.py`, `mau.json`, `kiem_goi.ps1`, `kiem_goi.sh`, `kiem_noi_dung.py`, `chup.js`, `thu_quiz.js` | Kiểm tra |
 | `bo_sua/` | Sửa `.story`, soát chéo, khớp lời |
 | `mon/mon.json` | Font, màu, template từng môn |
 
