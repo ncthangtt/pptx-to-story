@@ -75,6 +75,7 @@ bash lam.sh DL10B07 <thư mục đầu vào> <thư mục kết quả>          #
 bash sua.sh <bai.story> <thư mục kết quả> --bo-sung <thư mục đầu vào>   # gắn ảnh, giọng vào .story đang có
 python3 soat_noi_dung.py xem <thư mục đầu vào>    # soát PPT với lời giảng
 python3 thiet_ke.py xem <thư mục đầu vào> DL10B07 # thiết kế: cần ảnh nào
+python3 tim_hinh.py tim <thư mục đầu vào> slide5_1 "Dong Son drum"   # tìm ảnh thật
 ```
 
 Thư mục đầu vào của một bài:

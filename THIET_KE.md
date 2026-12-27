@@ -25,7 +25,7 @@ Cho sơ đồ, đồ thị, cấu tạo của Lí, Hoá, Sinh, Địa. Cách vi�
 
 ## 3. Tìm ảnh thật
 
-Xem TIM_ANH.md.
+Xem TIM_ANH.md: tìm Wikimedia Commons trước, mở từng ảnh ra xem, đưa người dùng chọn, tải bản gốc, ghi dòng nguồn chữ trắng nhỏ ở góc trái dưới ảnh.
 
 ## 4. Lời đọc cho AI giọng nói
 

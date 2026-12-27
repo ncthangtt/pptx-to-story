@@ -465,11 +465,11 @@ class Bai:
         refs=set()
         for d in('slides','slideLayouts','slideMasters'):
             for f in glob.glob(W+f'story/{d}/*.xml'):refs|=set(re.findall(r'assetG="([^"]+)"',open(f,encoding='utf-8-sig').read()))
-        md={hashlib.md5(open(f,'rb').read()).hexdigest():os.path.basename(f) for f in glob.glob(W+'story/media/*')};g2f={}
+        md={hashlib.md5(open(f,'rb').read()).hexdigest():os.path.basename(f) for f in glob.glob(W+'story/media/*')};g2f={};tf={x.split('.')[0]:x for x in os.listdir(W+'story/media')}   # hai ảnh trùng nội dung vẫn là hai file, tìm theo mã trước
         for r,p in((B.st,'mediaLst/mediaLst'),(B.th,'assetLst/mediaLst')):
             ml=r.find(p)
             for m in list(ml):
-                if m.get('g') in refs:g2f[m.get('g')]=md[m.findtext('md5Checksum/stream')]
+                if m.get('g') in refs:g2f[m.get('g')]=tf.get('R'+b62(m.get('g'))) or md[m.findtext('md5Checksum/stream')]
                 else:ml.remove(m)
         dung=set(g2f.values())
         for s in B.SL:

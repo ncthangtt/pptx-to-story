@@ -93,7 +93,7 @@ for n in SL:
         a=e.get('assetG')
         if a and a not in O:
             if a not in D['story']:loi(n,'assetG không có trong mediaLst',a)
-            elif md[D['story'][a]] not in rm:loi(n,'media thiếu trong rels',a)
+            elif next((x for x in rm if x.startswith(f'story/media/R{b62(a)}.')),md[D['story'][a]]) not in rm:loi(n,'media thiếu trong rels',a)
         j=e.get('jumpG')
         if j and j not in O and j not in g:loi(n,'jumpG hỏng',j)
     gs=[e.get('g') for e in r.find('shapeLst')];

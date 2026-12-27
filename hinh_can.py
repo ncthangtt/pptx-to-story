@@ -107,15 +107,18 @@ def ten_xin(V,f):
     if not m:return f
     try:return ten_gui(json.load(open(os.path.join(V,'ke_hoach.json'),encoding='utf-8-sig'))).get(f) or f'slide{int(m[2])}_{int(m[3])}.png'
     except (OSError,ValueError,KeyError,TypeError,AttributeError):return f'slide{int(m[2])}_{int(m[3])}.png'
-def ghi_nguon(D,f,nguon):
-    """thêm hoặc thay dòng nguồn của ảnh f trong nguon_anh_goc.csv của thư mục D, giữ nguyên các cột và dòng khác"""
+COT_CHU='CHỮ TRONG ẢNH'
+def ghi_nguon(D,f,nguon,chu=False):
+    """thêm hoặc thay dòng nguồn của ảnh f trong nguon_anh_goc.csv của thư mục D, giữ nguyên các cột và dòng khác. chu: ảnh đã có dòng nguồn ghi ở góc"""
     import csv
-    p=os.path.join(D,'nguon_anh_goc.csv');R=[]
+    p=os.path.join(D,'nguon_anh_goc.csv');R=[];khoa=lambda t:_khoa(re.sub(r'\.(png|jpe?g|webp|gif|bmp)$','',t.strip(),flags=re.I)+'.x')
     if os.path.exists(p):
         with open(p,encoding='utf-8-sig',errors='replace',newline='') as h:R=list(csv.reader(h))
-    R=R or [['STT','TÊN ẢNH','NGUỒN']];cu=next((r for r in R[1:] if len(r)>1 and _khoa(re.sub(r'\.(png|jpe?g|webp|gif|bmp)$','',r[1].strip(),flags=re.I)+'.x')==_khoa(goc(f)+'.x')),None)
-    if cu:cu+=['']*(3-len(cu));cu[2]=nguon
-    else:R.append([str(len(R)),goc(f),nguon]+['']*max(0,len(R[0])-3))
+    R=R or [['STT','TÊN ẢNH','NGUỒN']]
+    if COT_CHU not in R[0]:R[0].append(COT_CHU)
+    c=R[0].index(COT_CHU);R=[r+['']*(len(R[0])-len(r)) for r in R];r=next((r for r in R[1:] if khoa(r[1])==khoa(f)),None)
+    if r is None:r=[str(len(R)),goc(f)]+['']*(len(R[0])-2);R.append(r)
+    r[2]=nguon;r[c]='có' if chu else 'không'
     with open(p,'w',encoding='utf-8-sig',newline='') as h:csv.writer(h).writerows(R)
 def la_ve(p):return bool(p) and os.sep+os.path.join('hinh_ve','ra')+os.sep in p
 def hinh_sgk(V,i):

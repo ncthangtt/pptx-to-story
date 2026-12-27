@@ -16,7 +16,7 @@ PLAYER={'player_cam.xml':'Cam','player_xanhduong.xml':'Xanh dương','player_xan
 def quet(V):
     F=collections.defaultdict(list)
     for g,D,L in os.walk(V):
-        D[:]=[d for d in D if d not in('hinh_ve','xem_truoc','can_xem','ket_qua') and not d.startswith('.')]
+        D[:]=[d for d in D if d not in('hinh_ve','xem_truoc','can_xem','ket_qua','soat','tim_anh','hinh_anh_goc') and not d.startswith('.')]
         for f in sorted(L):
             if f.startswith(('~$','.','_','ppt_')):continue
             e=os.path.splitext(f)[1].lower();k={'.pptx':'ppt','.ppt':'ppt_cu','.docx':'kb','.doc':'kb_cu','.story':'story','.mp3':'giong','.wav':'giong','.m4a':'giong','.png':'anh','.jpg':'anh','.jpeg':'anh','.webp':'anh','.zip':'nen','.rar':'nen','.7z':'nen','.pdf':'pdf'}.get(e)

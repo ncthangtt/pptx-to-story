@@ -117,6 +117,7 @@ B.ghi(sys.argv[1],sys.argv[3] if len(sys.argv)>3 else None)
 | `can_thiet_ke.py` | Danh sách ảnh và giọng còn thiếu, theo từng slide PPT |
 | `thiet_ke.py`, `kem_chu.py` | Việc của thiết kế: xem cần ảnh nào, gom ảnh giao đi; cất chữ của hình vẽ vào PNG |
 | `loi_doc.py`, `mon/cach_doc.json` | Soạn lời đọc cho AI giọng nói; bảng cách đọc kí hiệu (LOI_DOC.md) |
+| `tim_hinh.py`, `tim_anh.py` | Tìm ảnh thật giấy phép mở, tải bản đã chọn, ghi dòng nguồn ở góc trái dưới ảnh (TIM_ANH.md) |
 | `soat_noi_dung.py` | Soát PPT với lời giảng trước khi thu giọng (SOAT_NOI_DUNG.md) |
 | `ra_soat.py` | Rà file đầu vào, liệt kê điều cần hỏi |
 | `tai_sgk.py` | Lấy vài trang SGK của bài để đối chiếu |
