@@ -1,0 +1,20 @@
+{
+ "_": "Mỗi ký hiệu MỘT cách đọc. Muốn đổi cách đọc thì sửa ở đây, mọi bài sau đọc giống nhau.",
+ "chu_cai": {"b":"bê","c":"xê","d":"đê","f":"ép","g":"giê","h":"hát","k":"ca","l":"lờ","m":"mờ","n":"nờ","p":"pê","q":"quy","r":"rờ","s":"ét","t":"tê","v":"vê","x":"ích","z":"dét"},
+ "hi_lap": {"Δ":"đen ta","α":"an pha","β":"bê ta","γ":"gam ma","λ":"lam đa","μ":"muy","π":"pi","ρ":"rô","σ":"xích ma","φ":"phi","ω":"ô mê ga","Ω":"ôm","θ":"tê ta","ε":"ép xi lon"},
+ "tu": {"đenta":"đen ta","denta":"đen ta","đelta":"đen ta","SGK":"sách giáo khoa","VD":"ví dụ","GV":"giáo viên","HS":"học sinh"},
+ "phep": {"=":"bằng","+":"cộng","−":"trừ","×":"nhân","·":"nhân","÷":"chia","≈":"xấp xỉ","≠":"khác","≤":"nhỏ hơn hoặc bằng","≥":"lớn hơn hoặc bằng","<":"nhỏ hơn",">":"lớn hơn","±":"cộng trừ"},
+ "don_vi": {"m/s²":"mét trên giây bình phương","m/s2":"mét trên giây bình phương","km/h":"ki lô mét trên giờ","m/s":"mét trên giây","g/mol":"gam trên mol","kJ/mol":"ki lô jun trên mol","km²":"ki lô mét vuông","cm²":"xăng ti mét vuông","m²":"mét vuông","cm³":"xăng ti mét khối","m³":"mét khối","km":"ki lô mét","cm":"xăng ti mét","mm":"mi li mét","nm":"na nô mét","μm":"mi crô mét","kg":"ki lô gam","mg":"mi li gam","ml":"mi li lít","mL":"mi li lít","°C":"độ xê","ºC":"độ xê","kJ":"ki lô jun","kW":"ki lô oát","Hz":"héc","Pa":"pát can","m":"mét","s":"giây","h":"giờ","g":"gam","N":"niu tơn","J":"jun","W":"oát","V":"vôn","A":"am pe","K":"ken vin","l":"lít","L":"lít","%":"phần trăm"},
+ "cong_thuc": {
+  "H2O":"nước","O2":"'oxygen'","H2":"'hydrogen'","N2":"'nitrogen'","F2":"'fluorine'","Cl2":"'chlorine'","Br2":"'bromine'","I2":"'iodine'","O3":"'ozone'",
+  "CO2":"'carbon dioxide'","CO":"'carbon monoxide'","SO2":"'sulfur dioxide'","SO3":"'sulfur trioxide'","NO":"'nitrogen monoxide'","NO2":"'nitrogen dioxide'",
+  "H2S":"'hydrogen sulfide'","NH3":"'ammonia'","CH4":"'methane'","C2H6":"'ethane'","C2H4":"'ethylene'","C2H2":"'acetylene'","C6H6":"'benzene'","C2H5OH":"'ethanol'","C6H12O6":"'glucose'",
+  "HF":"'hydrogen fluoride'","HCl":"'hydrogen chloride'","HBr":"'hydrogen bromide'","HI":"'hydrogen iodide'","H2SO4":"'sulfuric acid'","HNO3":"'nitric acid'","H2O2":"'hydrogen peroxide'",
+  "NaCl":"'sodium chloride'","NaOH":"'sodium hydroxide'","KCl":"'potassium chloride'","KOH":"'potassium hydroxide'","CaCO3":"'calcium carbonate'","CaO":"'calcium oxide'","MgO":"'magnesium oxide'",
+  "H+":"'hydrogen ion'","Na+":"'sodium ion'","K+":"'potassium ion'","Ca2+":"'calcium ion'","Mg2+":"'magnesium ion'","Cl-":"'chloride ion'","OH-":"'hydroxide ion'","HCO3-":"'hydrogen carbonate ion'","NH4+":"'ammonium ion'","Fe2+":"'iron two ion'","Fe3+":"'iron three ion'"},
+ "nguyen_to": {"H":"'hydrogen'","C":"'carbon'","N":"'nitrogen'","O":"'oxygen'","F":"'fluorine'","P":"'phosphorus'","S":"'sulfur'","K":"'potassium'","Na":"'sodium'","Cl":"'chlorine'","Br":"'bromine'","Ca":"'calcium'","Mg":"'magnesium'","He":"'helium'","Ne":"'neon'","Ar":"'argon'","Li":"'lithium'","Si":"'silicon'"},
+ "gach_noi_khong_ngat": ["vận tốc – thời gian","độ dịch chuyển – thời gian","quãng đường – thời gian","lưỡng cực – lưỡng cực"],
+ "cum_tieng_anh": ["van der Waals"],
+ "viet_thuong": ["hydrogen","oxygen","nitrogen","fluorine","chlorine","bromine","iodine","carbon","sulfur","phosphorus","sodium","potassium","calcium","magnesium","helium","neon","argon","lithium","silicon","methane","ethane","pentane","neopentane","glucose","cholesterol","lipoprotein","phospholipid","aquaporin","protein","amino","acid","nucleotide","nucleic","carbohydrate","ion","electron","proton","neutron","gradient","halogen","dioxide","monoxide","oxide","sulfide","chloride","hydroxide","ammonia","lipid","enzyme","virus","vitamin"],
+ "khong_phai_tieng_anh": ["Stiêng","Krông","Đrăng","Ia","Ngok"]
+}
