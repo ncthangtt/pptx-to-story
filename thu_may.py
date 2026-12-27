@@ -1,4 +1,5 @@
-"""Thử công cụ trên máy này bằng bài mẫu trung tính, không cần template hay bài thật: python3 thu_may.py [thư mục giữ kết quả]
+"""Thử công cụ trên máy này bằng bài mẫu trung tính, không cần template hay bài thật: python3 thu_may.py [thư mục giữ kết quả] [bo_cuc]
+Thêm chữ bo_cuc thì dựng cả bài 18 slide dùng đủ các bố cục mẫu trong BO_CUC.md.
 Dựng một bài 11 slide có giọng, câu hỏi, kéo thả, rồi sửa một chữ trên file .story vừa dựng. Thư mục tạm cố ý có dấu cách và chữ tiếng Việt.
 Template ở đây là bài mẫu của Storyline được chỉnh lại cho vừa khung, nên bìa và màu xấu là bình thường."""
 import sys,os,re,json,shutil,zipfile
@@ -33,5 +34,8 @@ def main(A):
     if ma:raise Dung('chưa dựng được bài mẫu')
     ghi(V+'/viec.json','[{"lam":"thay","slide":2,"tim":"chính","bang":"lớn"}]')
     if chay(K+'/sua.py',R+'/SH99B01.story',R,V+'/viec.json',loi=False)[0]:raise Dung('chưa sửa được file .story')
+    if 'bo_cuc' in A[1:]:
+        V2=T+'/đầu vào bố cục';chay(K+'/vi_du/tao_bo_cuc.py',V2,'SH99',im=True);shutil.copy(V+'/T_SH99.story',V2);os.environ['NHAP']='1'
+        if chay(K+'/lam.py','SH99B01',V2,R+'/bo_cuc',loi=False)[0]:raise Dung('chưa dựng được bài thử bố cục')
     print('MÁY CHẠY ĐƯỢC CÔNG CỤ: dựng, gắn giọng, xuất SCORM, chụp ảnh và sửa đều xong.'+(' Kết quả: '+R if A else ''))
 if __name__=='__main__':chinh(main)
