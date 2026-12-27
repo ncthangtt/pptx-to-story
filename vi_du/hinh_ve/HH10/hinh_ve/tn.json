@@ -1,0 +1,72 @@
+{
+ "kieu": "tu_do",
+ "vat": [
+  {
+   "loai": "kieng",
+   "ten": "k",
+   "c": 140
+  },
+  {
+   "loai": "den_con",
+   "ten": "d"
+  },
+  {
+   "loai": "coc",
+   "tai": "k.mat",
+   "ten": "c",
+   "vach": true
+  },
+  {
+   "loai": "gia_do",
+   "tai": [
+    -150,
+    0
+   ],
+   "tay": 150,
+   "c": 360,
+   "ten": "g"
+  },
+  {
+   "loai": "nhiet_ke",
+   "tai": [
+    "c.day",
+    0,
+    -22
+   ],
+   "c": 170,
+   "ten": "n"
+  },
+  {
+   "loai": "chi",
+   "nhan_tai": [
+    110,
+    -300
+   ],
+   "toi": [
+    "n.phai",
+    0,
+    -40
+   ],
+   "chu": "Nhiệt kế"
+  },
+  {
+   "loai": "chi",
+   "nhan_tai": [
+    110,
+    -200
+   ],
+   "toi": "c.phai",
+   "chu": "Cốc thuỷ tinh"
+  },
+  {
+   "loai": "chi",
+   "nhan_tai": [
+    110,
+    -35
+   ],
+   "toi": "d.phai",
+   "chu": "Đèn cồn"
+  }
+ ],
+ "can_cu": "Ví dụ của công cụ. Bài thật thì ghi SGK trang nào hoặc nguồn nào"
+}

@@ -292,8 +292,13 @@ def gian_cach(nut):
     return [n for n in ra if n[0] != "chu" or n[1]]
 
 
+DUNG = False  # True: mọi chữ trong công thức in đứng
+
+
 def tach_nghieng(s):
     """Biến số in nghiêng; tên hàm, chữ số, dấu, chữ Hy Lạp hoa in đứng."""
+    if DUNG:
+        return [(s, False)]
     ra = []
     for m in re.finditer(r"[^\W\d_]+|[\W\d_]+", s):
         t = m.group()

@@ -89,6 +89,7 @@ class Slide:
         m=s.B.anh(ten,cat);a=m['w']/m['h'];w0,h0=w,h
         if w/h>a:w=h*a
         else:h=w/a
+        if m['dv'] and w<.93*m['dv']:s.warn.append(('CHỮ TRONG HÌNH NHỎ HƠN CỠ CHÚ THÍCH',f'{ten} vẽ rộng {m["dv"]:.0f}px, lên slide chỉ còn {w:.0f}px. Giảm "rong" và "cao" trong hinh_ve còn khoảng {max(30,int(w/m["dv"]*85)):d}%, hoặc cho hình nhiều chỗ hơn bằng "hang"'))
         l+=(w0-w)/2;t+=(h0-h)/2;e=reid(copy.deepcopy(KH['pic']));e.set('assetG',m['g']);setloc(e,l,t,l+w,t+h);e.set('name',ten);e.find('altTextGenerationData').set('originalText',alt)
         s.B.dung_anh.append((s,ten,alt));return e
     def chu(s,l,t,w,x,h=None,va='t',align='Center',ls=20):return s.tb(l,t,w,x,h=h,va=va,font=s.M['chu'][0],pt=s.M['chu'][1],i=True,align=align,ls=ls)
@@ -144,9 +145,10 @@ class Slide:
         """tiêu đề slide (font đầu mục, in hoa) và dòng đề mục con đậm; trả về toạ độ y dưới cùng"""
         M=s.M;f,pt=M['dau'];it=[];x=60
         if so:it.append(s.tb(24,t,66,so,font=f,pt=pt,b=True,mau=M['mau_dau'],align='Center'));x=112
-        w=1060-x;k=dict(font=f,pt=pt,b=True,mau=M['mau_dau']);n=len(layout(s.tb(x,t,w,chu.upper(),**k).find('text').text,w)[1][0])
-        while n>1 and len(layout(s.tb(x,t,w-10,chu.upper(),**k).find('text').text,w-10)[1][0])==n:w-=10 # hai dòng dài gần bằng nhau
-        s.warn=[z for z in s.warn if z[0]!='rớt một từ'];q=s.tb(x,t,w,chu.upper(),**k);b=float(q.find('loc').get('b'));it.append(q)
+        w=1060-x;k=dict(font=f,pt=pt,b=True,mau=M['mau_dau']);n=len(layout(s.tb(x,t,w,viet_hoa(chu),**k).find('text').text,w)[1][0])
+        if n>1:k['ls']=26                         # chữ hoa có dấu ở dòng dưới không chạm dòng trên
+        while n>1 and len(layout(s.tb(x,t,w-10,viet_hoa(chu),**k).find('text').text,w-10)[1][0])==n:w-=10 # hai dòng dài gần bằng nhau
+        s.warn=[z for z in s.warn if z[0]!='rớt một từ'];q=s.tb(x,t,w,viet_hoa(chu),**k);b=float(q.find('loc').get('b'));it.append(q)
         it.append(s.thanh(x-18,t-5,x-12,b+3,M['nhan']));s.nhom(0,*it,mo=False)
         if phu:q=s.mot(0,s.tb(x,b+6,960,phu,b=True,mau=M['mau_phu']),False);b=float(q.find('loc').get('b'))
         return b
@@ -279,6 +281,11 @@ def nang(x):
     m=re.search(r'TRÀN (\d+) > (\d+)',x)
     if m:return int(m[1])-int(m[2])>4
     m=re.search(r'thiếu (\d+)px',x);return int(m[1])>4 if m else True
+DUOI=str.maketrans('0123456789+-=()aehklmnopstx','₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕₖₗₘₙₒₚₛₜₓ')
+def viet_hoa(x):
+    """tiêu đề in hoa, trừ kí hiệu đại lượng như (v – t), d – t và phần nằm giữa hai dấu `...`"""
+    O=[];g=lambda m:O.append(m[1] if m[1] is not None else m[0]) or chr(0xE300+len(O)-1)
+    return re.sub('[\ue300-\ue3ff]',lambda m:O[ord(m[0])-0xE300],re.sub(r'`([^`]*)`|(?<!\w)[a-zα-ω](?:_\w+_)?(?:\s*[–-]\s*[a-zα-ω](?:_\w+_)?)+(?!\w)',g,x).upper())
 class Lop(Slide):
     """một lớp của slide. Dùng layout Blank của bộ layout phản hồi có trong mọi template, như bài làm bằng Storyline."""
     def __init__(L,s,ten):
@@ -308,7 +315,7 @@ class Bai:
     def __init__(B,ma,mon,ten,template,pptx,thu_muc_anh,nguon=None):
         B.ma,B.ten,B.pptx,B.dir,B.nguon=ma,ten,pptx,thu_muc_anh,dict(doc_nguon(os.path.join(os.path.dirname(pptx),'nguon_anh_goc.csv')),**(nguon or {}));B.mon=tim_mon(mon,ma);B.M=MON[B.mon]
         B.W=tam()+'/';z=zipfile.ZipFile(template);B.ZI=z.infolist();z.extractall(B.W);W=B.W
-        B.moi={};B.dung_anh=[];B.SL=[];B.st=parse(W+'story/story.xml');B.th=parse(W+'story/theme/theme.xml');B.su=parse(W+'docProps/summary.xml');B.rel=parse(W+'story/_rels/story.xml.rels');B.ct=parse(W+'[Content_Types].xml')
+        B.moi={};B.ve_={};B.dung_anh=[];B.SL=[];B.st=parse(W+'story/story.xml');B.th=parse(W+'story/theme/theme.xml');B.su=parse(W+'docProps/summary.xml');B.rel=parse(W+'story/_rels/story.xml.rels');B.ct=parse(W+'[Content_Types].xml')
         B.ten_file=sorted(re.search(r'slides/slide(\w*)\.xml',e.get('Target')).group(1) for e in B.rel if 'slides/slide' in e.get('Target'))
         B.da_dung=set();B.toc={e.get('refG'):e for e in B.st.find('toc/entryLst').iter('tocSlideEntry')};B.sm={e.get('g'):e for e in B.su.find('scenes').iter('slide')};B.them=[]
         x0=b''.join(open(B.S(n),'rb').read() for n in B.ten_file);B.the_moi={t for t in('langText','langAltText','localizedPlainText') if b'<'+t.encode() in x0}
@@ -374,7 +381,8 @@ class Bai:
     def anh(B,ten,cat=None):
         k=(ten,cat)
         if k in B.moi:return B.moi[k]
-        p=os.path.join(B.dir,ten)
+        import hinh_can
+        p=hinh_can.tim_anh(os.path.dirname(os.path.abspath(B.pptx)),ten) or os.path.join(B.dir,ten)
         if not os.path.exists(p):p=ten
         if not os.path.exists(p) and os.environ.get('NHAP')=='1':        # bản nháp: ô xám ghi tên ảnh còn thiếu
             from PIL import ImageDraw,ImageFont
@@ -384,8 +392,10 @@ class Bai:
         if cat:W_,H_=im.size;im=im.crop([round(v*q) for v,q in zip(cat,(W_,H_,W_,H_))])
         if im.mode=='RGBA':im=im.crop(im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox())
         if im.width>1800:im=im.resize((1800,round(im.height*1800/im.width)),Image.LANCZOS)
+        dv=0
+        if hinh_can.la_ve(p):import ve_hinh;dv=im.width/ve_hinh.PHONG;B.ve_[os.path.basename(ten)]=p
         g=G();fn='R'+b62(g)+'.png';q=B.W+'story/media/'+fn;im.save(q,compress_level=6);d=open(q,'rb').read()
-        B.moi[k]=dict(g=g,verG=G(),fn=fn,md5=hashlib.md5(d).hexdigest(),bytes=len(d),w=im.width,h=im.height,name=os.path.basename(ten));return B.moi[k]
+        B.moi[k]=dict(g=g,verG=G(),fn=fn,md5=hashlib.md5(d).hexdigest(),bytes=len(d),dv=dv,w=im.width,h=im.height,name=os.path.basename(ten));return B.moi[k]
     def nap_giong(B,loi=None,khai=None,bo=(),vt=None,du=()):
         """đọc giọng trong thư mục đầu vào (giong/). Gọi trước ghi(); bài không có giọng thì bỏ qua."""
         import giong
@@ -538,7 +548,9 @@ class Bai:
         from openpyxl.styles import Font,Alignment
         wb=Workbook();w=wb.active;w.title='NGUỒN ẢNH';w.append(['STT','TÊN BÀI HỌC','TÊN FILE (slide00-00)','MÔ TẢ/CHÚ THÍCH ẢNH','NGUỒN','GHI CHÚ']);dem={}
         for k,(s,t,alt) in enumerate(B.dung_anh,1):
-            i=next(j for j,q in enumerate(B.SL,1) if q is s or s in q.lops);dem[i]=dem.get(i,0)+1;ng,gc=B.nguon.get(t) or B.nguon.get(os.path.splitext(os.path.basename(t))[0].lower(),('','Chưa có nguồn, cần bổ sung.'));w.append([k,B.ten,f'slide{i:02d}-{dem[i]:02d}',alt,ng,(f'File gốc: {os.path.basename(t)}. '+gc).strip()])
+            i=next(j for j,q in enumerate(B.SL,1) if q is s or s in q.lops);dem[i]=dem.get(i,0)+1;ng,gc=B.nguon.get(t) or B.nguon.get(os.path.splitext(os.path.basename(t))[0].lower(),('','Chưa có nguồn, cần bổ sung.'))
+            if os.path.basename(t) in B.ve_:import ve_hinh;ng,gc='Tự thiết kế',ve_hinh.ghi_chu(os.path.dirname(os.path.abspath(B.pptx)),t)
+            w.append([k,B.ten,f'slide{i:02d}-{dem[i]:02d}',re.sub(r'_([^_\s]{1,6})_',lambda m:m[1].translate(DUOI),alt),ng,(f'File gốc: {os.path.basename(t)}. '+gc).strip()])
         for c in w[1]:c.font=Font(bold=True)
         for a,x in zip('ABCDEF',(6,40,22,50,60,40)):
             w.column_dimensions[a].width=x

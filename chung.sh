@@ -13,6 +13,7 @@ soat() { # $1 = file cần soát, $2 = template hoặc bản trước khi sửa.
   python3 "$C/kiem_story.py" "$1" "$C/mau.json" "$2" > "$T/ks.txt" || true; cat "$T/ks.txt"
   grep -q "KHÔNG LỖI" "$T/ks.txt" || { echo "DỪNG: bộ kiểm cấu trúc thấy lỗi"; return 1; }
   bash "$C/kiem_goi.sh" "$1"
+  python3 "$C/kiem_template.py" "$1" "$2" || return 1
   python3 "$C/bo_sua/scripts/kiem_tra_story.py" "$1" --goc "$2" > "$T/kt.txt" 2>&1 || { cat "$T/kt.txt"; echo "DỪNG: bộ soát thứ hai thấy lỗi"; return 1; }
   grep -E "^(CẢNH BÁO|LỖI CŨ)|LỖI, " "$T/kt.txt" | grep -v "chưa cài font" || true; }
 doi_chieu() { # $1 = đường dẫn không đuôi

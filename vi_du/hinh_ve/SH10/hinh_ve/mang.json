@@ -1,0 +1,98 @@
+{
+ "kieu": "tu_do",
+ "vat": [
+  {
+   "loai": "hop",
+   "tai": [
+    -280,
+    -150
+   ],
+   "w": 560,
+   "c": 150,
+   "nen": "#EAF6FD",
+   "vien": null
+  },
+  {
+   "loai": "hop",
+   "tai": [
+    -280,
+    0
+   ],
+   "w": 560,
+   "c": 150,
+   "nen": "#FFF6E3",
+   "vien": null
+  },
+  {
+   "loai": "mang",
+   "tai": [
+    -155,
+    0
+   ],
+   "dai": 250
+  },
+  {
+   "loai": "protein_kenh",
+   "tai": [
+    0,
+    0
+   ],
+   "ten": "p"
+  },
+  {
+   "loai": "mang",
+   "tai": [
+    155,
+    0
+   ],
+   "dai": 250
+  },
+  {
+   "loai": "duong",
+   "diem": [
+    [
+     0,
+     -105
+    ],
+    [
+     0,
+     105
+    ]
+   ],
+   "mui": "cuoi",
+   "day": 3.4
+  },
+  {
+   "loai": "nhan",
+   "tai": [
+    -270,
+    -130
+   ],
+   "canh": "trai",
+   "chu": "Dịch ngoại bào"
+  },
+  {
+   "loai": "nhan",
+   "tai": [
+    -270,
+    130
+   ],
+   "canh": "trai",
+   "chu": "Tế bào chất"
+  },
+  {
+   "loai": "chi",
+   "nhan_tai": [
+    120,
+    100
+   ],
+   "toi": [
+    "p.phai",
+    -6,
+    24
+   ],
+   "chu": "Protein kênh"
+  }
+ ],
+ "can_cu": "Ví dụ của công cụ. Bài thật thì ghi SGK trang nào hoặc nguồn nào"
+}

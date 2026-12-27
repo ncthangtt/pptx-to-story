@@ -18,6 +18,8 @@ Gõ sai tên trường, thiếu ảnh, thiếu đáp án, bảng lệch cột th
 | `diem` | không | `true`: hiện dòng "Điểm" trên các slide câu hỏi. Đúng lượt đầu 10 điểm, đúng lượt hai 5 điểm. Điểm chỉ hiện trong bài, không gửi lên LMS |
 | `giong` | không | `false` nếu cả bài cố ý không có giọng |
 | `can_xem_lai` | không | Việc phải xem do bản nháp ghi ra. Còn mục nào thì công cụ chưa dựng bản chính |
+| `mo_ta_anh` | không | `{"slide5_1.png": "sơ đồ vòng tuần hoàn nước"}`: tả ảnh còn thiếu, để máy biết vẽ được hay phải chờ ảnh thật (VE_HINH.md) |
+| `cong_thuc_dung` | không | `true`: chữ trong công thức in đứng; `false`: đại lượng in nghiêng. Không ghi thì theo môn (Vật lí in đứng) |
 | `ghi_chu` | không | Ghi gì cũng được, công cụ bỏ qua. Dùng được ở mọi cấp |
 
 ## Các kiểu slide
@@ -30,7 +32,7 @@ Trường `kieu` là một trong các loại:
 | `muc_tieu` | Mục tiêu bài học | `tieu_de`, `y` |
 | `noi_dung_bai` | Nội dung bài học | `tieu_de`, `y` |
 | `phan` | Trang mở phần | `tieu_de`, `phu` |
-| `noi_dung` | Slide nội dung | `tieu_de`, `phu`, `khoi`, `lop` |
+| `noi_dung` | Slide nội dung | `tieu_de`, `phu`, `khoi`, `hang`, `tam`, `lop` |
 | `trac_nghiem` | Câu hỏi | `tieu_de`, `cau_hoi`, `dap_an`, `dung` |
 | `dien` | Gõ chữ hoặc số vào ô trống | `tieu_de`, `cau_hoi`, `dong` |
 | `chon` | Bấm vào ô, chọn trong danh sách | `tieu_de`, `cau_hoi`, `dong` |
@@ -51,6 +53,8 @@ Trường dùng được cho mọi slide:
 | `loi_thoai` | Lời giảng của slide, thắng kịch bản |
 | `ngoai_ppt` | `true`: slide không có trên PPT. Số slide PPT vẫn được so đúng, và số trong tên file giọng vẫn tính theo PPT |
 
+Tiêu đề tự in hoa. Kí hiệu như `(v – t)` được giữ nguyên chữ thường. Muốn giữ nguyên phần khác thì đặt giữa hai dấu `` ` ``: ``Độ `pH` của dung dịch``.
+
 `y` là danh sách ý: `["Ý một", "Ý hai"]`, hoặc có nhãn: `[["Phần I", "Mở đầu"], ["Phần II", "Nội lực"]]`.
 
 ## Khối
@@ -70,7 +74,53 @@ Slide `noi_dung` nên có một đến bảy khối, mỗi khối là một th�
 | `ket` | `true`: khung kết luận, có viền, chữ canh giữa |
 | `moc` | Cụm từ trong lời đọc. Khối hiện đúng lúc đọc tới cụm này |
 
+| `bac`, `trong_tam`, `suy_ra`, `mau`, `the`, `so` | Phân cấp, xem mục dưới |
+
 Một khối có cả `chu` và `anh` thì chữ và ảnh nằm chung một thẻ. Muốn ảnh to thì để ảnh thành khối riêng.
+
+## Phân cấp
+
+Slide có các khối to bằng nhau, ngang hàng thì người học không biết nhìn vào đâu. Với mỗi slide, trước khi ghi khối, hãy trả lời: **ý nào bao trùm, ý nào là nhánh của nó, công thức hay kết quả nào phải nhớ, câu nào là kết luận.** Rồi ghi:
+
+| Trường | Ghi gì | Ra gì |
+|---|---|---|
+| `bac` | `"chinh"` | Ý bao trùm: khung viền đậm, chiếm cả hàng |
+| | `"nhanh"` | Ý nhánh: các khối `nhanh` liền nhau nằm chung một hàng, có đường nối từ khối ngay trên |
+| | `"dan"` | Câu dẫn: chữ thường, không có khung |
+| `trong_tam` | Một công thức hoặc một cụm ngắn | Khung màu đậm chữ trắng, nằm trong khối, tách khỏi phần chữ. Trong khối `nhanh` thì khung nhạt |
+| `trong_tam_nen` | `"dam"` hoặc `"nhat"` | Đổi nền khung trọng tâm |
+| `suy_ra` | `true` | Phần `chu`, mũi tên, rồi `trong_tam`. Dùng cho biến đổi công thức, nguyên nhân và kết quả |
+| `so` | `"1"`, `"2"` | Số thứ tự tròn ở mép trái, dùng cho các bước |
+| `mau` | `cam`, `do`, `luc`, `xanh`, `tim` | Vạch màu bên trái, dùng khi hai nhánh trái ngược nhau |
+| `the` | Cụm ngắn | Nhãn màu ở đáy khối, ví dụ tên loại |
+| `ket` | `true` | Kết luận, chiếm cả hàng |
+
+Trường của slide:
+
+| Trường | Ghi gì |
+|---|---|
+| `hang` | `"anh_phai"` hoặc `"anh_trai"`: dồn ảnh về một cột, chữ ở cột kia. `[3, 1]`: tự chia, hàng đầu 3 khối, hàng sau 1 khối (cách này bỏ qua phân cấp) |
+| `tam` | Chủ đề ở giữa sơ đồ tổng kết, 2 đến 6 khối nối ra xung quanh. Dùng cho slide Tổng kết |
+
+```json
+{"kieu": "noi_dung", "tieu_de": "1. Vật nổi, vật chìm", "khoi": [
+  {"bac": "chinh", "chu": "Thả một vật vào nước, vật có thể **nổi** hoặc **chìm**."},
+  {"bac": "nhanh", "mau": "xanh", "chu": "Vật nhẹ hơn phần nước cùng thể tích thì **nổi**."},
+  {"bac": "nhanh", "mau": "cam", "chu": "Vật nặng hơn phần nước cùng thể tích thì **chìm**."},
+  {"chu": "So sánh bằng **khối lượng riêng**:", "trong_tam": "$D = {m|V}$"}]},
+{"kieu": "noi_dung", "tieu_de": "2. Tính khối lượng", "khoi": [
+  {"bac": "chinh", "chu": "Biết khối lượng riêng và thể tích thì tính được khối lượng:"},
+  {"suy_ra": true, "chu": "$D = {m|V}$", "trong_tam": "$m = D . V$"}]}
+```
+
+Nguyên tắc:
+
+- Mỗi slide **một** ý chính, một đến hai khung trọng tâm đậm. Cái gì cũng nổi thì không có gì nổi.
+- Chỉ đổi cách bày, giữ nguyên chữ của PPT. Tách công thức ra `trong_tam` thì bỏ nó khỏi `chu`, đừng để lặp.
+- Hai màu trở lên phải mang nghĩa (nhanh và chậm, đúng và sai), không tô cho vui.
+- Công thức quan trọng không nằm lẫn trong đoạn văn.
+- Các bước có thứ tự thì dùng `so`, hai ý so sánh thì dùng `nhanh`, đừng dùng gạch đầu dòng cho mọi thứ.
+- Slide chỉ có một, hai khối thì không cần ghi bậc.
 
 ## Định dạng trong chữ
 
@@ -155,6 +205,8 @@ Chữ tràn, slide chật và nhãn quá dài làm công cụ dừng. Muốn xem
 | Báo | Làm gì |
 |---|---|
 | `CHẬT: thiếu 46px` | Bớt chữ, bỏ bớt ảnh, gộp khối, hoặc chuyển một phần thành bảng nổi |
+| `CHỮ TRONG HÌNH NHỎ HƠN CỠ CHÚ THÍCH` | Hình vẽ bằng code bị thu nhỏ. Giảm `rong`, `cao` trong `hinh_ve/` theo số công cụ gợi ý, hoặc dùng `"hang": "anh_phai"` |
+| `các khối đang to bằng nhau` | Slide chưa phân cấp, xem mục Phân cấp |
 | `NHÃN DÀI HƠN KHUNG` | Rút nhãn, hoặc đưa vào `chu` thành dòng `**đậm**` |
 | `NÊN SẮP LẠI TAY` | PPT vẽ bảng hoặc sơ đồ bằng ô chữ rời. Mở PPT, viết lại thành `bang` |
 | `THIẾU ẢNH` | Xin ảnh, đặt đúng tên. Tên `THIEU_...` là chỗ PPT để trống |

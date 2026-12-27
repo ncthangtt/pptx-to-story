@@ -1,0 +1,19 @@
+{
+ "kieu": "so_do",
+ "dang": "nhanh",
+ "goc": "Khí quyển",
+ "con": [
+  {
+   "ten": "Khái niệm"
+  },
+  {
+   "ten": "Nhiệt độ",
+   "con": [
+    "Theo vĩ độ",
+    "Theo lục địa và đại dương",
+    "Theo địa hình"
+   ]
+  }
+ ],
+ "can_cu": "Ví dụ của công cụ. Bài thật thì ghi SGK trang nào hoặc nguồn nào"
+}

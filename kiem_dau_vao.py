@@ -4,7 +4,7 @@ Thoát 1 nếu thiếu thứ gì. NHAP=1 thì chỉ báo, không chặn (bản n
 import sys,os,re,glob,json,zipfile
 from PIL import Image
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import giong,ke_hoach
+import giong,ke_hoach,hinh_can
 from dung import MON,tim_mon
 from pptx import Presentation
 def soi_anh(p):
@@ -37,12 +37,20 @@ def kiem(V,K=None,mon=None):
     S=K['slide'] if K else [{}]*n;nn=sum(1 for s in S if s.get('ngoai_ppt'))
     if K and len(S)-nn!=n:THIEU.append(f'số slide: PPT có {n}, kế hoạch có {len(S)-nn}'+(f' (không tính {nn} slide ghi "ngoai_ppt")' if nn else '')+'. Số slide phải theo PPT')
     if K:
+        CAN=hinh_can.ds_can(V,K);VE=[x for x in CAN if x['da_ve']]
+        if VE:
+            import ve_hinh,nhap;cho=[x['ten'] for x in VE if not (ve_hinh.tt(V,hinh_can.goc(x['ten'])) or {}).get('duyet')];dung_={f for s in S for f,_,_ in hinh_can.moi_anh(s)}
+            NHAC.append(f'{len(VE)} hình vẽ bằng code'+(f', {len(cho)} hình CHƯA CÓ NGƯỜI DUYỆT: {", ".join(cho)}. Mở hinh_ve/_DUYET.html cho người có chuyên môn xem' if cho else ', đều đã có người duyệt'))
+            du=nhap.ten_anh(V+'/hinh_anh',len(S))[0] if os.path.isdir(V+'/hinh_anh') else {}
+            for x in VE:
+                g=[f for f in du.get(x['slide'],[]) if f not in dung_]
+                if g:NHAC.append(f'slide {x["slide"]}: thiết kế đã gửi {", ".join(g)} nhưng bài đang dùng hình vẽ {x["ten"]}. Ảnh thiết kế được ưu tiên: đổi tên ảnh trong kế hoạch')
         for i,s in enumerate(S,1):
-            A=[s]+(s.get('khoi') or [])+(s.get('lop') or []);thieu=[f for b in A for f in(b.get('anh') if isinstance(b.get('anh'),list) else [b['anh']] if b.get('anh') else []) if not os.path.exists(V+'/hinh_anh/'+f) and not os.path.exists(V+'/'+f)]
+            A=[s]+(s.get('khoi') or [])+(s.get('lop') or []);thieu=[f for b in A for f in(b.get('anh') if isinstance(b.get('anh'),list) else [b['anh']] if b.get('anh') else []) if not hinh_can.tim_anh(V,f)]
             for f in {f for b in A for f in(b.get('anh') if isinstance(b.get('anh'),list) else [b['anh']] if b.get('anh') else [])}-set(thieu):
-                e=soi_anh(V+'/hinh_anh/'+f if os.path.exists(V+'/hinh_anh/'+f) else V+'/'+f)
+                e=soi_anh(hinh_can.tim_anh(V,f))
                 if e:THIEU.append(f'slide {i}: ảnh {f} {e}')
-            for f in thieu:THIEU.append(f'slide {i}: thiếu ảnh {f}'+(' (PPT có chỗ đặt ảnh nhưng thiết kế chưa gửi)' if f.startswith('THIEU_') else ''))
+            for f in thieu:THIEU.append(f'slide {i}: thiếu ảnh {f}'+(' (PPT có chỗ đặt ảnh nhưng thiết kế chưa gửi)' if f.startswith('THIEU_') else '')+(lambda x:f' | {hinh_can.TEN[x["loai"]]}: {x["vi"]}' if x and m[:2] in hinh_can.MON_VE else '')(next((x for x in CAN if x['slide']==i and x['ten']==f),None)))
         for d in ke_hoach.soat_loi(K,V):
             if 'THIẾU ẢNH' not in d and 'chưa có template' not in d:THIEU.append(d)
     if K and K.get('giong') is False:NHAC.append('kế hoạch ghi "giong": false: bài không có giọng đọc')

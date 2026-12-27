@@ -19,9 +19,13 @@ if [ -f "$R/$M.story" ] && [ "${DE_LEN:-0}" != 1 ]; then
 fi
 KH="$V/ke_hoach.json"; PY="$C/bai/$M.py"; THEM=""
 MON=$(python3 -c "import sys;sys.path.insert(0,'$C');from dung import tim_mon;print(tim_mon(sys.argv[1][:2],sys.argv[1]) or '')" "$M")
+python3 "$C/bai_hoc.py" xem "$M" "$V" || true
 if [ ! -f "$KH" ] && [ ! -f "$PY" ]; then
   echo "[0/6] Chưa có kế hoạch, tạo bản nháp từ PPT"; python3 "$C/nhap.py" "$V" "$M" ${MON:+"$MON"}
   if [ "$NHAP" != 1 ]; then echo; echo "ĐÃ TẠO NHÁP: $KH"; echo "Đọc phần CẦN XEM LẠI ở trên, sửa file này cho đúng, rồi chạy lại đúng lệnh vừa rồi."; exit 3; fi
+fi
+if [ -f "$KH" ] && [ -n "$(find "$V/hinh_ve" -maxdepth 1 -name '[!_]*.json' 2>/dev/null)" ]; then
+  echo "[Hình] Vẽ các hình mô tả trong hinh_ve/"; python3 "$C/ve_hinh.py" ve "$V" || { echo "DỪNG: sửa các hình trên trong hinh_ve/ rồi chạy lại. Cách viết: VE_HINH.md"; exit 1; }
 fi
 echo "[1/6] Kiểm đầu vào"
 if [ -f "$KH" ]; then
@@ -42,7 +46,7 @@ echo "[4/6] Soát .story bằng hai bộ kiểm"; soat "$T/$M.story" "$KHUON"
 echo "[5/6] Kiểm font, chính tả, chữ so với PPTX"; python3 "$C/kiem_noi_dung.py" "$T/$M.story" "$V/ppt.pptx" "$MON" "$THEM" | tee "$T/chu.txt"
 echo "[6/6] Đối chiếu SCORM với .story và chạy thử"; doi_chieu "$T/$M"
 if [ -f "$KH" ]; then node "$C/thu_quiz.js" "$GOI" "$KH"; fi
-chep "$R"; cp "$T/${M}_NGUON_ANH.xlsx" "$R/"; { cat "$T/chu.txt"; grep "chưa có chú thích" "$T/lan1.txt" || true; } > "$R/${M}_KIEM_CHU.txt"; rm -f "$R/${M}_GIONG.txt"; [ ! -f "$T/${M}_GIONG.txt" ] || cp "$T/${M}_GIONG.txt" "$R/"
+chep "$R"; cp "$T/${M}_NGUON_ANH.xlsx" "$R/"; rm -f "$R/${M}_HINH_VE.html"; [ ! -f "$V/hinh_ve/_DUYET.html" ] || cp "$V/hinh_ve/_DUYET.html" "$R/${M}_HINH_VE.html"; { cat "$T/chu.txt"; grep "chưa có chú thích" "$T/lan1.txt" || true; } > "$R/${M}_KIEM_CHU.txt"; rm -f "$R/${M}_GIONG.txt"; [ ! -f "$T/${M}_GIONG.txt" ] || cp "$T/${M}_GIONG.txt" "$R/"
 [ "$NHAP" != 1 ] || echo "BẢN NHÁP (NHAP=1): có thể còn thiếu ảnh hoặc giọng, không dùng để nộp." | tee "$R/BAN_NHAP.txt"
 [ "$NHAP" = 1 ] || rm -f "$R/BAN_NHAP.txt"
 echo "XONG: $R"

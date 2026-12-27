@@ -83,6 +83,7 @@ for i,(r,ps) in enumerate([(r,None if k in THEM else next(PS,None)) for k,r in e
                 if sys.argv[3][:2] in('HH','SH','LS','DL','VL'):
                     for q in b.iter('Span'):
                         if q.find('Style').get('Elevation') in(None,'Normal') and quen_chi_so(q.get('Text')):NH.append(f'(xem lại) slide {i}: "{quen_chi_so(q.get("Text"))}": số phải là chỉ số dưới, gõ dạng H_2_O')
+            if x.get('parentG') in CT_:t=re.sub(r' \. ',' · ',t)          # dấu nhân trong công thức
             for a,b_ in SAI.items():
                 m=re.search(a,t.replace('\u00a0',' '),re.I if a.islower() or '\\b' in a and not a.startswith('\\b(?:Đ') else 0)
                 if m:L.append(f'slide {i}: "{m.group(0)}" nên là: {b_} | {t[:60]}')

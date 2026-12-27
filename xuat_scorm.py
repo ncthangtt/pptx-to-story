@@ -405,7 +405,8 @@ class Story:
                 for ten_,f in(('Cong thuc',f'Caladea-{d_}.ttf'),('Cong thuc 2',f'LiberationSerif-{d_}.ttf')):
                     p=next((os.path.join(d,f) for d in FDIR if os.path.exists(os.path.join(d,f))),None)
                     if p and i=='normal' or p and 'font/'+f not in s.out:
-                        s.out['font/'+f]=open(p,'rb').read();q=f"@font-face{{font-family:'{ten_}';font-weight:{w};src:url(font/{f})}}\n";css+=q if q not in css else ''
+                        s.out['font/'+f]=open(p,'rb').read();may=("local('Cambria Bold')" if d_=='Bold' else "local('Cambria')")+',' if ten_=='Cong thuc' else '';ep=';ascent-override:90%;descent-override:25%;line-gap-override:0%' if may else ''   # máy có Cambria thì dùng Cambria; ép chiều cao dòng như Caladea để chữ không xê dịch
+                        q=f"@font-face{{font-family:'{ten_}';font-weight:{w};src:{may}url(font/{f}){ep}}}\n";css+=q if q not in css else ''
             elif b not in('Arial',):s.dem(f'font {b} {w} {i}: gói không kèm, dùng font của máy',False)
         ten=D['player']['ten'] or s.ten
         s.out['index.html']=open(HERE+'/khung_xem.html',encoding='utf-8').read().replace('/*FONT*/',css).replace('{{TEN}}',html.escape(ten)).encode()

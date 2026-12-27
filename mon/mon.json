@@ -65,6 +65,7 @@
    16
   ],
   "cong_thuc": "Cambria Math",
+  "cong_thuc_dung": true,
   "player": "player_xanhduong.xml",
   "mau_dau": "#173F8A",
   "mau_phu": "#1D5FC2",
@@ -179,6 +180,7 @@
    16
   ],
   "cong_thuc": "Cambria Math",
+  "cong_thuc_dung": true,
   "player": "player_xanhduong.xml",
   "mau_dau": "#0A5D63",
   "mau_phu": "#0E8187",

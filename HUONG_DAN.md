@@ -10,9 +10,9 @@
 
 ## Lệnh `lam.sh` làm gì
 
-1. Kiểm đầu vào: PPT, template, ảnh, giọng, kế hoạch. Thiếu thì dừng.
+1. In sổ bài học, vẽ các hình trong `hinh_ve/` nếu có, rồi kiểm đầu vào: PPT, template, ảnh, giọng, kế hoạch. Thiếu thì dừng.
 2. Dựng lần 1 để lấy ảnh thu nhỏ. Dựng lần 2, gắn giọng và phụ đề, xuất SCORM.
-3. Soát cấu trúc bằng hai bộ kiểm viết độc lập, rồi mở gói bằng .NET Packaging (PowerShell do `cai_dat.sh` tải).
+3. Soát cấu trúc bằng hai bộ kiểm viết độc lập, so nền, bố cục mẫu, bảng màu với template, rồi mở gói bằng .NET Packaging (PowerShell do `cai_dat.sh` tải).
 4. Kiểm font, lỗi chính tả thường gặp, so chữ với PPT.
 5. Đối chiếu SCORM với `.story`, chạy hết bài trong trình duyệt, bấm thử mọi đáp án, bài điền, bài kéo và bảng nổi.
 6. Chép kết quả. Có bước hỏng thì dừng, không chép gì.
@@ -96,21 +96,28 @@ B.ghi(sys.argv[1],sys.argv[3] if len(sys.argv)>3 else None)
 | File | Việc |
 |---|---|
 | `lam.sh`, `sua.sh`, `cai_dat.sh` | Lệnh chính |
+| `ra_soat.py` | Rà file đầu vào, liệt kê điều cần hỏi |
+| `tai_sgk.py` | Lấy vài trang SGK của bài để đối chiếu |
+| `bai_hoc.py` | Sổ bài học trên máy người dùng |
 | `nhap.py` | PPT thành `ke_hoach.json` |
 | `kiem_dau_vao.py` | Kiểm đủ thiếu trước khi dựng |
 | `ke_hoach.py` | Dàn trang, quiz, bảng nổi từ kế hoạch |
+| `phan_cap.py` | Bố cục phân cấp, sơ đồ tổng kết |
+| `hinh_can.py`, `ve_hinh.py`, `ve_co_ban.py`, `ve_mon.py`, `ve_tu_do.py`, `ve_hinh.js` | Vẽ hình bằng code (VE_HINH.md) |
 | `bai_tap.py` | Bài điền, chọn, kéo thả, phân loại, đúng sai |
 | `cong_thuc.py` | Phân số, căn, vectơ |
 | `am_them.py`, `am/` | Tiếng đúng, sai |
 | `giong.py` | Nghe, đối chiếu, khớp giọng |
 | `dung.py`, `lib.py`, `khuon/` | Ghi XML `.story` |
 | `xuat_scorm.py`, `khung_xem.html` | `.story` thành SCORM |
+| `kiem_template.py` | So bài với template |
 | `kiem_story.py`, `mau.json`, `kiem_goi.sh`, `kiem_noi_dung.py`, `chup.js`, `thu_quiz.js` | Kiểm tra |
 | `bo_sua/` | Sửa `.story`, soát chéo, khớp lời |
 | `mon/mon.json` | Font, màu, template từng môn |
 
 ## Quy tắc trình bày đang áp dụng
 
+- Có ý chính, ý nhánh, kết luận rõ ràng, không để các khối ngang hàng to bằng nhau (KE_HOACH.md, mục Phân cấp).
 - Số slide và nội dung giống PPT. Không vừa ở cỡ chữ quy định thì báo, không tự giảm cỡ chữ.
 - Không tự thêm dòng nguồn ảnh trên slide. Ảnh cần nguồn đã có chữ trong ảnh, không được cắt mất. Nguồn đầy đủ nằm trong file Excel.
 - Nhân vật ở góc giữ nguyên cỡ. Slide chật thì bỏ.

@@ -19,19 +19,26 @@ Trên Windows, mọi lệnh phải chạy trong WSL.
 
 ## 2. Đọc hướng dẫn rồi làm theo
 
-Mở `AGENTS.md` trong thư mục đó, đọc hết và làm đúng từng bước. Sửa kế hoạch thì đọc `KE_HOACH.md`. Sửa một file `.story` có sẵn thì đọc `HUONG_DAN.md`.
+Mở `AGENTS.md` trong thư mục đó, đọc hết và làm đúng từng bước. Sửa kế hoạch và phân cấp slide thì đọc `KE_HOACH.md`. Vẽ sơ đồ, đồ thị thì đọc `VE_HINH.md`. Sửa một file `.story` có sẵn thì đọc `HUONG_DAN.md`.
 
-## 3. Trước khi dựng, kiểm đủ file
+## 3. Trước khi dựng, rà file rồi hỏi một lượt
+
+Chạy `python3 ra_soat.py <thư mục người dùng gửi>`. Lệnh in ra điều đã rõ, câu cần hỏi kèm đề xuất, và bài học từ các bài trước. Gộp mọi câu hỏi vào một tin nhắn. Người dùng không cần viết prompt mẫu.
 
 | Cần có | Thiếu thì |
 |---|---|
 | PPT của bài | Hỏi người dùng |
 | Template `.story` của môn | Hỏi người dùng, kho không kèm template |
-| Ảnh minh hoạ và giọng đọc | Đưa danh sách còn thiếu. Công cụ không tạo hai thứ này. Chỉ dựng nháp (`NHAP=1`) khi họ muốn xem trước |
+| Giọng đọc | Đưa danh sách còn thiếu. Công cụ không tạo giọng. Chỉ dựng nháp (`NHAP=1`) khi họ muốn xem trước |
+| Ảnh minh hoạ | Lí, Hoá, Sinh, Địa: hỏi có cho vẽ sơ đồ, đồ thị bằng code không (`VE_HINH.md`), hình cần ảnh thật thì chờ thiết kế. Không dùng AI tạo ảnh |
 | Kịch bản | Vẫn dựng được, nhưng phụ đề có thể sai chữ |
 
 Người dùng không ghi mã bài thì suy từ tên file hoặc trang bìa PPT, rồi nói rõ mã đã chọn.
 
+**Tham khảo SGK.** Làm bài nào thì lấy đúng vài trang của bài đó: `python3 tai_sgk.py VL10 39-44 <thư mục đầu vào>`. Mở ra đọc để nắm kiến thức, học cách sách trình bày, và đối chiếu ảnh minh hoạ, chú thích. Không vào được taphuan.nxbgd.vn thì nhờ người dùng tải hoặc chụp vài trang đó. Lệch thì báo người dùng, không tự sửa nội dung, không chép hình trong sách.
+
 ## 4. Giao bài
+
+Mở xem từng ảnh trong `xem_truoc/` trước khi giao, nói rõ slide nào còn xấu. Người dùng góp ý thì sửa xong ghi lại bằng `bai_hoc.py` để bài sau không lặp.
 
 Đưa file `.story`, gói SCORM và các chỗ cần người xem lại. Nhắc người dùng mở thử `.story` bằng Storyline trước khi nộp, vì chưa ai kiểm chứng điều này.

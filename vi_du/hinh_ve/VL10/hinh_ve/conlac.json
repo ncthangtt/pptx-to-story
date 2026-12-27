@@ -1,0 +1,76 @@
+{
+ "kieu": "tu_do",
+ "vat": [
+  {
+   "loai": "gia_do",
+   "ten": "g",
+   "c": 280
+  },
+  {
+   "loai": "lo_xo",
+   "tu": "g.treo",
+   "den": [
+    "g.treo",
+    0,
+    130
+   ],
+   "vong": 11
+  },
+  {
+   "loai": "qua_cau",
+   "tai": [
+    "g.treo",
+    0,
+    150
+   ],
+   "r": 20,
+   "ten": "q"
+  },
+  {
+   "loai": "gia_do",
+   "ten": "k",
+   "tai": [
+    330,
+    0
+   ],
+   "c": 280
+  },
+  {
+   "loai": "duong",
+   "diem": [
+    "k.treo",
+    [
+     "k.treo",
+     60,
+     160
+    ]
+   ]
+  },
+  {
+   "loai": "qua_cau",
+   "tai": [
+    "k.treo",
+    66,
+    177
+   ],
+   "r": 18
+  },
+  {
+   "loai": "nhan",
+   "tai": [
+    40,
+    28
+   ],
+   "chu": "Con lắc lò xo"
+  },
+  {
+   "loai": "nhan",
+   "tai": [
+    370,
+    28
+   ],
+   "chu": "Con lắc đơn"
+  }
+ ],
+ "can_cu": "Ví dụ của công cụ. Bài thật thì ghi SGK trang nào hoặc nguồn nào"
+}

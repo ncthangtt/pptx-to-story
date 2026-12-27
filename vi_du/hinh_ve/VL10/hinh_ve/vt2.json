@@ -1,0 +1,36 @@
+{
+ "kieu": "do_thi",
+ "truc_x": {
+  "ten": "t (s)",
+  "tu": 0,
+  "den": 8,
+  "buoc": 1
+ },
+ "truc_y": {
+  "ten": "v (m/s)",
+  "tu": 0,
+  "den": 5,
+  "buoc": 1
+ },
+ "duong": [
+  {
+   "diem": [
+    [
+     0,
+     4
+    ],
+    [
+     7,
+     4
+    ]
+   ]
+  }
+ ],
+ "to": [
+  {
+   "tu": 0,
+   "den": 7
+  }
+ ],
+ "can_cu": "Ví dụ của công cụ. Bài thật thì ghi SGK trang nào hoặc nguồn nào"
+}

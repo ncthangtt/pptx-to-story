@@ -1,0 +1,128 @@
+{
+ "kieu": "tu_do",
+ "vat": [
+  {
+   "loai": "te_bao",
+   "kieu": "thuc_vat",
+   "ten": "t",
+   "w": 440,
+   "c": 300
+  },
+  {
+   "loai": "khong_bao",
+   "tai": [
+    60,
+    10
+   ],
+   "ten": "k"
+  },
+  {
+   "loai": "nhan_tb",
+   "tai": [
+    -120,
+    -40
+   ],
+   "ten": "n"
+  },
+  {
+   "loai": "luc_lap",
+   "tai": [
+    80,
+    -95
+   ],
+   "ten": "l"
+  },
+  {
+   "loai": "ti_the",
+   "tai": [
+    -110,
+    90
+   ],
+   "ten": "i",
+   "quay": -15
+  },
+  {
+   "loai": "golgi",
+   "tai": [
+    70,
+    105
+   ],
+   "ten": "g"
+  },
+  {
+   "loai": "chi",
+   "nhan_tai": [
+    260,
+    -110
+   ],
+   "toi": "l.phai",
+   "chu": "Lục lạp"
+  },
+  {
+   "loai": "chi",
+   "nhan_tai": [
+    260,
+    0
+   ],
+   "toi": [
+    "k.phai",
+    -10,
+    0
+   ],
+   "chu": "Không bào"
+  },
+  {
+   "loai": "chi",
+   "nhan_tai": [
+    260,
+    105
+   ],
+   "toi": [
+    "g.phai",
+    -4,
+    2
+   ],
+   "chu": "Bộ máy Golgi"
+  },
+  {
+   "loai": "chi",
+   "nhan_tai": [
+    -260,
+    -60
+   ],
+   "toi": [
+    "n.trai",
+    8,
+    0
+   ],
+   "chu": "Nhân"
+  },
+  {
+   "loai": "chi",
+   "nhan_tai": [
+    -260,
+    95
+   ],
+   "toi": [
+    "i.trai",
+    6,
+    5
+   ],
+   "chu": "Ti thể"
+  },
+  {
+   "loai": "chi",
+   "nhan_tai": [
+    260,
+    -55
+   ],
+   "toi": [
+    "t.thanh",
+    -5,
+    -100
+   ],
+   "chu": "Thành tế bào"
+  }
+ ],
+ "can_cu": "Ví dụ của công cụ. Bài thật thì ghi SGK trang nào hoặc nguồn nào"
+}

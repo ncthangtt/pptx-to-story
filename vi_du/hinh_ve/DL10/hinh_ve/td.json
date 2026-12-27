@@ -1,0 +1,22 @@
+{
+ "kieu": "lop",
+ "dang": "vong",
+ "lop": [
+  {
+   "ten": "Vỏ Trái Đất"
+  },
+  {
+   "ten": "Man-ti trên"
+  },
+  {
+   "ten": "Man-ti dưới"
+  },
+  {
+   "ten": "Nhân ngoài"
+  },
+  {
+   "ten": "Nhân trong"
+  }
+ ],
+ "can_cu": "Ví dụ của công cụ. Bài thật thì ghi SGK trang nào hoặc nguồn nào"
+}

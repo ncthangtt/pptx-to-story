@@ -1,0 +1,19 @@
+{
+ "kieu": "bieu_do",
+ "dang": "tron",
+ "so_lieu": [
+  [
+   "Nitơ",
+   78.1
+  ],
+  [
+   "Oxy",
+   20.9
+  ],
+  [
+   "Khí khác",
+   1
+  ]
+ ],
+ "can_cu": "Ví dụ của công cụ. Bài thật thì ghi SGK trang nào hoặc nguồn nào"
+}

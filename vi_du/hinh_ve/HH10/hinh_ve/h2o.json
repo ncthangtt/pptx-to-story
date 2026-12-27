@@ -1,0 +1,42 @@
+{
+ "kieu": "phan_tu",
+ "phan_tu": [
+  [
+   "a",
+   "H2O",
+   0,
+   0,
+   -52.25
+  ],
+  [
+   "b",
+   "H2O",
+   2.7,
+   0,
+   -52.25
+  ],
+  [
+   "c",
+   "H2O",
+   5.4,
+   0,
+   -52.25
+  ]
+ ],
+ "hydro": [
+  [
+   "a.H2",
+   "b.O"
+  ],
+  [
+   "b.H2",
+   "c.O"
+  ]
+ ],
+ "cong_thuc": "H2O",
+ "cap_e": {
+  "c.O": 2
+ },
+ "dien_tich": {},
+ "can_cu": "Ví dụ của công cụ. Bài thật thì ghi SGK trang nào hoặc nguồn nào"
+}

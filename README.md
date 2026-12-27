@@ -6,7 +6,7 @@ Bộ công cụ dựng bài giảng Articulate Storyline từ PowerPoint: đưa 
 
 ## Cần chuẩn bị trước
 
-**Công cụ không tạo ảnh minh hoạ và không tạo giọng đọc.** Hai thứ này phải có sẵn trước khi chạy. Công cụ chỉ ghép chúng với PPT, kịch bản và template thành bài hoàn chỉnh.
+**Giọng đọc và ảnh minh hoạ phải có sẵn trước khi chạy.** Công cụ không tạo giọng và không dùng AI tạo ảnh. Riêng Vật lí, Hoá, Sinh, Địa thì những hình là sơ đồ, đồ thị, mô hình, cấu tạo có thể vẽ bằng code ([VE_HINH.md](VE_HINH.md)); người có chuyên môn phải duyệt hình trước khi nộp. Ảnh thiết kế gửi luôn được dùng trước.
 
 | Bạn chuẩn bị | Công cụ làm |
 |---|---|
@@ -28,7 +28,7 @@ Thiếu ảnh hoặc giọng thì công cụ liệt kê hết những thứ còn
 
 ## Cách 1: nhờ Claude làm (không cần biết lệnh)
 
-Mở Claude ở chỗ chạy được lệnh trên máy Linux đám mây (Claude Code trên web, hoặc một dự án trong app Claude), gửi kèm file của bài rồi nhắn:
+Mở Claude ở chỗ chạy được lệnh trên máy Linux đám mây (Claude Code trên web, hoặc một dự án trong app Claude), gửi kèm file của bài rồi nhắn một câu. Không cần prompt mẫu: AI tự rà file, thiếu gì hay chỗ nào chưa rõ thì hỏi lại một lượt, kèm đề xuất.
 
 > Dùng bộ công cụ ở https://github.com/ncthangtt/pptx-to-story, đọc file AGENTS.md trong đó rồi dựng bài này cho tôi. Mã bài là DL10B07. File đính kèm gồm PPT, kịch bản, ảnh, giọng đọc và template của môn.
 
@@ -40,6 +40,18 @@ Kho này cũng là một skill (có file `SKILL.md`). Cài một lần, từ đ�
 
 - **Claude:** thêm file `pptx-to-story.zip` ở mục Skills trong phần cài đặt.
 - **Antigravity:** chạy trong Ubuntu (WSL): `git clone https://github.com/ncthangtt/pptx-to-story ~/.gemini/config/skills/pptx-to-story`
+
+### AI nhớ góp ý của bạn
+
+Bạn góp ý gì thì AI ghi vào sổ bài học trên máy bạn (`~/.pptx-to-story/bai_hoc.md`) và đọc lại ở bài sau. Sổ này không lên GitHub, cập nhật công cụ cũng không mất. Dùng Claude trên web thì AI gửi bạn file `bai_hoc.md`; giữ lại và gửi kèm ở bài sau.
+
+### Gặp lỗi
+
+Storyline không mở được file, hoặc hiện sai: chụp màn hình hay chép nguyên văn thông báo rồi gửi lại cho AI. AI có bảng xử lý trong `AGENTS.md`.
+
+### Cập nhật bản mới
+
+Bảo AI "cập nhật công cụ", hoặc chạy `git -C ~/pptx-to-story pull`. Skill đã thêm vào Claude thì tải zip mới rồi thêm lại.
 
 ## Cách 2: dùng Antigravity trên Windows
 
@@ -72,6 +84,8 @@ Thư mục đầu vào của một bài:
 | `ppt.pptx` | có | Quyết định số slide và nội dung |
 | `T_<môn>.story` | có | Template của môn, ví dụ `T_DL10.story`. **Kho này không kèm template của môn nào** (file `template.story` trong `bo_sua/assets/` chỉ là bài trắng để tự kiểm), bạn dùng template của đơn vị mình |
 | `hinh_anh/` | có | Ảnh thiết kế gửi. Tên có số slide: `slide5_1.png`, `Slide 5.2.png` |
+| `hinh_sgk/` | không | Ảnh chụp hình SGK để tham khảo khi vẽ lại. Không bao giờ lên slide |
+| `bai_hoc.md` | không | Sổ bài học giữ từ bài trước |
 | `giong/` | có | Giọng đọc. Tên có số slide: `Slide5.mp3`. Một slide nhiều file: `Slide5_a.mp3`, `Slide5_b.mp3` |
 | `kich_ban.docx` | nên có | Lời giảng từng slide. Có thì phụ đề đúng chữ, đúng dấu câu |
 | `player_cam.xml`, `player_xanhduong.xml`, `player_xanhla.xml` | không | Màu thanh điều khiển theo môn. Không có thì giữ màu của template |
@@ -79,13 +93,18 @@ Thư mục đầu vào của một bài:
 
 Lần chạy đầu công cụ đọc PPT, ghi `ke_hoach.json` (bản nháp của bài) và liệt kê mục "CẦN XEM LẠI". Danh sách này cũng nằm ở `can_xem_lai` đầu file: xử lý xong mục nào thì xoá mục đó, xoá hết công cụ mới dựng bản chính. Sau đó chạy lại đúng lệnh cũ. Cách sửa: [KE_HOACH.md](KE_HOACH.md).
 
-Kết quả: `<mã>.story`, `<mã>_SCORM.zip`, `<mã>_GIONG.txt` (giây hiện của từng khối, chỗ nào khớp lời, chỗ nào chỉ ước chừng), `<mã>_KIEM_CHU.txt` (nhắc về chữ và chú thích), `<mã>_NGUON_ANH.xlsx`, `<mã>_BAO_CAO.txt`, `xem_truoc/` (ảnh từng slide và từng bảng nổi).
+Kết quả: `<mã>.story`, `<mã>_SCORM.zip`, `<mã>_GIONG.txt` (giây hiện của từng khối, chỗ nào khớp lời, chỗ nào chỉ ước chừng), `<mã>_HINH_VE.html` (nếu có hình vẽ, để người duyệt), `<mã>_KIEM_CHU.txt` (nhắc về chữ và chú thích), `<mã>_NGUON_ANH.xlsx`, `<mã>_BAO_CAO.txt`, `xem_truoc/` (ảnh từng slide và từng bảng nổi).
 
 Thử nhanh: `python3 vi_du/tao_bai_mau.py /tmp/thu SH10`, chép template Sinh 10 của bạn vào `/tmp/thu/T_SH10.story`, rồi `bash lam.sh SH10B01 /tmp/thu /tmp/ra`.
 
 ## Làm được gì
 
 - Tạo nháp từ PPT: chữ, ảnh, bảng về đúng slide; ghép ảnh thiết kế gửi vào chỗ của nó; sửa lỗi gõ thường gặp.
+- Tự rà file đầu vào, liệt kê điều cần hỏi trước khi dựng.
+- Lấy đúng vài trang SGK Kết nối tri thức của bài để đối chiếu kiến thức, hình và chú thích.
+- Phân cấp slide: ý chính, ý nhánh có đường nối, khung công thức chính, kết luận, sơ đồ tổng kết.
+- Vẽ bằng code đồ thị, mạch điện, thấu kính, phân tử, biểu đồ, sơ đồ, hình ghép (Lí, Hoá, Sinh, Địa), kèm trang để người duyệt so với hình SGK.
+- So nền, bố cục mẫu, bảng màu với template, khác là dừng.
 - Tự dàn trang theo font và màu của môn. Chữ tràn hay slide quá chật thì **dừng** và liệt kê chỗ phải sửa, không tự thu nhỏ chữ.
 - Tự nghe giọng đọc tiếng Việt ngay trên máy (không gửi đi đâu), đặt lúc hiện của từng khối theo lời đọc, thêm phụ đề. Chỗ khớp yếu được ghi riêng để người nghe lại. Phát hiện file giọng nhầm slide, hỏng, đọc thiếu hoặc thừa.
 - Câu trắc nghiệm một hoặc nhiều đáp án, bài điền vào ô trống, chọn trong danh sách, kéo thả, phân loại, đúng sai. Có hai lượt làm, tiếng báo đúng sai, và giữ bài khi quay lại slide.
@@ -105,7 +124,7 @@ Môn hoặc lớp khác: [THEM_MON.md](THEM_MON.md).
 
 ## Chưa làm được
 
-- Bản nháp chỉ đúng nội dung, **chưa chắc đẹp**. PPT vẽ bảng, sơ đồ bằng ô chữ rời thì phải viết lại thành bảng trong kế hoạch.
+- Bản nháp chỉ đúng nội dung, **chưa phân cấp**. AI hoặc bạn phải ghi ý chính, ý nhánh vào kế hoạch thì slide mới đẹp. PPT vẽ bảng, sơ đồ bằng ô chữ rời thì phải viết lại thành bảng trong kế hoạch.
 - Hình vẽ tô ảnh trong PPT (Canva hay xuất kiểu này, có khi là cả một câu chữ) không tự đưa vào bài. Công cụ trích ra thư mục `can_xem/` và báo; bạn mở ra, là chữ thì gõ lại.
 - Bảng hiện cả bảng một lần, không hiện từng hàng theo lời đọc. Muốn hiện dần thì tách thành nhiều khối.
 - Biểu đồ và SmartArt trong PPT: công cụ báo, bạn chụp thành ảnh.
@@ -117,7 +136,7 @@ Môn hoặc lớp khác: [THEM_MON.md](THEM_MON.md).
 
 - `bo_sua/` lấy từ bộ skill "storyline", đã vá thêm. Cách ghi thẳng XML `.story` dựa trên tài liệu `AGENT.MD`. Phần kiểm font, chính tả, nguồn ảnh dựa trên một bộ 4 skill dựng Storyline. Tác giả skill "storyline" và `AGENT.MD` đã đồng ý cho đăng công khai.
 - Font trong `font/`: Mulish, League Spartan, Liberation Sans, Liberation Serif, Caladea, giấy phép SIL OFL 1.1, xem `font/*_OFL.txt`.
-- Trên máy không có Cambria Math thì công thức trong gói SCORM dùng Caladea thay. File `.story` vẫn ghi Cambria Math.
+- Gói SCORM dùng Cambria nếu máy người xem có; không có thì dùng Caladea, cùng bề rộng chữ. File `.story` vẫn ghi Cambria Math.
 - Tiếng đúng, sai trong `am/` do công cụ tự tạo, dùng tự do.
 - `cai_dat.sh` tải mô hình nghe tiếng Việt của dự án [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (zipformer-vi-int8-2025-04-20). Trang phát hành không ghi rõ giấy phép của mô hình; kho này không chép lại mô hình. Dùng cho việc kinh doanh thì nên hỏi lại.
 - Giọng trong `vi_du/bai_mau/giong/` là giọng máy, tạo bằng Piper với giọng vais1000 (dữ liệu VAIS-1000, CC BY 4.0).

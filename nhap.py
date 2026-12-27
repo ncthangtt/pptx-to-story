@@ -5,7 +5,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from pptx import Presentation
 from pptx.util import Emu
 from PIL import Image
-import giong
+import giong,phan_cap
 HERE=os.path.dirname(os.path.abspath(__file__));MON=json.load(open(HERE+'/mon/mon.json',encoding='utf-8'))
 sys.path.insert(0,HERE)
 from dung import tim_mon
@@ -368,7 +368,7 @@ if __name__=='__main__':
     if mon is None:raise SystemExit(f'DỪNG: chưa khai môn "{mon0}" cho mã {ma}. Có: {", ".join(MON)}. Ví dụ: python3 nhap.py {D} {ma} HH10')
     ra=D+'/ke_hoach.json'
     if os.path.exists(ra) and '--de-len' not in sys.argv:raise SystemExit(f'DỪNG: đã có {ra}. Thêm --de-len nếu muốn bỏ bản đó và tạo nháp mới.')
-    K,BC,n=lam(D,ma,mon);K['can_xem_lai']=BC;json.dump(K,open(ra,'w',encoding='utf-8'),ensure_ascii=False,indent=1);print(f'Đã ghi {ra}: {n} slide, đúng bằng PPT.\n')
+    K,BC,n=lam(D,ma,mon);pl=[i for i,s in enumerate(K['slide'],1) if phan_cap.phang_lang(s)];BC+=[f'slide {", ".join(map(str,pl))}: các khối đang ngang hàng. Mở ảnh PPT, xác định ý chính, ý nhánh, công thức chính, kết luận rồi ghi "bac", "trong_tam", "ket" (KE_HOACH.md, mục Phân cấp)'] if pl else [];K['can_xem_lai']=BC;json.dump(K,open(ra,'w',encoding='utf-8'),ensure_ascii=False,indent=1);print(f'Đã ghi {ra}: {n} slide, đúng bằng PPT.\n')
     print('\n'.join(f'  {i:2d}. {s["kieu"]:13s} {(s.get("tieu_de") or K["ten"])[:80]}'+(f'  [{len(s["khoi"])} khối]' if s.get('khoi') else '') for i,s in enumerate(K['slide'],1)));print('\nCẦN XEM LẠI:');print('\n'.join('  '+x for x in BC) or '  không có')
     q=quiz_kich_ban(D,n)
     if q and not any(s['kieu']=='trac_nghiem' for s in K['slide']):json.dump(q,open(D+'/goi_y_trac_nghiem.json','w',encoding='utf-8'),ensure_ascii=False,indent=1);print(f'\nKịch bản có {len(q)} câu trắc nghiệm không có trên PPT. Đã ghi ra goi_y_trac_nghiem.json, KHÔNG tự thêm vào bài. Muốn dùng thì chép câu đó vào "slide" của ke_hoach.json.')

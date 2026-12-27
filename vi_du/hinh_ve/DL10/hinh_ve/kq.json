@@ -1,0 +1,25 @@
+{
+ "kieu": "lop",
+ "lop": [
+  {
+   "ten": "Tầng khuếch tán",
+   "mau": "#24476B"
+  },
+  {
+   "ten": "Tầng nhiệt",
+   "ghi": "nhiệt độ tăng theo độ cao"
+  },
+  {
+   "ten": "Tầng giữa"
+  },
+  {
+   "ten": "Tầng bình lưu",
+   "ghi": "có lớp ô-dôn"
+  },
+  {
+   "ten": "Tầng đối lưu",
+   "ghi": "mây, mưa"
+  }
+ ],
+ "can_cu": "Ví dụ của công cụ. Bài thật thì ghi SGK trang nào hoặc nguồn nào"
+}

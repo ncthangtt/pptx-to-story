@@ -1,0 +1,36 @@
+{
+ "kieu": "lewis",
+ "day": [
+  [
+   "Na1",
+   "Na"
+  ],
+  "+",
+  [
+   "Cl1",
+   "Cl"
+  ],
+  "->",
+  [
+   "Na2",
+   "Na",
+   "+"
+  ],
+  [
+   "Cl2",
+   "Cl",
+   "-"
+  ]
+ ],
+ "chuyen_e": [
+  [
+   "Na1.phai",
+   [
+    "Cl1.trai",
+    -4,
+    -5
+   ]
+  ]
+ ],
+ "can_cu": "Ví dụ của công cụ. Bài thật thì ghi SGK trang nào hoặc nguồn nào"
+}

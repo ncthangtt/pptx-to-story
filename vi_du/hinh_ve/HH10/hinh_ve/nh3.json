@@ -1,0 +1,27 @@
+{
+ "kieu": "phan_tu",
+ "phan_tu": [
+  [
+   "a",
+   "NH3",
+   0,
+   0,
+   -35
+  ],
+  [
+   "b",
+   "NH3",
+   2.8,
+   0,
+   -60
+  ]
+ ],
+ "hydro": [
+  [
+   "a.H3",
+   "b.N"
+  ]
+ ],
+ "cong_thuc": "NH_3_",
+ "can_cu": "Ví dụ của công cụ. Bài thật thì ghi SGK trang nào hoặc nguồn nào"
+}

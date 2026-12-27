@@ -1,0 +1,36 @@
+{
+ "kieu": "do_thi",
+ "rong": 300,
+ "cao": 210,
+ "truc_x": {
+  "ten": "t",
+  "tu": 0,
+  "den": 10
+ },
+ "truc_y": {
+  "ten": "v",
+  "tu": 0,
+  "den": 10
+ },
+ "an_so": true,
+ "duong": [
+  {
+   "ham": "2+0.6*x"
+  }
+ ],
+ "vach_y": [
+  [
+   2,
+   "v_0_"
+  ]
+ ],
+ "tam_giac": [
+  {
+   "tu": 3,
+   "den": 8,
+   "nhan_x": "Δt",
+   "nhan_y": "Δv"
+  }
+ ],
+ "can_cu": "Ví dụ của công cụ. Bài thật thì ghi SGK trang nào hoặc nguồn nào"
+}

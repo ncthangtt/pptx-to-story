@@ -1,0 +1,47 @@
+{
+ "kieu": "tu_do",
+ "vat": [
+  {
+   "loai": "nghieng",
+   "ten": "m",
+   "goc": 30,
+   "day": 360
+  },
+  {
+   "loai": "vat",
+   "tai": [
+    "m.giua",
+    0,
+    0
+   ],
+   "quay": -30,
+   "w": 84,
+   "c": 52,
+   "ten": "v"
+  },
+  {
+   "loai": "luc",
+   "tai": "v.tam",
+   "ti_le": 0.95,
+   "can_bang": true,
+   "ds": [
+    [
+     "vec{P}",
+     270,
+     100
+    ],
+    [
+     "vec{N}",
+     120,
+     86.6025
+    ],
+    [
+     "vec{F_ms}",
+     30,
+     50
+    ]
+   ]
+  }
+ ],
+ "can_cu": "Ví dụ của công cụ. Bài thật thì ghi SGK trang nào hoặc nguồn nào"
+}

@@ -1,0 +1,79 @@
+{
+ "kieu": "tu_do",
+ "vat": [
+  {
+   "loai": "trai_dat",
+   "ten": "d",
+   "r": 170
+  },
+  {
+   "loai": "nhan",
+   "tai": [
+    "d.vi0",
+    14,
+    0
+   ],
+   "canh": "trai",
+   "chu": "0° Áp thấp xích đạo (−)"
+  },
+  {
+   "loai": "nhan",
+   "tai": [
+    "d.vi30B",
+    14,
+    0
+   ],
+   "canh": "trai",
+   "chu": "30°B Áp cao chí tuyến (+)"
+  },
+  {
+   "loai": "nhan",
+   "tai": [
+    "d.vi30N",
+    14,
+    0
+   ],
+   "canh": "trai",
+   "chu": "30°N Áp cao chí tuyến (+)"
+  },
+  {
+   "loai": "nhan",
+   "tai": [
+    "d.vi60B",
+    14,
+    0
+   ],
+   "canh": "trai",
+   "chu": "60°B Áp thấp ôn đới (−)"
+  },
+  {
+   "loai": "nhan",
+   "tai": [
+    "d.vi60N",
+    14,
+    0
+   ],
+   "canh": "trai",
+   "chu": "60°N Áp thấp ôn đới (−)"
+  },
+  {
+   "loai": "nhan",
+   "tai": [
+    "d.bac",
+    0,
+    -18
+   ],
+   "chu": "90°B Áp cao cực (+)"
+  },
+  {
+   "loai": "nhan",
+   "tai": [
+    "d.nam",
+    0,
+    18
+   ],
+   "chu": "90°N Áp cao cực (+)"
+  }
+ ],
+ "can_cu": "Ví dụ của công cụ. Bài thật thì ghi SGK trang nào hoặc nguồn nào"
+}

@@ -1,0 +1,77 @@
+{
+ "kieu": "do_thi",
+ "rong": 520,
+ "cao": 330,
+ "truc_x": {
+  "ten": "t",
+  "tu": 0,
+  "den": 10
+ },
+ "truc_y": {
+  "ten": "v",
+  "tu": 0,
+  "den": 10
+ },
+ "duong": [
+  {
+   "ham": "1+0.95*x"
+  }
+ ],
+ "dai": [
+  {
+   "tu": 0,
+   "den": 9,
+   "so": 3,
+   "noi": 2,
+   "hcn": true
+  }
+ ],
+ "vach_y": [
+  [
+   1,
+   "v_0_"
+  ],
+  [
+   3.85,
+   "v_A_"
+  ],
+  [
+   5.275,
+   "v_C_"
+  ],
+  [
+   6.7,
+   "v_B_"
+  ],
+  [
+   9.55,
+   "v_t_"
+  ]
+ ],
+ "vach_x": [
+  [
+   3,
+   "t_A_"
+  ],
+  [
+   6,
+   "t_B_"
+  ],
+  [
+   9,
+   "t"
+  ]
+ ],
+ "moc": [
+  {
+   "x": 4.5,
+   "nhan": "C",
+   "lech": [
+    -6,
+    -16
+   ],
+   "giong": false
+  }
+ ],
+ "can_cu": "Ví dụ của công cụ. Bài thật thì ghi SGK trang nào hoặc nguồn nào"
+}

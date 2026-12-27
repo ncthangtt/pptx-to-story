@@ -1,0 +1,29 @@
+{
+ "kieu": "tu_do",
+ "vat": [
+  {
+   "loai": "nst",
+   "ten": "n",
+   "c": 120
+  },
+  {
+   "loai": "chi",
+   "nhan_tai": [
+    110,
+    -50
+   ],
+   "toi": "n.chromatid",
+   "chu": "Chromatid"
+  },
+  {
+   "loai": "chi",
+   "nhan_tai": [
+    110,
+    10
+   ],
+   "toi": "n.tam_dong",
+   "chu": "Tâm động"
+  }
+ ],
+ "can_cu": "Ví dụ của công cụ. Bài thật thì ghi SGK trang nào hoặc nguồn nào"
+}
