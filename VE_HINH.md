@@ -2,7 +2,7 @@
 
 Dùng cho Vật lí, Hoá học, Sinh học, Địa lí, khi hình cần là **sơ đồ, đồ thị, mô hình, cấu tạo**. Bạn viết một file JSON tả nội dung khoa học, máy tính vị trí từng nét rồi vẽ. **Không dùng AI tạo ảnh**, vì hình AI hay sai chi tiết nhỏ mà khó thấy.
 
-Hình thiết kế gửi trong `hinh_anh/` luôn được dùng trước. Có ảnh thiết kế rồi thì không vẽ nữa.
+Đây là việc của **thiết kế** (THIET_KE.md). Học liệu chỉ vẽ khi chính họ yêu cầu. Có ảnh trong `hinh_anh/` rồi thì ảnh đó được dùng trước.
 
 ## Hình nào được vẽ
 
@@ -19,10 +19,10 @@ Luôn chờ ảnh thật hoặc file gốc: chân dung, hiện vật, cảnh, �
 ## Các bước
 
 1. Có hình SGK tham khảo thì để ảnh chụp vào `hinh_sgk/`, tên có số slide: `slide9_1.jpg`. **Đọc hiểu rồi thiết kế lại, không can lại, không chép bố cục.** Ảnh SGK không bao giờ được đưa lên slide.
-2. Viết `hinh_ve/<tên ảnh không đuôi>.json`. Ảnh trong kế hoạch tên `slide9_1.png` thì file là `hinh_ve/slide9_1.json`.
+2. Viết `hinh_ve/<tên ảnh không đuôi>.json`. Tên ảnh lấy đúng trong danh sách, ví dụ `slide9_1` là ảnh thứ nhất của slide 9 thì file là `hinh_ve/slide9_1.json`. Ghi `kiem`: từng chi tiết khoa học trong hình và nơi đã đọc.
 3. `python3 ve_hinh.py ve <đầu vào>`. Báo LỖI thì sửa file mô tả. Lệnh `lam.sh` cũng tự chạy bước này.
 4. **Mở từng ảnh trong `hinh_ve/ra/` ra xem**, so với căn cứ. Máy chỉ kiểm được số liệu, vị trí, chữ đè chữ, nét cắt chữ. Máy không biết hình có đúng kiến thức hay không.
-5. Đưa `hinh_ve/_DUYET.html` cho người có chuyên môn: hình vẽ nằm cạnh ảnh SGK. Họ đồng ý thì `python3 ve_hinh.py duyet <đầu vào> <tên hình> "<tên người duyệt>"`. **AI không tự duyệt.** Sửa hình sau khi duyệt thì phải duyệt lại.
+5. Đưa `hinh_ve/_DUYET.html` cho người dùng: hình vẽ nằm cạnh ảnh SGK, dưới là danh sách chi tiết đã đối chiếu. Hỏi đúng kiến thức chưa và **nét vẽ đã vừa ý chưa**, sửa tới khi họ đồng ý. Họ đồng ý thì `python3 ve_hinh.py duyet <đầu vào> <tên hình> "<tên người duyệt>"`. **AI không tự duyệt.** Sửa hình sau khi duyệt thì phải duyệt lại.
 
 Trên slide không ghi nguồn cho hình tự vẽ. File Excel tự ghi "Tự thiết kế" và căn cứ.
 
@@ -68,6 +68,7 @@ Trường dùng cho mọi kiểu:
 |---|---|
 | `kieu` | Bắt buộc. Một trong các kiểu dưới đây |
 | `can_cu` | Bắt buộc. Kiến thức lấy từ đâu: `"SGK Vật lí 10 KNTT, trang 41"`. Phải mở nguồn ra đọc, không ghi theo trí nhớ |
+| `kiem` | Bắt buộc trước khi duyệt. `[{"y": "Đồ thị nhanh dần đều cắt trục tung ở v_0_", "nguon": "SGK Vật lí 10 KNTT, trang 41"}]`: mỗi chi tiết khoa học một dòng, kèm nơi đã mở ra đọc |
 | `sgk` | Tên ảnh trong `hinh_sgk/` để đặt cạnh khi duyệt |
 | `phai_co` | Danh sách chữ bắt buộc có trong hình, thiếu thì báo lỗi |
 | `cho_phep` | Ai đồng ý cho vẽ, khi ảnh thuộc loại phải hỏi |
@@ -118,6 +119,6 @@ Ví dụ chạy được của mọi kiểu nằm ở `vi_du/hinh_ve/`. **Chép 
 ## Giới hạn
 
 - Hình phức tạp như giải phẫu cơ thể, máy móc nhiều chi tiết thì nhờ thiết kế.
-- Chữ trong hình nằm trong ảnh, không sửa được bằng Storyline. Sửa file mô tả rồi vẽ lại.
 - Chữ và số trong hình được đặt lên slide thành chữ thật của Storyline, đúng font của môn (công thức là Cambria Math), sửa được. Ảnh PNG chỉ còn nét. Máy dựng không có Cambria nên ảnh xem trước hiện Caladea, một font cùng bề rộng và rất giống.
-- Hình phải vẽ xong trước lần dựng đầu. Thay hình vẽ vào file `.story` đã có thì chữ nằm chết trong ảnh.
+- File PNG giao đi (`thiet_ke.py giao`) có đủ chữ như ảnh thường, và cất thêm phần chữ ở trong. Đưa vào bài lúc dựng hay gắn sau bằng `--bo-sung` thì chữ vẫn thành chữ thật. Ảnh bị nén hoặc lưu lại bằng phần mềm khác thì mất phần cất thêm, dùng như ảnh thường.
+- Vẽ đúng cỡ chỗ trống. Chỗ trên slide nhỏ hơn hình thì chữ bị thu nhỏ theo, công cụ sẽ báo.

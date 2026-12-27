@@ -1,41 +1,57 @@
 # pptx-to-story
 
-Bộ công cụ dựng bài giảng Articulate Storyline từ PowerPoint: đưa vào PPT, kịch bản, ảnh, giọng đọc và template của môn, nhận về file `.story` cùng gói SCORM 1.2, chữ và hình hiện theo lúc giọng đọc nhắc tới. Không cần mở Storyline trong lúc dựng.
+Công cụ giúp nhóm làm bài giảng Storyline từ PowerPoint. Bạn gửi link này và file bài cho AI, AI lo phần còn lại.
+
+## Công cụ làm được gì
+
+| Bạn làm **học liệu** | Bạn làm **thiết kế** |
+|---|---|
+| Gửi PPT và template, nhận file `.story` đã dàn: chữ, bảng đúng slide, đúng font, có ý chính ý phụ | Gửi PPT, biết ngay slide nào cần ảnh gì, đặt tên file ra sao |
+| Nhận danh sách ảnh, giọng còn thiếu theo đúng từng slide để gửi thiết kế | Vẽ sơ đồ, đồ thị, cấu tạo của Lí, Hoá, Sinh, Địa: AI nói tham khảo sách trang nào, đối chiếu từng chi tiết, sửa nét tới khi bạn ưng |
+| Có ảnh và giọng thì gửi lại, công cụ gắn vào, cho chữ và hình hiện đúng lúc giọng đọc nhắc tới, thêm phụ đề | Tìm ảnh thật có giấy phép mở, đưa vài ảnh để bạn chọn, tải bản gốc và ghi nguồn |
+| Xuất gói SCORM, chụp ảnh từng slide để xem trước | Soạn lời đọc đã chuẩn hoá cho AI giọng nói |
+
+Cả hai đều dùng được: **soát PPT với lời giảng trước khi thu giọng**, tìm số liệu lệch, công thức trỏ sai, lỗi gõ, để người soạn chốt sớm.
+
+**Công cụ không làm:** không tạo giọng, không dùng AI vẽ ảnh, không tự sửa nội dung bài.
 
 > **Đọc trước khi dùng.** Chưa ai mở thử file `.story` do công cụ này tạo ra trong Storyline 360. File đã qua hai bộ kiểm cấu trúc và chạy được trong trình duyệt, nhưng điều đó không chứng minh Storyline mở được. Trước khi nộp, hãy mở `.story` bằng máy có Storyline, xem lại và publish từ đó.
 
 > **AI đang đọc trang này:** mở https://raw.githubusercontent.com/ncthangtt/pptx-to-story/main/AGENTS.md, đọc hết và làm theo từ mục đầu tiên. Đừng bắt người dùng tự cài.
 
-## Dùng thế nào
+## Gửi gì cho AI
 
-Mở **Antigravity** (hoặc Claude, Codex, miễn là AI chạy được lệnh), gửi một câu:
+Mở **Antigravity** (hoặc Claude, Codex, miễn là AI chạy được lệnh), gửi một câu, đổi đường dẫn cuối thành thư mục bài của bạn. File để lẫn lộn cũng được.
 
-> Đọc https://github.com/ncthangtt/pptx-to-story rồi làm theo AGENTS.md trong đó để dựng bài này cho tôi. File của bài ở D:\BaiGiang\DL10B07
+**Học liệu:**
 
-Đổi đường dẫn cuối thành thư mục bài của bạn, file để lẫn lộn cũng được. AI tự tải công cụ, cài đặt, rà file, thiếu gì hoặc chỗ nào chưa rõ thì hỏi bạn một lượt.
+> Đọc https://github.com/ncthangtt/pptx-to-story rồi làm theo AGENTS.md. Tôi làm học liệu, dựng bài này thành .story giúp tôi. File ở D:\BaiGiang\DL10B07
 
-Lần đầu trên Windows, bạn cần tự làm hai việc nếu máy chưa có Ubuntu (WSL): bấm **Yes** khi Windows hỏi quyền, rồi **khởi động lại máy** và nhắn "làm tiếp". Nên chọn model xem được ảnh, vì AI phải mở ảnh từng slide ra kiểm.
+**Thiết kế:**
+
+> Đọc https://github.com/ncthangtt/pptx-to-story rồi làm theo AGENTS.md. Tôi làm thiết kế, giúp tôi làm ảnh cho bài này. File ở D:\BaiGiang\DL10B07
+
+AI tự tải công cụ, cài đặt, rà file, thiếu gì hoặc chỗ nào chưa rõ thì hỏi bạn một lượt. Lần đầu trên Windows, bạn cần tự làm hai việc nếu máy chưa có Ubuntu (WSL): bấm **Yes** khi Windows hỏi quyền, rồi **khởi động lại máy** và nhắn "làm tiếp". Nên chọn model xem được ảnh, vì AI phải mở ảnh ra kiểm.
 
 > Phần chạy trên Windows mới thử bằng giả lập, chưa ai chạy trên Antigravity thật. Gặp lỗi thì gửi nguyên văn cho AI.
 
-## Quy trình
+## Học liệu làm theo thứ tự nào
 
-1. **Chốt PPT và lời giảng.** Đổi lời sau khi thu giọng là phải thu lại.
-2. **AI dựng bản nháp ngay**, chưa có ảnh và giọng cũng được: chỗ thiếu ảnh là ô xám. Kèm theo là danh sách ảnh và giọng cần làm, có tên file, mô tả, lời đọc, để gửi thiết kế.
-3. **Trong lúc đó thiết kế tạo giọng và tìm ảnh thật.** Bạn xem nháp, góp ý, hoặc tự chỉnh trong Storyline.
-4. **Có ảnh, giọng thì đưa cho AI.** AI gắn thẳng vào file `.story` bạn đang dùng, khớp chữ theo lời đọc, giữ nguyên chỗ bạn đã chỉnh tay.
-5. **Mở bằng Storyline để kiểm và publish.**
+1. **Đợt 1: gửi PPT và template.** Nhận bản nháp `.story`, chỗ thiếu ảnh là ô xám, kèm danh sách ảnh và giọng cho thiết kế.
+2. **Đợt 2: thiết kế làm xong thì gửi ảnh và giọng lại cho AI.** Nhận `.story` hoàn chỉnh. Lỡ sửa tay bản nháp rồi cũng không sao, phần bạn sửa được giữ.
+3. **Chi tiết nhỏ thì tự chỉnh trong Storyline**, không cần quay lại AI. Rồi publish từ Storyline.
 
-Từ bản nháp trở đi, file `.story` là bản gốc. Bạn sửa tay hay nhờ AI sửa đều được, xen kẽ cũng được, chỉ cần lưu và đóng Storyline trước khi AI sửa.
+Thiếu template hoặc setting player thì tìm ở sheet tài liệu của đơn vị, mục TEMPLATE và SETTING PLAYER, lấy bản mới nhất.
 
-| Bạn chuẩn bị | Công cụ làm |
-|---|---|
-| PPT đã chốt, kịch bản | Đưa chữ, bảng vào đúng slide, phân cấp ý chính ý phụ, đúng font và màu của môn |
-| Template `.story` và setting player của môn. Thiếu thì tìm ở sheet tài liệu của đơn vị, mục TEMPLATE và SETTING PLAYER, lấy bản mới nhất | Giữ nguyên nền, bố cục mẫu, bảng màu |
-| Ảnh thật, tên có số slide (`slide5_1.png`) | Đặt ảnh, thêm chú thích, lập file nguồn ảnh. Sơ đồ, đồ thị của Lí, Hoá, Sinh, Địa thì vẽ được bằng code, người có chuyên môn phải duyệt |
-| Giọng đọc, tên có số slide (`Slide5.mp3`) | Nghe giọng, cho chữ và hình hiện đúng lúc, thêm phụ đề |
+## Thiết kế làm theo thứ tự nào
 
-Công cụ không tạo giọng và không dùng AI tạo ảnh.
+1. **Gửi PPT** (có kịch bản thì gửi kèm). AI liệt kê ảnh cần làm theo từng slide, chia hai nhóm: vẽ bằng code và tìm ảnh thật.
+2. **Duyệt từng hình.** Chưa ưng nét vẽ thì nói, AI sửa. Ảnh thật thì chọn một trong vài ảnh AI đưa.
+3. **Nhận thư mục ảnh** đã đặt tên theo số slide, gửi học liệu dạng zip. Đừng gửi dạng ảnh qua Zalo vì ảnh bị nén.
+
+Muốn tự làm theo PowerPoint cũng được: chỉ cần tên file có số slide, ví dụ `slide5_1.png`, `Slide5.mp3`.
+
+Nên chốt PPT và lời giảng trước khi thu giọng. Đổi lời sau đó là phải thu lại.
 
 ## AI nhớ góp ý của bạn
 
@@ -56,7 +72,9 @@ Cần Linux hoặc WSL trên Windows. Chưa thử trên macOS.
 git clone https://github.com/ncthangtt/pptx-to-story && cd pptx-to-story
 bash cai_dat.sh                                  # chạy một lần, cần mạng
 bash lam.sh DL10B07 <thư mục đầu vào> <thư mục kết quả>          # thêm NHAP=1 ở đầu khi chưa đủ ảnh, giọng
-bash sua.sh <bai.story> <thư mục kết quả> --bo-sung <thư mục đầu vào>   # có thêm ảnh, giọng
+bash sua.sh <bai.story> <thư mục kết quả> --bo-sung <thư mục đầu vào>   # gắn ảnh, giọng vào .story đang có
+python3 soat_noi_dung.py xem <thư mục đầu vào>    # soát PPT với lời giảng
+python3 thiet_ke.py xem <thư mục đầu vào> DL10B07 # thiết kế: cần ảnh nào
 ```
 
 Thư mục đầu vào của một bài:
@@ -75,11 +93,11 @@ Thư mục đầu vào của một bài:
 
 Lần chạy đầu công cụ đọc PPT, ghi `ke_hoach.json` (bản nháp của bài) và liệt kê mục "CẦN XEM LẠI". Danh sách này cũng nằm ở `can_xem_lai` đầu file: xử lý xong mục nào thì xoá mục đó, xoá hết công cụ mới dựng bản chính. Sau đó chạy lại đúng lệnh cũ. Cách sửa: [KE_HOACH.md](KE_HOACH.md).
 
-Kết quả: `<mã>.story`, `<mã>_SCORM.zip`, `<mã>_CAN_THIET_KE.txt` (ảnh và giọng còn thiếu, để gửi thiết kế), `<mã>_MOC.json` (để cạnh `.story`, nhờ nó công cụ biết chỗ nào bạn đã chỉnh tay), `<mã>_GIONG.txt` (giây hiện của từng khối, chỗ nào khớp lời, chỗ nào chỉ ước chừng), `<mã>_HINH_VE.html` (nếu có hình vẽ, để người duyệt), `<mã>_KIEM_CHU.txt` (nhắc về chữ và chú thích), `<mã>_NGUON_ANH.xlsx`, `<mã>_BAO_CAO.txt`, `xem_truoc/` (ảnh từng slide và từng bảng nổi).
+Kết quả: `<mã>.story`, `<mã>_SCORM.zip`, `<mã>_CAN_THIET_KE.docx` (ảnh và giọng còn thiếu theo từng slide, để gửi thiết kế), `<mã>_MOC.json` (để cạnh `.story`, nhờ nó công cụ biết chỗ nào bạn đã chỉnh tay), `<mã>_GIONG.txt` (giây hiện của từng khối, chỗ nào khớp lời, chỗ nào chỉ ước chừng), `<mã>_HINH_VE.html` (nếu có hình vẽ, để người duyệt), `<mã>_KIEM_CHU.txt` (nhắc về chữ và chú thích), `<mã>_NGUON_ANH.xlsx`, `<mã>_BAO_CAO.txt`, `xem_truoc/` (ảnh từng slide và từng bảng nổi).
 
 Thử nhanh: `python3 vi_du/tao_bai_mau.py /tmp/thu SH10`, chép template Sinh 10 của bạn vào `/tmp/thu/T_SH10.story`, rồi `bash lam.sh SH10B01 /tmp/thu /tmp/ra`.
 
-## Làm được gì
+## Chi tiết những gì làm được
 
 - Tạo nháp từ PPT: chữ, ảnh, bảng về đúng slide; ghép ảnh thiết kế gửi vào chỗ của nó; sửa lỗi gõ thường gặp.
 - Tự rà file đầu vào, liệt kê điều cần hỏi trước khi dựng.

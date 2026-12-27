@@ -34,11 +34,12 @@ def tim(V,n,khai=None,vt=None):
 def sach(t):
     """bỏ dấu ngắt giọng // và / đứng riêng, chỉ dẫn trong ngoặc vuông"""
     t=re.sub(r'\[[^\]]*\]',' ',t);t=re.sub(r'(?<!\S)/{1,3}(?!\S)|//+',' ',t);return re.sub(r'[ \t\u00a0]+',' ',t).strip()
-def doc_kich_ban(V):
+def doc_kich_ban(V,nguyen_van=False):
     """{slide: lời giảng} đọc từ kich_ban.docx. Hiểu hai kiểu: mỗi slide một bảng, hoặc một bảng có cột Slide."""
     p=os.path.join(V,'kich_ban.docx')
     if not os.path.exists(p):return {}
     import docx
+    sach=(lambda x:x.strip()) if nguyen_van else globals()['sach']
     o={};thu=0
     for t in docx.Document(p).tables:
         dau=[c.text.strip().lower() for c in t.rows[0].cells];j=next((k for k,x in enumerate(dau) if 'lời giảng' in x or 'lời thoại' in x or 'lời đọc' in x),None)

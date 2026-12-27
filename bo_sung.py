@@ -6,7 +6,9 @@ Dùng trực tiếp: python3 bo_sung.py <bai.story> <đầu vào> <moc.json> <ra
 import sys,os,io,json,hashlib,re,tempfile,unicodedata
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[HERE,HERE+'/bo_sua/scripts']
 from PIL import Image,ImageOps
-import hinh_can,giong,ke_hoach,can_thiet_ke
+from lxml import etree
+import copy,types
+import hinh_can,giong,ke_hoach,can_thiet_ke,dung
 from story_io import Goi,ds_slide,ten_the
 from story_vat import ds_vat,lop,moc,dat_moc,dat_do_dai,do_dai,doi_anh,tep_media,hop_cua,chu_cua,loi_giang
 gan=lambda a,b,t:all(abs(x-y)<=t for x,y in zip(a,b))
@@ -44,6 +46,36 @@ def ma_cu(goc,q):
         g=e.get('g').lower();L=mat.get((e.get('name') or '',gon(chu_cua(e)) if ten_the(e)!='group' and e.get('name')!='Table' else ''))
         if g not in cu and L:o[g]=L.pop(0)
     return o
+def doi_chu(goc,anh,cu,nh,vt):
+    """bỏ chữ của hình cũ, đặt chữ của hình mới đè lên ảnh, cùng nhóm và cùng lúc hiện với ảnh. Trả về các hộp chữ mới"""
+    L=anh.getparent();cha=next((e for e in L if (e.get('g') or '').lower()==(anh.get('parentG') or '-').lower()),None);ds=cha.find('childLst') if cha is not None else None
+    for e in cu:
+        for x in list(ds) if ds is not None else []:
+            if (x.text or '').lower()==e.get('g').lower():ds.remove(x)
+        L.remove(e)
+    if not nh:return []
+    o=dung.Slide._chu_hinh(types.SimpleNamespace(KH=dung.KH),nh,*vt);z=int(anh.get('zOrder') or 0);moi={x.tag for e in L if e.tag=='textBox' for x in e};mau=next((e for e in L if ten_the(e)=='pic' and e.find('langText') is not None),None) is not None or 'langText' in moi
+    for e in L:                                         # nhường chỗ ngay trên ảnh
+        if e is not anh and (e.get('parentG') or '')==(anh.get('parentG') or '') and int(e.get('zOrder') or 0)>z:e.set('zOrder',str(int(e.get('zOrder'))+len(o)))
+    sau=anh
+    for k,e in enumerate(o,1):
+        dung.anim(e,False);e.set('zOrder',str(z+k))
+        if anh.get('parentG'):e.set('parentG',anh.get('parentG'))
+        else:
+            e.attrib.pop('parentG',None);a,b=e.find('animEffect'),anh.find('animEffect')
+            if a is not None and b is not None:a.getparent().replace(a,copy.deepcopy(b))
+        for t,q in(('langText','dialData'),('langAltText','langText'),('localizedPlainText','plain')):
+            c=e.find(t);v=e.find(q)
+            if mau and c is None and v is not None:v.addnext(etree.Element(t))
+            elif not mau and c is not None:e.remove(c)
+        if mau:[c.getparent().remove(c) for c in list(e.iter('fmtText'))]
+        dat_moc(e,*moc(anh));sau.addnext(e);sau=e
+    if ds is not None:
+        c=next((x for x in ds if (x.text or '').lower()==anh.get('g').lower()),None)
+        for e in reversed(o):
+            y=etree.Element('g');y.text=e.get('g')
+            c.addnext(y) if c is not None else ds.append(y)
+    return o
 def main(story,V,pm,ra,pm2):
     V=V.rstrip('/');KH=os.path.join(V,'ke_hoach.json');K=ke_hoach.doc_ke_hoach(KH) if os.path.exists(KH) else {};M=json.load(open(pm,encoding='utf-8')) if os.path.exists(pm) else None
     goi=Goi(story);SL=ds_slide(goi);S=M['slide'] if M else [dict(g=(s.g or '').lower(),ten=goi.cay(s.part).get('name'),bia=k==0,moc={},khoi=[],anh={},giong=[]) for k,s in enumerate(SL)];O=ghep_slide(SL,S,goi)
@@ -62,19 +94,27 @@ def main(story,V,pm,ra,pm2):
                 x=q['anh'].get(mc.get((e.get('g') or '').lower()));ten=x['ten'] if x else e.get('name') or '';t=tep_media(goi,e.get('assetG'))
                 p=hinh_can.tim_anh(V,ten) if re.search(r'\.\w{3,4}$',ten) else None;xam=bool(t) and o_xam(goi.doc(t));ma=hashlib.md5(open(p,'rb').read()).hexdigest() if p else None
                 if not xam:
-                    if x:da_dung.add(hinh_can._khoa(hinh_can.ten_xin(ten)))
+                    if x:da_dung.add(hinh_can._khoa(p or ten))
                     if not x or not p or not x.get('ma') or x['ma']==ma:continue
-                    if hinh_can.la_ve(p) or (e.get('assetG') or '').lower()!=x['as_'].lower():BAO.append(f'slide {s.so}: {os.path.basename(p)} có bản mới nhưng chưa thay, vì '+('đây là hình vẽ bằng code, chữ nằm rời trên slide' if hinh_can.la_ve(p) else 'ảnh trên slide đã được đổi bằng tay'));continue
-                if not p:BAO.append(f'slide {s.so}: vẫn thiếu ảnh {hinh_can.ten_xin(ten)}');continue
-                f,(w,h)=anh_moi(p,W);o=hop_cua(e)
+                    if (e.get('assetG') or '').lower()!=x['as_'].lower():BAO.append(f'slide {s.so}: {os.path.basename(p)} có bản mới nhưng chưa thay, vì ảnh trên slide đã được đổi bằng tay');continue
+                if not p:BAO.append(f'slide {s.so}: vẫn thiếu ảnh {hinh_can.goc(hinh_can.ten_xin(V,ten))}');continue
+                r=dung.ve_tach_chu(p)
+                if r:f=os.path.join(W,hinh_can.goc(p)+'.png');r[0].save(f);w,h=r[0].size
+                else:f,(w,h)=anh_moi(p,W)
+                o=hop_cua(e)
                 if x and gan(o,x['h'],1.5):o=x['o']          # chưa ai dời thì dùng trọn khung dành cho ảnh, dời rồi thì nằm gọn trong khung hiện có
                 k=min((o[2]-o[0])/w,(o[3]-o[1])/h);cx,cy=(o[0]+o[2])/2,(o[1]+o[3])/2;goi.sua(s.part);doi_anh(goi,s.part,e,f,(cx-w*k/2,cy-h*k/2,cx+w*k/2,cy+h*k/2));e.set('name',os.path.basename(p))
+                them_=doi_chu(goi.sua(s.part),e,[theo_ for theo_ in ds_vat(chua) if x and mc.get((theo_.get('g') or '').lower()) in (x.get('chu') or [])],r and r[1],(cx-w*k/2,cy-h*k/2,w*k))
+                if them_ is not None and x:
+                    for y in them_:g=y.get('g').lower();q['vat'].append([g,'Chu hinh',chu_cua(y) or '']);q['moc'][g]=q['moc'].get(mc[e.get('g').lower()],moc(e)[0]);[b['vat'].append(g) for b in q['khoi'] if mc[e.get('g').lower()] in b['vat']]
+                    x['chu']=[y.get('g').lower() for y in them_]
                 if x:x.update(ten=os.path.basename(p),h=[cx-w*k/2,cy-h*k/2,cx+w*k/2,cy+h*k/2],as_=e.get('assetG'),ma=ma)
-                da_dung.add(hinh_can._khoa(p));NK.append(f'slide {s.so}: {"thay ô xám bằng" if xam else "đổi sang bản mới của"} ảnh {os.path.basename(p)}'+(' (hình vẽ bằng code, chữ nằm trong ảnh)' if hinh_can.la_ve(p) else ''))
+                da_dung.add(hinh_can._khoa(p));NK.append(f'slide {s.so}: {"thay ô xám bằng" if xam else "đổi sang bản mới của"} ảnh {os.path.basename(p)}'+(f' (hình vẽ bằng code, {len(r[1]["chu"])} dòng chữ sửa được)' if r else ''))
                 if w<1.2*w*k:BAO.append(f'slide {s.so}: ảnh {os.path.basename(p)} nhỏ ({w}x{h}), phóng lên sẽ mờ')
     D=V+'/hinh_anh'
     if M and os.path.isdir(D):
-        T=json.dumps(K,ensure_ascii=False);du=[f for f in sorted(os.listdir(D)) if f.lower().endswith(('.png','.jpg','.jpeg','.webp')) and hinh_can._khoa(f) not in da_dung and f not in T]
+        vi=dict(hinh_can.ghep(V)[1]);T=json.dumps(K,ensure_ascii=False);du=[f for f in sorted(os.listdir(D)) if f.lower().endswith(hinh_can.DUOI) and not f.startswith('ppt_') and hinh_can._khoa(f) not in da_dung and f not in T]
+        for f in [f for f in du if f in vi]:BAO.append(f'ảnh {f} chưa đưa vào bài: {vi[f]}');du.remove(f)
         if du:BAO.append(f'{len(du)} ảnh trong hinh_anh/ chưa dùng ở đâu: {", ".join(du)}. Cần dùng ảnh nào thì ghi danh sách việc (HUONG_DAN.md, việc "anh")')
     # ---- giọng nào mới
     moi=[];n=len(S);PL=K.get('slide') or [];khai={i:[x['giong']] if isinstance(x['giong'],str) else x['giong'] for i,x in enumerate(PL,1) if x.get('giong')};tat={i for i,x in enumerate(PL,1) if x.get('giong') is False or K.get('giong') is False};vt=ke_hoach.vi_tri(K) if PL else None

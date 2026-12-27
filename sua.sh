@@ -46,5 +46,5 @@ chep "$R"; if [ -f "$T/${M}_MOC.json" ]; then cp "$T/${M}_MOC.json" "$R/"; elif 
   [ ! -f "$T/khop.txt" ] || grep -E "mốc .* -> |^CHƯA DỜI" "$T/khop.txt" || true; } >> "$R/${M}_BAO_CAO.txt"
 [ ! -d "$SL" ] || echo "Bản cũ: $SL"
 CC=$(sed -n '/^CHƯA CHUYỂN/,/^$/p' "$R/${M}_BAO_CAO.txt"); echo "$CC" | grep -q "(không có)" || echo "SCORM còn thiếu so với .story: $CC"
-if [ -n "$BS" ]; then CT=0; python3 "$C/can_thiet_ke.py" "$BS" "$R/${M}_CAN_THIET_KE.txt" || CT=$?; if [ $CT = 5 ] && [ -f "$R/BAN_NHAP.txt" ]; then rm "$R/BAN_NHAP.txt"; echo "Không còn là bản nháp. Trước khi nộp vẫn phải xem lại các chỗ XEM LẠI ở trên."; fi; fi
+if [ -n "$BS" ]; then CT=0; python3 "$C/can_thiet_ke.py" "$BS" "$R/${M}_CAN_THIET_KE.docx" || CT=$?; if [ $CT = 5 ] && [ -f "$R/BAN_NHAP.txt" ]; then rm "$R/BAN_NHAP.txt"; echo "Không còn là bản nháp. Trước khi nộp vẫn phải xem lại các chỗ XEM LẠI ở trên."; fi; fi
 echo "XONG: $R"

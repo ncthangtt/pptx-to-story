@@ -92,7 +92,7 @@ class Slide:
         if m['dv'] and w<.93*m['dv']:s.warn.append(('CHỮ TRONG HÌNH NHỎ HƠN CỠ CHÚ THÍCH',f'{ten} vẽ rộng {m["dv"]:.0f}px, lên slide chỉ còn {w:.0f}px. Giảm "rong" và "cao" trong hinh_ve còn khoảng {max(30,int(w/m["dv"]*85)):d}%, hoặc cho hình nhiều chỗ hơn bằng "hang"'))
         o_=[l,t,l+w0,t+h0];l+=(w0-w)/2;t+=(h0-h)/2;e=reid(copy.deepcopy(KH['pic']));s.B.o_anh[e.get('g').lower()]=dict(ten=os.path.basename(ten),o=o_,h=[l,t,l+w,t+h],as_=m['g']);e.set('assetG',m['g']);setloc(e,l,t,l+w,t+h);e.set('name',ten);e.find('altTextGenerationData').set('originalText',alt)
         s.B.dung_anh.append((s,ten,alt))
-        if m['nhan']:s.kem[e.get('g')]=s._chu_hinh(m['nhan'],l,t,w)
+        if m['nhan']:s.kem[e.get('g')]=s._chu_hinh(m['nhan'],l,t,w);s.B.o_anh[e.get('g').lower()]['chu']=[x.get('g').lower() for x in s.kem[e.get('g')]]
         return e
     def _chu_hinh(s,N,l,t,w):
         """chữ của hình vẽ bằng code: hộp chữ thật đặt đè lên ảnh nét, đúng font môn và font công thức, giữ đúng cỡ chú thích khi hình được phóng to"""
@@ -321,6 +321,19 @@ def doc_nguon(p):
         t,ng=r[1].strip(),r[2].strip();m=re.fullmatch(r'(\d+)\.(\d+)\s*[-–]\s*(?:\1)\.(\d+)',t)
         for k in [f'{m[1]}.{i}' for i in range(int(m[2]),int(m[3])+1)] if m else [t]:o[re.sub(r'\.(png|jpe?g)$','',k,flags=re.I).lower()]=(ng,'')
     return o
+def ve_tach_chu(p):
+    """hình vẽ bằng code (trong hinh_ve/ra, hoặc do thiết kế giao): (ảnh chỉ có nét, chữ đặt đè bằng hộp chữ thật). Ảnh thường thì None"""
+    import hinh_can,kem_chu,ve_hinh
+    if hinh_can.la_ve(p):
+        q=ve_hinh.tt(os.path.dirname(os.path.dirname(os.path.dirname(p))),hinh_can.goc(p)) or {}
+        if 'nhan' not in q or not os.path.exists(p[:-4]+'.net.png'):return None
+        net=Image.open(p[:-4]+'.net.png').convert('RGBA')
+    else:
+        r=kem_chu.doc(p)
+        if not r:return None
+        net,q=r
+    z=Image.open(p).convert('RGBA').getchannel('A').point(lambda v:255 if v>8 else 0).getbbox();im=net.crop(z);P_=ve_hinh.PHONG
+    return im,dict(rong=im.width/P_,co=q['chu'],chu=[dict(c,l=c['l']-z[0]/P_,y=c['y']-z[1]/P_,yb=c['yb']-z[1]/P_) for c in q['nhan']])
 class Bai:
     def __init__(B,ma,mon,ten,template,pptx,thu_muc_anh,nguon=None):
         B.ma,B.ten,B.pptx,B.dir,B.nguon=ma,ten,pptx,thu_muc_anh,dict(doc_nguon(os.path.join(os.path.dirname(pptx),'nguon_anh_goc.csv')),**(nguon or {}));B.mon=tim_mon(mon,ma);B.M=MON[B.mon]
@@ -397,17 +410,14 @@ class Bai:
         if not os.path.exists(p) and os.environ.get('NHAP')=='1':        # bản nháp: ô xám ghi tên ảnh còn thiếu
             from PIL import ImageDraw,ImageFont
             p=os.path.join(tam(),os.path.basename(ten));q=Image.new('RGB',(800,520),'#D5DAE0');d=ImageDraw.Draw(q);d.rectangle((6,6,793,513),outline='#7A8794',width=6)
-            d.text((400,260),'THIẾU ẢNH\n'+os.path.basename(ten),fill='#3A4652',anchor='mm',align='center',font=ImageFont.truetype(HERE+'/font/Mulish-Bold.ttf',46));q.save(p)
+            d.text((400,260),'THIẾU ẢNH\n'+os.path.splitext(hinh_can.ten_xin(os.path.dirname(os.path.abspath(B.pptx)),os.path.basename(ten)))[0],fill='#3A4652',anchor='mm',align='center',font=ImageFont.truetype(HERE+'/font/Mulish-Bold.ttf',46));q.save(p)
         im=Image.open(p);im=im.convert('RGBA') if 'A' in im.getbands() or im.mode=='P' else im.convert('RGB')
         if cat:W_,H_=im.size;im=im.crop([round(v*q) for v,q in zip(cat,(W_,H_,W_,H_))])
         nh=None
-        if hinh_can.la_ve(p) and not cat:
-            import ve_hinh;q=ve_hinh.tt(os.path.dirname(os.path.dirname(os.path.dirname(p))),hinh_can.goc(p)) or {}
-            if 'nhan' in q and os.path.exists(p[:-4]+'.net.png'):
-                z=im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox();im=Image.open(p[:-4]+'.net.png').convert('RGBA').crop(z);P_=ve_hinh.PHONG      # ảnh chỉ có nét, chữ đặt đè bằng hộp chữ thật
-                nh=dict(rong=im.width/P_,co=q['chu'],chu=[dict(c,l=c['l']-z[0]/P_,y=c['y']-z[1]/P_,yb=c['yb']-z[1]/P_) for c in q['nhan']])
+        r=None if cat else ve_tach_chu(p)
+        if r:im,nh=r
         if im.mode=='RGBA' and not nh:im=im.crop(im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox())
-        if hinh_can.la_ve(p):import ve_hinh;dv=im.width/ve_hinh.PHONG;B.ve_[os.path.basename(ten)]=p
+        if hinh_can.la_ve(p) or nh:import ve_hinh;dv=im.width/ve_hinh.PHONG;B.ve_[os.path.basename(ten)]=p
         if im.width>1800:im=im.resize((1800,round(im.height*1800/im.width)),Image.LANCZOS)
         g=G();fn='R'+b62(g)+'.png';q=B.W+'story/media/'+fn;im.save(q,compress_level=6);d=open(q,'rb').read()
         B.moi[k]=dict(g=g,verG=G(),fn=fn,md5=hashlib.md5(d).hexdigest(),bytes=len(d),dv=dv,nhan=nh,w=im.width,h=im.height,name=os.path.basename(ten));return B.moi[k]
@@ -574,7 +584,7 @@ class Bai:
         wb=Workbook();w=wb.active;w.title='NGUỒN ẢNH';w.append(['STT','TÊN BÀI HỌC','TÊN FILE (slide00-00)','MÔ TẢ/CHÚ THÍCH ẢNH','NGUỒN','GHI CHÚ']);dem={}
         for k,(s,t,alt) in enumerate(B.dung_anh,1):
             i=next(j for j,q in enumerate(B.SL,1) if q is s or s in q.lops);dem[i]=dem.get(i,0)+1;ng,gc=B.nguon.get(t) or B.nguon.get(os.path.splitext(os.path.basename(t))[0].lower(),('','Chưa có nguồn, cần bổ sung.'))
-            if os.path.basename(t) in B.ve_:import ve_hinh;ng,gc='Tự thiết kế',ve_hinh.ghi_chu(os.path.dirname(os.path.abspath(B.pptx)),t)
+            if os.path.basename(t) in B.ve_:import ve_hinh;ng,gc='Tự thiết kế',ve_hinh.ghi_chu(os.path.dirname(os.path.abspath(B.pptx)),B.ve_[os.path.basename(t)])
             w.append([k,B.ten,f'slide{i:02d}-{dem[i]:02d}',re.sub(r'_([^_\s]{1,6})_',lambda m:m[1].translate(DUOI),alt),ng,(f'File gốc: {os.path.basename(t)}. '+gc).strip()])
         for c in w[1]:c.font=Font(bold=True)
         for a,x in zip('ABCDEF',(6,40,22,50,60,40)):

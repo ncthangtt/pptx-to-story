@@ -4,17 +4,21 @@
 # Nội dung bài lấy theo thứ tự: ke_hoach.json trong thư mục đầu vào; bai/<mã>.py (bài viết tay bằng Python).
 # Chưa có cả hai thì máy tạo ke_hoach.json nháp từ PPT rồi DỪNG để người xem lại; muốn dựng luôn từ nháp: NHAP=1.
 # NHAP=1    dựng bản nháp dù thiếu ảnh hoặc giọng (ảnh thiếu thành ô xám). Không dùng để nộp.
+# Chạy lại khi đã có ảnh, giọng: .story chưa ai sửa thì dựng lại cả bài; đã sửa tay thì chỉ đưa ảnh, giọng mới vào, giữ phần sửa tay.
 # DE_LEN=1  bỏ bản .story đã sửa tay trong thư mục kết quả.
 set -euo pipefail
-[ $# -ge 3 ] || { sed -n '2,8p' "$0"; exit 2; }
+[ $# -ge 3 ] || { sed -n '2,9p' "$0"; exit 2; }
 C="$(cd "$(dirname "$0")" && pwd)"; M=$1; V="$(cd "$2" && pwd)"; mkdir -p "$3"; R="$(cd "$3" && pwd)"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; export PYTHONDONTWRITEBYTECODE=1 NHAP="${NHAP:-0}"
 . "$C/chung.sh"
 if [ -f "$R/$M.story" ] && [ "${DE_LEN:-0}" != 1 ]; then
   BC="$R/${M}_BAO_CAO.txt"
   if [ ! -f "$BC" ] || grep -q "^$DAU_SUA" "$BC" || ! grep -q "$(sha256sum "$R/$M.story" | cut -d' ' -f1)" "$BC"; then
-    echo "DỪNG: $R/$M.story đã được sửa sau khi dựng. Dựng lại sẽ mất phần sửa đó."
-    echo "Có thêm ảnh, giọng: bash sua.sh $R/$M.story $R --bo-sung $V"; echo "Sửa chữ, ảnh, vị trí: dùng sua.sh với danh sách việc (HUONG_DAN.md). Chắc chắn muốn bỏ thì thêm DE_LEN=1 trước lệnh."; exit 1
+    if [ -f "$R/${M}_MOC.json" ]; then
+      echo "$M.story đã được sửa sau khi dựng nên không dựng lại, chỉ đưa ảnh và giọng mới vào chính file đó."; rm -rf "$T"; exec bash "$C/sua.sh" "$R/$M.story" "$R" --bo-sung "$V"
+    fi
+    echo "DỪNG: $R/$M.story đã được sửa sau khi dựng và không còn ${M}_MOC.json nên không biết chỗ nào đã sửa. Dựng lại sẽ mất phần sửa đó."
+    echo "Sửa tiếp thì dùng sua.sh (HUONG_DAN.md). Chắc chắn muốn bỏ phần đã sửa thì thêm DE_LEN=1 trước lệnh."; exit 1
   fi
 fi
 KH="$V/ke_hoach.json"; PY="$C/bai/$M.py"; THEM=""
@@ -49,6 +53,6 @@ if [ -f "$KH" ]; then node "$C/thu_quiz.js" "$GOI" "$KH"; fi
 chep "$R"; cp "$T/${M}_NGUON_ANH.xlsx" "$T/${M}_MOC.json" "$R/"; rm -f "$R/${M}_HINH_VE.html"; [ ! -f "$V/hinh_ve/_DUYET.html" ] || cp "$V/hinh_ve/_DUYET.html" "$R/${M}_HINH_VE.html"; { cat "$T/chu.txt"; grep "chưa có chú thích" "$T/lan1.txt" || true; } > "$R/${M}_KIEM_CHU.txt"; rm -f "$R/${M}_GIONG.txt"; [ ! -f "$T/${M}_GIONG.txt" ] || cp "$T/${M}_GIONG.txt" "$R/"
 [ "$NHAP" != 1 ] || echo "BẢN NHÁP (NHAP=1): có thể còn thiếu ảnh hoặc giọng, không dùng để nộp." | tee "$R/BAN_NHAP.txt"
 [ "$NHAP" = 1 ] || rm -f "$R/BAN_NHAP.txt"
-[ ! -f "$KH" ] || python3 "$C/can_thiet_ke.py" "$V" "$R/${M}_CAN_THIET_KE.txt" || true
+[ ! -f "$KH" ] || python3 "$C/can_thiet_ke.py" "$V" "$R/${M}_CAN_THIET_KE.docx" || true
 echo "XONG: $R"
 echo "Việc còn lại của người: mở ảnh trong $R/xem_truoc/ xem từng slide, rồi mở .story bằng Storyline 360 để kiểm và publish."

@@ -19,6 +19,7 @@ Gõ sai tên trường, thiếu ảnh, thiếu đáp án, bảng lệch cột th
 | `giong` | không | `false` nếu cả bài cố ý không có giọng |
 | `can_xem_lai` | không | Việc phải xem do bản nháp ghi ra. Còn mục nào thì công cụ chưa dựng bản chính |
 | `mo_ta_anh` | không | `{"slide5_1.png": "sơ đồ vòng tuần hoàn nước"}`: tả ảnh còn thiếu, để máy biết vẽ được hay phải chờ ảnh thật (VE_HINH.md) |
+| `vi_tri_anh` | không | Máy ghi: chỗ của từng ảnh trên PPT, để lập danh sách cho thiết kế. Đừng sửa |
 | `cong_thuc_dung` | không | `true`: chữ trong công thức in đứng; `false`: đại lượng in nghiêng. Không ghi thì theo môn (Vật lí in đứng) |
 | `ghi_chu` | không | Ghi gì cũng được, công cụ bỏ qua. Dùng được ở mọi cấp |
 
@@ -209,7 +210,7 @@ Chữ tràn, slide chật và nhãn quá dài làm công cụ dừng. Muốn xem
 | `các khối đang to bằng nhau` | Slide chưa phân cấp, xem mục Phân cấp |
 | `NHÃN DÀI HƠN KHUNG` | Rút nhãn, hoặc đưa vào `chu` thành dòng `**đậm**` |
 | `NÊN SẮP LẠI TAY` | PPT vẽ bảng hoặc sơ đồ bằng ô chữ rời. Mở PPT, viết lại thành `bang` |
-| `THIẾU ẢNH` | Dựng nháp với `NHAP=1`, xin ảnh theo `<mã>_CAN_THIET_KE.txt`, có ảnh thì `sua.sh ... --bo-sung`. Tên `THIEU_...` là chỗ PPT để trống |
+| `THIẾU ẢNH` | Dựng nháp với `NHAP=1`, xin ảnh theo `<mã>_CAN_THIET_KE.docx`, có ảnh thì chạy lại `lam.sh`. `THIEU_slide05_1.png` là chỗ còn trống, xin thiết kế dưới tên `slide5_1`; `ppt_slide05_1.png` là đang lấy tạm ảnh của PPT. Muốn chừa thêm chỗ thì tự thêm khối ảnh với tên kiểu này, số slide hai chữ số |
 | `giọng chỉ khớp 30% lời giảng` | Thường là nhầm file. Nghe lại; đúng là file đó thì ghi lời thật vào `loi_thoai` |
 | `giọng mới đọc 34% lời giảng` | Thiếu một file giọng của slide, hoặc giọng thu trước khi kịch bản đổi. Chấp nhận thì ghi `"giong_du": true` |
 | `CÓ THỂ CẢ BỘ ẢNH LỆCH SỐ` | Thiết kế đánh số theo bản PPT cũ. Mở từng ảnh, sửa tên ảnh trong kế hoạch cho đúng slide |

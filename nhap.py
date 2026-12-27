@@ -5,7 +5,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from pptx import Presentation
 from pptx.util import Emu
 from PIL import Image
-import giong,phan_cap
+import giong,phan_cap,hinh_can
 HERE=os.path.dirname(os.path.abspath(__file__));MON=json.load(open(HERE+'/mon/mon.json',encoding='utf-8'))
 sys.path.insert(0,HERE)
 from dung import tim_mon
@@ -74,7 +74,7 @@ def vat(slide,W,H):
             if x.shape_type==13 or hasattr(x,'image'):
                 try:anh=x.image.blob
                 except Exception:anh=None
-            if anh:o.append(V('anh',*P,blob=anh,sha=hashlib.sha1(anh).hexdigest(),alt=(x._element.xpath('.//p:cNvPr/@descr') or [''])[0]));continue
+            if anh:o.append(V('anh',*P,blob=anh,sha=hashlib.sha1(anh).hexdigest(),alt=re.sub(r'(?s).*(do AI tạo|AI-generated).*','',(x._element.xpath('.//p:cNvPr/@descr') or [''])[0])));continue
             to=x._element.xpath('./p:spPr/a:blipFill/a:blip/@r:embed') if x.shape_type!=13 else []
             if to:                                      # hình vẽ được tô bằng ảnh (Canva hay xuất kiểu này): nhiều khi là cả một dòng chữ
                 try:b=x.part.related_part(to[0]).blob
@@ -83,10 +83,10 @@ def vat(slide,W,H):
             if x.has_text_frame and x.text_frame.text.strip():
                 ps=[p for p in x.text_frame.paragraphs if p.text.strip()];sz=[r.font.size.pt for p in ps for r in p.runs if r.font.size and r.text.strip()];dam=[bool(r.font.bold) for p in ps for r in p.runs if r.text.strip()]
                 dc=bool(dam) and all(dam);z=x.text_frame.text.strip()
-                if x.shape_type!=17 and not x.is_placeholder and len(z)<70 and P[2]*P[3]>.01 and re.match(r'(thêm |chèn )?(hình|ảnh)\b(?!.*\d+\.\d)',z,re.I):o.append(V('anh',*P,blob=None,sha=None,alt=re.sub(r'^(thêm |chèn )?(hình ảnh|hình|ảnh)\s*','',z,flags=re.I)));continue
+                if x.shape_type!=17 and not x.is_placeholder and len(z)<70 and P[2]*P[3]>.01 and re.match(r'(thêm |chèn )?(hình|ảnh)\b(?!.*\d+\.\d)',z,re.I):o.append(V('anh',*P,blob=None,sha=None,tho=z,alt=re.sub(r'^(thêm |chèn )?(hình ảnh|hình|ảnh)\s*','',z,flags=re.I)));continue
                 D=[('- ' if gach(p) else '')+re.sub(r'^\s*[-–•]\s+','- ',doan_chu(p,dc)) if not re.match(r'^\s*[-–•]\s',p.text) else '- '+re.sub(r'^\s*[-–•]\s+','',doan_chu(p,dc)) for p in ps];D=[s_+d if s_ and not d.startswith('- ') else d for s_,d in zip(so_tu_dong(ps),D)];D=noi_dong([d for d in D if bo(d).strip('- ❱❳►')])
                 if not D:continue
-                o.append(V('chu',*P,D=D,pt=max(sz) if sz else 0,dam=dc,ph=x.is_placeholder and x.placeholder_format.type in(1,3)));continue
+                o.append(V('chu',*P,D=D,tho=z,pt=max(sz) if sz else 0,dam=dc,ph=x.is_placeholder and x.placeholder_format.type in(1,3)));continue
             if x.shape_type in(3,) or getattr(x,'has_chart',False) and x.has_chart:o.append(V('bieu_do',*P));continue
             if x.shape_type==1 and .012<P[2]*P[3]<.6:o.append(V('khung',*P));continue
             if 'graphicFrame' in x._element.tag:o.append(V('do_hoa',*P))
@@ -195,7 +195,7 @@ def bang_roi(C):
     T=[[next((' '.join(c.D) for c in y if c in x),'') for x in X] for y in Y]
     return (T,U) if sum(bool(v) for r in T for v in r)==len(U) else None
 def lam(D,ma,mon):
-    pr=Presentation(D+'/ppt.pptx');n=len(pr.slides);W,H=pr.slide_width,pr.slide_height;S=[vat(s,W,H) for s in pr.slides];BC=[];A,thua=ten_anh(D+'/hinh_anh',n);dem=collections.Counter(x for s in S for x in {v.sha for v in s if v.loai in('anh','to')})
+    VTA.clear();pr=Presentation(D+'/ppt.pptx');n=len(pr.slides);W,H=pr.slide_width,pr.slide_height;S=[vat(s,W,H) for s in pr.slides];BC=[];A,thua=ten_anh(D+'/hinh_anh',n);dem=collections.Counter(x for s in S for x in {v.sha for v in s if v.loai in('anh','to')})
     lap=collections.Counter(x for s in S for x in {' '.join(v.D) for v in s if v.loai=='chu' and v.t>.88});KQ=[];K=dict(ma=ma,mon=mon,ten='',chuong='',can_xem_lai=[],slide=KQ);dung_anh=set();CT=chu_thich_anh(D);soi_so_anh(D,A,thua,S,CT,BC)
     for i,L in enumerate(S,1):
         hinh_to(D,i,[v for v in L if v.loai=='to' and dem[v.sha]<3],BC);L[:]=[v for v in L if v.loai!='to'];bao=[];tt=[]
@@ -260,10 +260,11 @@ def lam(D,ma,mon):
     for o in KQ:                                         # chú thích thiết kế ghi trong csv, dùng khi PPT không có chú thích
         for b in o.get('khoi') or []:
             if isinstance(b.get('anh'),str) and not b.get('chu_thich') and CT.get(os.path.splitext(b['anh'])[0].lower()):b['chu_thich']=CT[os.path.splitext(b['anh'])[0].lower()]
-    BC+=soi_go_sai(D,S)
+    BC+=soi_go_sai(D,S);K['vi_tri_anh']=dict(VTA)
     khong=[f for L in A.values() for f in L if f not in dung_anh]
     if khong or thua:BC.append('Ảnh thiết kế gửi nhưng chưa dùng: '+', '.join(khong+thua))
     return K,BC,n
+VTA={}                                                  # vị trí từng chỗ ảnh trên PPT, để lập danh sách cho thiết kế
 def khoi(i,con,A,D,BC,dung_anh,bao,o):
     """gom chữ, nhãn, ảnh, chú thích, bảng của một slide thành các khối; khung vẽ trên PPT cho biết thứ nào đi với nhau"""
     P=[v for v in con if v.loai=='anh'];F=A.get(i,[])[:];ten=lambda f:os.path.join(D,'hinh_anh',f);HOP=[v for v in con if v.loai=='khung']
@@ -281,9 +282,9 @@ def khoi(i,con,A,D,BC,dung_anh,bao,o):
         if doan_ and len(hp)>1:BC.append(f'slide {i}: {doan_} ảnh được ghép vào chỗ trống theo thứ tự tên file. MỞ ẢNH RA XEM có đúng chú thích không, sai thì đổi tên file trong ke_hoach.json')
         if thieu:BC.append(f'slide {i}: PPT có {len(P)} chỗ đặt ảnh, thiết kế gửi {len(F)}')
     else:thieu=P
-    tam=0
-    for k,v in enumerate(thieu,1):
-        if v.blob is None:v.file=f'THIEU_slide{i:02d}_{k}.png';BC.append(f'slide {i}: THIẾU ẢNH "{v.alt or "chưa ghi rõ hình gì"}". Thêm ảnh vào hinh_anh/ rồi sửa tên {v.file} trong ke_hoach.json');continue
+    tam=0;TT_={id(v):k for k,v in enumerate(thu_tu(P),1)}                # số thứ tự ảnh trên slide PPT: trái sang phải, trên xuống dưới
+    for k,v in sorted(((TT_[id(v)],v) for v in thieu),key=lambda x:x[0]):
+        if v.blob is None:v.file=f'THIEU_slide{i:02d}_{k}.png';BC.append(f'slide {i}: THIẾU ẢNH "{v.alt or "chưa ghi rõ hình gì"}". Thiết kế gửi slide{i}_{k}.png thì công cụ tự đưa vào');continue
         im=hinh_ppt(v.blob)
         if im is None:BC.append(f'slide {i}: THIẾU ẢNH, một ảnh trên PPT không đọc được (có thể là EMF, WMF hoặc hỏng)');v.file=f'THIEU_slide{i:02d}_{k}.png';continue
         f=f'ppt_slide{i:02d}_{k}.png';os.makedirs(D+'/hinh_anh',exist_ok=True);im.convert('RGBA').save(ten(f));v.file=f;tam+=1
@@ -296,7 +297,8 @@ def khoi(i,con,A,D,BC,dung_anh,bao,o):
     if q:T,U=q;l,t=min(c.l for c in U),min(c.t for c in U);b=V('bang',l,t,max(c.r for c in U)-l,max(c.b for c in U)-t,bang=T,gop=False);con=con+[b];C=[c for c in C if c not in U];BC.append(f'slide {i}: các ô chữ rời xếp thành lưới đã được gom thành bảng {len(T)} hàng {len(T[0])} cột. Biểu tượng nhỏ nằm trong lưới không được chép theo. So lại với PPT')
     for v in list(P):                                    # chú thích: dòng ngắn ngay dưới (hoặc đè đáy) ảnh
         uv=[c for c in C if len(c.D)==1 and len(bo(c.D[0]))<110 and -.06<=c.t-v.b<=.07 and de(c,v)>.5*min(c.w,v.w) and not c.D[0].startswith('- ')]
-        if uv:c=min(uv,key=lambda c:abs(c.t-v.b));v.ct=re.sub(r'^\*\*(.*)\*\*$',r'\1',c.D[0]);C.remove(c)
+        if uv:c=min(uv,key=lambda c:abs(c.t-v.b));v.ct_tho=getattr(c,'tho','');v.ct=re.sub(r'^\*\*(.*)\*\*$',r'\1',c.D[0]);C.remove(c)
+    VTA.update({v.file:dict(slide=i,o=[round(x,4) for x in(v.l,v.t,v.r,v.b)],ghi=getattr(v,'tho','') or getattr(v,'alt','') or '',chu_thich=getattr(v,'ct_tho','')) for v in P if hinh_can.CHO.match(v.file or '')})
     nhan={}
     for c in sorted(C,key=lambda v:v.t):                 # nhãn: dòng ngắn, đậm hoặc to hơn, đứng ngay trên một khối chữ, ảnh hoặc bảng
         if len(c.D)!=1 or len(bo(c.D[0]))>44 or c.D[0].startswith('- ') or bo(c.D[0]).rstrip()[-1:] in '.,;':continue

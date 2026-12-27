@@ -39,7 +39,7 @@ def kiem(V,K=None,mon=None):
     if K:
         CAN=hinh_can.ds_can(V,K);VE=[x for x in CAN if x['da_ve']]
         if VE:
-            import ve_hinh,nhap;cho=[x['ten'] for x in VE if not (ve_hinh.tt(V,hinh_can.goc(x['ten'])) or {}).get('duyet')];dung_={f for s in S for f,_,_ in hinh_can.moi_anh(s)}
+            import ve_hinh,nhap;cho=[x['ten'] for x in VE if not (ve_hinh.tt(V,hinh_can.goc(hinh_can.tim_anh(V,x['ten']))) or {}).get('duyet')];dung_={f for s in S for f,_,_ in hinh_can.moi_anh(s)}
             NHAC.append(f'{len(VE)} hình vẽ bằng code'+(f', {len(cho)} hình CHƯA CÓ NGƯỜI DUYỆT: {", ".join(cho)}. Mở hinh_ve/_DUYET.html cho người có chuyên môn xem' if cho else ', đều đã có người duyệt'))
             du=nhap.ten_anh(V+'/hinh_anh',len(S))[0] if os.path.isdir(V+'/hinh_anh') else {}
             for x in VE:
@@ -50,7 +50,8 @@ def kiem(V,K=None,mon=None):
             for f in {f for b in A for f in(b.get('anh') if isinstance(b.get('anh'),list) else [b['anh']] if b.get('anh') else [])}-set(thieu):
                 e=soi_anh(hinh_can.tim_anh(V,f))
                 if e:THIEU.append(f'slide {i}: ảnh {f} {e}')
-            for f in thieu:THIEU.append(f'slide {i}: thiếu ảnh {f}'+(' (PPT có chỗ đặt ảnh nhưng thiết kế chưa gửi)' if f.startswith('THIEU_') else '')+(lambda x:f' | {hinh_can.TEN[x["loai"]]}: {x["vi"]}' if x and m[:2] in hinh_can.MON_VE else '')(next((x for x in CAN if x['slide']==i and x['ten']==f),None)))
+            for f in thieu:THIEU.append(f'slide {i}: thiếu ảnh {hinh_can.ten_xin(V,f)}'+(' (PPT có chỗ đặt ảnh nhưng thiết kế chưa gửi)' if f.startswith('THIEU_') else '')+(lambda x:f' | {hinh_can.TEN[x["loai"]]}: {x["vi"]}' if x and m[:2] in hinh_can.MON_VE else '')(next((x for x in CAN if x['slide']==i and x['ten']==f),None)))
+        for f,vi in hinh_can.ghep(V)[1]:NHAC.append(f'ảnh {f} chưa đưa vào bài: {vi}')
         for d in ke_hoach.soat_loi(K,V):
             if 'THIẾU ẢNH' not in d and 'chưa có template' not in d:THIEU.append(d)
     if K and K.get('giong') is False:NHAC.append('kế hoạch ghi "giong": false: bài không có giọng đọc')

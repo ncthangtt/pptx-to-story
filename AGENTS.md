@@ -32,16 +32,30 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\pptx-to-story\win.ps1
 
 **Máy Linux** (Claude trên web, WSL mở sẵn): `git clone https://github.com/ncthangtt/pptx-to-story ~/pptx-to-story && cd ~/pptx-to-story && bash cai_dat.sh`. Kho có rồi thì `git pull --ff-only`.
 
-Người dùng chưa gửi file bài thì hỏi một câu: file của bài nằm ở thư mục nào, hoặc gửi kèm vào đây.
+Người dùng chưa gửi file bài thì hỏi một câu: file của bài nằm ở thư mục nào, hoặc gửi kèm vào đây. Trả lời người dùng bằng tiếng Việt, lời thường, họ thường không biết lập trình.
 
-Việc: dựng `.story` và SCORM từ PPT, kịch bản, ảnh, giọng đọc, template. Trả lời người dùng bằng tiếng Việt, lời thường, họ thường không biết lập trình.
+## Hỏi vị trí trước tiên
+
+Công cụ phục vụ hai vị trí, việc khác hẳn nhau. Tin nhắn chưa nói rõ thì **câu đầu tiên là hỏi: "Bạn làm học liệu hay thiết kế?"** Có thể hỏi ngay trong lúc máy đang cài.
+
+| Vị trí | Họ cần | Bạn làm theo |
+|---|---|---|
+| **Học liệu** | File `.story` dàn từ PPT và template | Phần còn lại của file này |
+| **Thiết kế** | Ảnh cho bài: hình vẽ bằng code, ảnh thật; lời đọc để tạo giọng | [THIET_KE.md](THIET_KE.md), rồi xem lại mục Quy tắc và Học từ góp ý ở đây |
+
+Cả hai vị trí đều nên soát PPT với lời giảng trước khi thu giọng: [SOAT_NOI_DUNG.md](SOAT_NOI_DUNG.md).
+
+# Học liệu
+
+Đợt 1, có PPT và template: dựng nháp, kèm danh sách ảnh và giọng cho thiết kế. Đợt 2, thiết kế gửi ảnh và giọng: đưa vào làm nốt, trả `.story`. Sau đó họ tự chỉnh chi tiết nhỏ trong Storyline, không cần quay lại AI.
 
 ## Trước khi bắt đầu
 
-- **Dựng nháp trước, không ngồi chờ.** Thiếu ảnh hoặc giọng vẫn dựng ngay bản nháp. Trong lúc đó thiết kế tạo giọng và tìm ảnh thật. Có gì thì đưa thẳng vào bài sau.
+- **Dựng nháp trước, không ngồi chờ.** Thiếu ảnh hoặc giọng vẫn dựng ngay bản nháp. Trong lúc đó thiết kế làm ảnh và giọng.
+- **Học liệu không làm ảnh.** Đừng đề nghị vẽ hộ. Ảnh thiếu để ô xám và ghi vào danh sách cho thiết kế. Chỉ vẽ (VE_HINH.md) khi chính họ yêu cầu.
 - **Sau lần dựng đầu, file `.story` là bản gốc.** Mọi lần sửa sau làm thẳng trên file `.story` đang có, vì người dùng có thể đã chỉnh tay trong Storyline. Không dựng lại từ kế hoạch, trừ khi họ yêu cầu làm lại cả bài và biết là mất phần chỉnh tay.
 - **Thiếu template hoặc setting player** thì nói đúng tên file đang thiếu, ví dụ "Template Sinh học 10" và "Setting Player Xanh lá", nhờ người dùng tải ở sheet tài liệu của đơn vị, mục TEMPLATE và SETTING PLAYER, chọn bản có ngày cập nhật mới nhất.
-- **Giọng đọc và ảnh thật do người dùng chuẩn bị.** Công cụ không tạo giọng. Riêng Vật lí, Hoá, Sinh, Địa thì sơ đồ, đồ thị, cấu tạo vẽ được bằng code (VE_HINH.md) khi người dùng đồng ý. Không dùng AI tạo ảnh.
+- **Công cụ không tạo giọng, không dùng AI tạo ảnh.**
 - **Bước 8 cần xem được ảnh.** Model không mở được ảnh thì nói thẳng với người dùng và nhờ họ xem `xem_truoc/`, đừng báo là đã kiểm.
 - Trên Linux, `cai_dat.sh` có thể hỏi mật khẩu Linux. Để người dùng tự gõ trong terminal, đừng hỏi mật khẩu trong khung chat.
 - Lệnh dựng có khi chạy vài phút. Chờ nó in `XONG` hoặc `DỪNG`.
@@ -49,11 +63,12 @@ Việc: dựng `.story` và SCORM từ PPT, kịch bản, ảnh, giọng đọc,
 ## Các bước
 
 1. Cài đặt như phần đầu file (một lần mỗi máy, cần github.com, pypi.org, npm).
-2. **Rà file.** `python3 ra_soat.py <thư mục người dùng gửi> [mã bài]`. File để lẫn lộn cũng được. Lệnh in ba phần: đã rõ, cần hỏi, AI tự xem thêm. Cuối cùng là bài học từ các bài trước, **phải làm theo**.
+2. **Rà file.** `python3 ra_soat.py <thư mục người dùng gửi> hoc_lieu [mã bài]`. File để lẫn lộn cũng được. Lệnh in ba phần: đã rõ, cần hỏi, AI tự xem thêm. Cuối cùng là bài học từ các bài trước, **phải làm theo**.
 3. **Tự xem thêm rồi hỏi một lượt.** Làm hết phần "AI TỰ XEM THÊM": mở từng slide PPT, đọc kịch bản, mở ảnh. Sau đó gửi người dùng **một tin nhắn duy nhất**: một hai câu nói mình đã hiểu bài thế nào, rồi các câu hỏi đánh số, câu nào cũng kèm đề xuất. Quy tắc hỏi:
    - Tự kiểm được thì không hỏi. Không hỏi lại điều đã rõ.
-   - Hỏi cho đủ những gì ảnh hưởng tới nội dung: thiếu file, PPT lệch kịch bản, đáp án chưa ghi, số liệu mâu thuẫn, chữ nghi sai, hình nào vẽ được và hình nào phải chờ.
+   - Hỏi cho đủ những gì ảnh hưởng tới nội dung: thiếu file, PPT lệch kịch bản, đáp án chưa ghi, số liệu mâu thuẫn, chữ nghi sai.
    - Cuối tin ghi: trả lời "theo đề xuất" là được.
+   - Chưa có giọng thì soát theo SOAT_NOI_DUNG.md, gửi kèm `<mã>_CAN_CHOT.docx` để người soạn chốt trước khi thu.
    - Trong lúc chờ trả lời cứ làm tiếp bước 4, 5, 6 theo đề xuất của mình, rồi sửa lại theo câu trả lời.
 4. Xếp file vào một thư mục đầu vào **ngoài kho này**: `ppt.pptx`, `kich_ban.docx`, `hinh_anh/`, `giong/`, `T_<môn>.story`, `player_*.xml` nếu có. Bảng tên file ở README.md. **Chép ra bản mới rồi đổi tên bản chép**, không sửa file gốc. Mã bài có dạng `<môn><lớp>B<số bài>`, ví dụ `DL10B07`. Môn: HH, VL, LS, SH, DL, TO, TA. Môn và lớp không có trong `mon/mon.json` thì đọc THEM_MON.md.
 5. `bash lam.sh <mã> <đầu vào> <kết quả>`. Lần đầu lệnh ghi `ke_hoach.json` rồi dừng (mã thoát 3).
@@ -61,9 +76,9 @@ Việc: dựng `.story` và SCORM từ PPT, kịch bản, ảnh, giọng đọc,
    - Xử lý từng mục trong `can_xem_lai` ở đầu file, xong mục nào xoá mục đó. Không xoá cả danh sách khi chưa xem. Mở các ảnh trong `can_xem/`: là chữ thì gõ lại vào kế hoạch.
    - So kế hoạch với ảnh chụp từng slide PPT: bảng vẽ bằng ô rời viết lại thành `bang`, ảnh đúng khối, chú thích đúng ảnh.
    - **Phân cấp từng slide**: ý chính, ý nhánh, công thức hay kết quả chính, kết luận (KE_HOACH.md, mục Phân cấp). Slide để các khối to bằng nhau, ngang hàng là chưa xong.
-   - Hình còn thiếu mà vẽ được, người dùng đã đồng ý, thì vẽ theo VE_HINH.md **trước khi dựng nháp**: chữ trong hình là chữ thật đặt trên slide, chỉ có khi dựng, không có khi thay ảnh về sau.
+   - **Chừa đủ chỗ cho ảnh.** PPT ghép hình từ nét rời, hoặc người soạn xác nhận slide cần thêm ảnh mà PPT không chừa chỗ, thì thêm khối ảnh tên `THIEU_slide09_1.png` (KE_HOACH.md). Có chỗ sẵn thì ảnh gửi sau mới tự vào đúng nơi, và danh sách cho thiết kế mới đủ.
    - **Đối chiếu SGK**: lấy đúng vài trang của bài bằng `python3 tai_sgk.py <môn lớp> <trang> <đầu vào>` (VE_HINH.md, mục Lấy SGK), không vào được trang thì nhờ người dùng tải hoặc chụp. Mở từng trang ra đọc, so kiến thức, thuật ngữ, kí hiệu, công thức, số liệu; so từng ảnh minh hoạ và chú thích trên slide với hình tương ứng trong sách; học cách sách dẫn dắt và nhấn ý chính. Chỗ lệch thì ghi lại và báo người dùng, không tự sửa nội dung PPT. Không chép nguyên hình, nguyên đoạn.
-7. **Dựng.** Đủ ảnh và giọng thì chạy lại lệnh ở bước 5. Còn thiếu thì thêm `NHAP=1` trước lệnh: ảnh thiếu thành ô xám, slide thiếu giọng thì im lặng. Bản nháp vẫn phải sửa hết các chỗ công cụ báo chữ tràn, slide chật, vì sau này không dựng lại nữa. Kết quả có `<mã>_CAN_THIET_KE.txt`: tên từng ảnh, từng file giọng còn thiếu, kèm mô tả và lời đọc.
+7. **Dựng.** Đủ ảnh và giọng thì chạy lại lệnh ở bước 5. Còn thiếu thì thêm `NHAP=1` trước lệnh: ảnh thiếu thành ô xám, slide thiếu giọng thì im lặng. Bản nháp vẫn phải sửa hết các chỗ công cụ báo chữ tràn, slide chật, vì sau này không dựng lại nữa. Kết quả có `<mã>_CAN_THIET_KE.docx`: từng ảnh, từng giọng còn thiếu theo đúng số slide của PPT, vị trí trên slide, lời đọc chép nguyên văn. **Mở ra so với PPT** trước khi gửi; sai chỗ nào thì sửa kế hoạch, đừng sửa tay trong danh sách.
 8. **Mở từng ảnh trong `xem_truoc/` ra xem**, cả `lop_*.png`. Bộ kiểm không thấy được bố cục xấu. Với mỗi slide, trả lời năm câu:
    1. Liếc hai giây có thấy ngay ý chính không?
    2. Có khối nào trống hoác, hoặc chữ dồn cục, dính nhau không?
@@ -73,7 +88,14 @@ Việc: dựng `.story` và SCORM từ PPT, kịch bản, ảnh, giọng đọc,
 
    Chỗ nào chưa đạt thì sửa kế hoạch và chạy lại. Không sửa được thì nói rõ slide nào còn xấu, xấu chỗ nào. **Không gửi bài với câu "đã kiểm" khi chưa mở ảnh.**
 9. Đọc `_KIEM_CHU.txt` và sửa các chỗ nhắc cho đúng. Đọc `_GIONG.txt`: dòng "đoán", "ước" và "XEM LẠI" cần người nghe lại. Muốn ép một khối hiện đúng cụm từ thì thêm `"moc"`.
-10. Giao `.story`, gói SCORM, danh sách chỗ cần người xem. Bản nháp thì giao kèm `_CAN_THIET_KE.txt` để họ gửi thiết kế. Nhắc họ mở thử `.story` bằng Storyline, và chỉnh tay lúc nào cũng được.
+10. Giao `.story`, gói SCORM, danh sách chỗ cần người xem. Bản nháp thì giao kèm `_CAN_THIET_KE.docx` để họ gửi thiết kế. Nhắc họ mở thử `.story` bằng Storyline, và chỉnh tay lúc nào cũng được.
+
+## Đợt 2: thiết kế đã gửi ảnh và giọng
+
+1. Chép ảnh vào `hinh_anh/`, giọng vào `giong/`, `nguon_anh_goc.csv` vào thư mục đầu vào. Tên theo danh sách (`slide5_1.png`) hay chỉ có số slide (`Slide 5.2.jpg`, `5.png`) đều nhận được.
+2. Chạy lại đúng lệnh `lam.sh` của đợt 1, đủ ảnh và giọng thì bỏ `NHAP=1`. Lệnh tự chọn: `.story` chưa ai sửa thì dựng lại cả bài cho đẹp; đã sửa tay thì chỉ đưa ảnh, giọng mới vào chính file đó và giữ phần sửa. File `.story` người dùng đang sửa nằm chỗ khác thì dùng lệnh `sua.sh ... --bo-sung` bên dưới.
+3. Đọc các dòng ảnh "chưa đưa vào bài": không rõ thuộc chỗ nào thì mở ảnh ra xem rồi đổi tên; slide không có chỗ thì thêm chỗ vào kế hoạch rồi dựng lại, hoặc file đã sửa tay thì nhờ người dùng kéo ảnh vào trong Storyline.
+4. Xem lại từng ảnh trong `xem_truoc/` như bước 8, giao `.story`. Nhắc họ: chi tiết nhỏ cứ chỉnh thẳng trong Storyline.
 
 ## Sau khi có bản đầu tiên: sửa thẳng trên file .story
 
@@ -121,6 +143,6 @@ python3 bai_hoc.py ghi VL "Công thức chính để khung đậm riêng, không
 - Không tự thêm dòng nguồn ảnh lên slide, không cắt mất dòng nguồn có sẵn trong ảnh.
 - Không tự đoán đáp án đúng khi kịch bản không ghi. Hỏi.
 - PPT có bài điền, nối, kéo thả, phân loại, đúng sai thì đổi `kieu` cho đúng dạng (KE_HOACH.md), đừng để thành ảnh hay chữ thường. Dạng nào công cụ chưa có thì báo người dùng, đừng tự chế cấu trúc `.story`.
-- Hình vẽ bằng code phải có căn cứ đã mở ra đọc, và phải có **người** duyệt trước khi nộp. AI không tự ghi là đã duyệt.
+- Hình vẽ bằng code phải có căn cứ đã mở ra đọc, từng chi tiết khoa học đã đối chiếu, và phải có **người** duyệt trước khi giao. AI không tự ghi là đã duyệt.
 - Không nói `.story` "chắc chắn mở được trong Storyline": chưa ai kiểm chứng. Nhắc người dùng mở thử và publish bằng Storyline trước khi nộp.
 - Không đưa template, ảnh, giọng, bài giảng, hình SGK, sổ bài học của người dùng lên kho công khai này.

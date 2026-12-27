@@ -1,5 +1,6 @@
 """Rà file đầu vào TRƯỚC khi làm: cái gì đã rõ, cái gì phải hỏi người dùng. Chỉ đọc, không sửa file nào.
-Dùng: python3 ra_soat.py <thư mục người dùng gửi> [mã bài]
+Dùng: python3 ra_soat.py <thư mục người dùng gửi> <hoc_lieu|thiet_ke> [mã bài]
+Chưa biết người dùng ở vị trí nào thì bỏ trống, lệnh in câu phải hỏi đầu tiên.
 In ba phần: ĐÃ RÕ, CẦN HỎI (kèm đề xuất), AI TỰ XEM THÊM. Ghi cùng nội dung ra _RA_SOAT.txt trong thư mục đó.
 Thư mục chưa cần xếp theo tên chuẩn; file để lẫn lộn cũng được."""
 import sys,os,re,zipfile,unicodedata,collections
@@ -17,7 +18,7 @@ def quet(V):
     for g,D,L in os.walk(V):
         D[:]=[d for d in D if d not in('hinh_ve','xem_truoc','can_xem','ket_qua') and not d.startswith('.')]
         for f in sorted(L):
-            if f.startswith(('~$','.','_')):continue
+            if f.startswith(('~$','.','_','ppt_')):continue
             e=os.path.splitext(f)[1].lower();k={'.pptx':'ppt','.ppt':'ppt_cu','.docx':'kb','.doc':'kb_cu','.story':'story','.mp3':'giong','.wav':'giong','.m4a':'giong','.png':'anh','.jpg':'anh','.jpeg':'anh','.webp':'anh','.zip':'nen','.rar':'nen','.7z':'nen','.pdf':'pdf'}.get(e)
             if k:F[k].append(os.path.relpath(os.path.join(g,f),V))
     F['sgk']=[f for f in F['anh'] if re.search(r'hinh_sgk|sgk',f,re.I)];F['anh']=[f for f in F['anh'] if f not in F['sgk']];return F
@@ -62,15 +63,16 @@ def so_slide(f):
 def ten_slide(p):
     """tên các slide có sẵn trong template"""
     z=zipfile.ZipFile(p);return [N(m[1]) for f in sorted(z.namelist()) if re.match(r'story/slides/[^/]+\.xml$',f) for m in[re.search(r'<sld\b[^>]*?\sname="([^"]*)"',z.read(f).decode('utf-8-sig')[:5000])] if m]
-def ra(V,ma=None):
+def ra(V,ma=None,tk=False):
+    """tk: người dùng ở vị trí thiết kế, chỉ làm ảnh nên không hỏi template, giọng, bài tập"""
     RO=[];HOI=[];TU=[];F=quet(V);hoi=lambda c,d:HOI.append((c,d));nam=lambda L,n=4:', '.join(os.path.basename(x) for x in L[:n])+(f' và {len(L)-n} file nữa' if len(L)>n else '')
     if F['nen']:TU.append(f'có file nén {nam(F["nen"])}: giải nén rồi chạy lại lệnh này')
     for k,t in(('ppt_cu','.ppt'),('kb_cu','.doc')):
         if F[k]:TU.append(f'{nam(F[k])} là định dạng {t} cũ: đổi sang {t}x (LibreOffice hoặc nhờ người dùng lưu lại) rồi chạy lại')
     P=[];kb='';loi=False;nk=0
     if F['ppt']:
-        if len(F['ppt'])>1:hoi(f'Có {len(F["ppt"])} file PowerPoint: {nam(F["ppt"])}. Bài dựng theo file nào?','file sửa gần nhất: '+os.path.basename(max(F['ppt'],key=lambda f:os.path.getmtime(os.path.join(V,f)))))
-        try:P=doc_ppt(os.path.join(V,max(F['ppt'],key=lambda f:os.path.getmtime(os.path.join(V,f)))));RO.append(f'PPT có {len(P)} slide. Bài sẽ có đúng {len(P)} slide, giữ nguyên chữ như PPT')
+        if len(F['ppt'])>1:hoi(f'Có {len(F["ppt"])} file PowerPoint: {nam(F["ppt"])}. Làm theo file nào?','file sửa gần nhất: '+os.path.basename(max(F['ppt'],key=lambda f:os.path.getmtime(os.path.join(V,f)))))
+        try:P=doc_ppt(os.path.join(V,max(F['ppt'],key=lambda f:os.path.getmtime(os.path.join(V,f)))));RO.append(f'PPT có {len(P)} slide.'+(' Ảnh đặt tên theo số slide của PPT' if tk else f' Bài sẽ có đúng {len(P)} slide, giữ nguyên chữ như PPT'))
         except Exception as e:hoi(f'Không mở được file PowerPoint ({type(e).__name__}). Gửi lại file được không?','lưu lại bằng PowerPoint dạng .pptx')
     if F['kb']:
         q=sorted(F['kb'],key=lambda f:('kich' in f.lower() or 'kịch' in N(f).lower(),os.path.getsize(os.path.join(V,f))))[-1]
@@ -78,10 +80,12 @@ def ra(V,ma=None):
         except Exception as e:hoi(f'Không mở được kịch bản {os.path.basename(q)} ({type(e).__name__}). Gửi lại được không?','lưu lại bằng Word dạng .docx')
         if len(F['kb'])>1:TU.append(f'có {len(F["kb"])} file Word: {nam(F["kb"])}. Mở ra xem file nào là kịch bản, file nào là việc khác')
     if not F['ppt'] and not F['ppt_cu']:
-        hoi('Bài này chưa có PPT. Gửi thêm PPT, hay dựng thẳng từ kịch bản?','gửi PPT, vì số slide và chữ trên slide đều lấy theo PPT. Dựng từ kịch bản thì AI phải tự soạn một file PPT trước và bạn duyệt file đó' if kb else 'gửi PPT và kịch bản')
+        if tk:hoi('Bài này chưa có PPT. Gửi thêm được không?','gửi PPT, vì vị trí ảnh và số slide lấy theo PPT')
+        else:hoi('Bài này chưa có PPT. Gửi thêm PPT, hay dựng thẳng từ kịch bản?','gửi PPT, vì số slide và chữ trên slide đều lấy theo PPT. Dựng từ kịch bản thì AI phải tự soạn một file PPT trước và bạn duyệt file đó' if kb else 'gửi PPT và kịch bản')
     if not F['kb'] and not F['kb_cu']:
         gc=sum(1 for p in P if len(p[2])>40)
-        hoi('Bài này chưa có kịch bản. Có gửi thêm không?',f'không có cũng dựng được: PPT có lời giảng trong phần Ghi chú của {gc} slide, AI chép sang "loi_thoai" làm phụ đề' if gc else 'không có cũng dựng được, nhưng phụ đề lấy từ máy nghe nên phải đọc lại')
+        if tk:hoi('Bài này chưa có kịch bản. Có gửi thêm không?','có thì tốt, vì kịch bản hay tả rõ cần hình gì; không có thì dựa vào PPT')
+        else:hoi('Bài này chưa có kịch bản. Có gửi thêm không?',f'không có cũng dựng được: PPT có lời giảng trong phần Ghi chú của {gc} slide, AI chép sang "loi_thoai" làm phụ đề' if gc else 'không có cũng dựng được, nhưng phụ đề lấy từ máy nghe nên phải đọc lại')
     chu='\n'.join(p[0] for p in P)
     if not ma:
         ma,tu=doan_ma(V,F,chu+'\n'+kb)
@@ -89,7 +93,12 @@ def ra(V,ma=None):
         else:m=next((x for f in F['story'] for x in MON if re.search(rf'(?<![A-Z]){x}(?!\d)',os.path.basename(f).upper())),None);hoi('Bài này môn gì, lớp mấy, bài số mấy?',f'theo template thì là {m}, chỉ cần cho biết bài số mấy' if m else 'viết dạng VL10B09')
     mon=tim_mon(ma[:2],ma) if ma else None
     if ma and not mon:hoi(f'Môn và lớp của {ma} chưa có trong công cụ. Có bài mẫu đã duyệt hoặc quy định font của môn này không?','gửi template và một bài đã duyệt, AI khai môn mới theo THEM_MON.md')
-    if P and nk and nk!=len(P):hoi(f'PPT có {len(P)} slide, kịch bản có {nk} slide. Theo bên nào?','theo PPT; phần kịch bản thừa ra thì liệt kê để bạn quyết')
+    if P and nk and nk!=len(P):hoi(f'PPT có {len(P)} slide, kịch bản có {nk} slide. Theo bên nào?','theo số slide của PPT' if tk else 'theo PPT; phần kịch bản thừa ra thì liệt kê để bạn quyết')
+    if tk:
+        if F['anh']:RO.append(f'đã có {len(F["anh"])} ảnh')
+        if F['sgk']:RO.append(f'có {len(F["sgk"])} ảnh chụp hình SGK để tham khảo')
+        TU+=['xếp file: chép PPT thành ppt.pptx, kịch bản thành kich_ban.docx trong một thư mục riêng, rồi chạy thiet_ke.py xem','mở từng slide PPT: hình nào đang có, chỗ nào chờ ảnh, hình nào ghép từ nét rời, chữ và số liệu cạnh hình','tìm đúng trang SGK của bài (tai_sgk.py, VE_HINH.md) và mở ra đọc trước khi vẽ; không lấy được thì nhờ người dùng chụp trang sách','chia từng ảnh vào một trong hai loại: vẽ bằng code, hoặc tìm ảnh thật. Ảnh nào không chắc thì hỏi, kèm đề xuất']
+        return ma,RO,HOI,TU
     # ---- template, bài mẫu
     T=[f for f in F['story'] if re.search(r'(^|/)T_|template|mẫu|mau',N(f),re.I)] or F['story'][:1];khac=[f for f in F['story'] if f not in T]
     X=[f'"Template {MON[mon]["ten"]}"' if mon else 'template của môn'] if not T else []
@@ -114,8 +123,7 @@ def ra(V,ma=None):
         if kho:TU.append(f'{len(kho)} ảnh không có số slide trong tên ({nam(kho)}): mở ra xem rồi tự ghép vào đúng slide, không ghép được mới hỏi')
         if qua:hoi(f'Ảnh {nam(qua)} có số slide lớn hơn số slide của PPT. Bộ ảnh có làm theo bản PPT cũ không?','kiểm lại bộ ảnh với PPT đang gửi')
     elif P:
-        ve=mon and mon[:2] in hinh_can.MON_VE
-        hoi('Chưa có ảnh minh hoạ của thiết kế. Sẽ gửi sau, hay cho AI vẽ bằng code những hình là sơ đồ, đồ thị, cấu tạo?' if ve else 'Chưa có ảnh minh hoạ của thiết kế. Khi nào gửi?',('AI vẽ sơ đồ và đồ thị, chỗ cần ảnh thật để ô xám trong bản nháp, thiết kế gửi thì thay vào. Có ảnh chụp hình SGK thì gửi kèm' if ve else 'dựng nháp trước, có ảnh thì thay thẳng vào bài')+(f'. PPT có ảnh ở slide {", ".join(map(str,ca))}' if ca else ''))
+        hoi('Chưa có ảnh của thiết kế. Dựng nháp trước để thiết kế làm song song nhé?','dựng nháp, chỗ thiếu để ô xám, kèm danh sách ảnh và giọng theo từng slide để gửi thiết kế. Khi có thì đưa lại, công cụ làm nốt'+(f'. PPT có ảnh ở slide {", ".join(map(str,ca))}, tạm dùng ảnh đó' if ca else ''))
     # ---- giọng
     if F['giong']:
         s={so_slide(f) for f in F['giong']};th=[i for i in range(1,len(P)+1) if i not in s];RO.append(f'{len(F["giong"])} file giọng đọc')
@@ -128,12 +136,14 @@ def ra(V,ma=None):
     if la:hoi(f'Bài có dạng tương tác công cụ chưa làm được: {", ".join(la)}. Đổi sang dạng nào?','kéo thả hoặc trắc nghiệm, hoặc người làm tay trong Storyline')
     if re.search(DANG[0][1],kb.lower()) and P and not re.search(DANG[0][1]+r'|câu \d+',chu.lower()):hoi('Kịch bản có câu trắc nghiệm nhưng PPT không có. Có đưa vào bài không?','không, vì số slide theo PPT. Muốn thêm thì cho biết đáp án đúng')
     if co and not re.search(r'đáp án(?: đúng)?\s*:|đáp án đúng|key',tat_ca):TU.append('chưa thấy ghi đáp án đúng: tìm trong PPT (chữ tô màu, in đậm) và kịch bản. Không thấy thì HỎI, không tự chọn')
-    if re.search(r'\bsgk\b|sách giáo khoa|\bhình \d+\.\d+',tat_ca) and not F['sgk'] and not F['anh'] and mon and mon[:2] in hinh_can.MON_VE:hoi('PPT hoặc kịch bản nhắc tới hình trong SGK. Gửi ảnh chụp các hình đó được không?','chụp trang sách, để vào hinh_sgk/. AI vẽ lại chứ không chép')
     TU+=['mở từng slide PPT ra xem: slide nào có hình, bảng vẽ bằng ô rời, công thức, chữ sai chính tả, số liệu lệch với hình','so chữ trên PPT với kịch bản; chỗ nào lệch thì ghi lại và báo, mặc định theo PPT',*(['tìm đúng bài này trong SGK (tai_sgk.py, xem VE_HINH.md): so kiến thức, thuật ngữ, hình minh hoạ và chú thích'] if mon else []),'xác định ở mỗi slide đâu là ý chính, ý nhánh, công thức chính, kết luận (KE_HOACH.md, mục Phân cấp)']
     return ma,RO,HOI,TU
 def main(a):
     if not a or not os.path.isdir(a[0]):sys.exit(__doc__)
-    V=a[0].rstrip('/');ma,RO,HOI,TU=ra(V,a[1].upper() if len(a)>1 else None);L=[f'RÀ SOÁT: {ma or "chưa rõ mã bài"}','','ĐÃ RÕ, nói lại cho người dùng trong một hai câu, không hỏi lại:']+[f'  - {x}' for x in RO]
+    V=a[0].rstrip('/');k={'hoc_lieu':0,'hoclieu':0,'hl':0,'thiet_ke':1,'thietke':1,'tk':1};tk=next((k[x.lower()] for x in a[1:] if x.lower() in k),None);m_=[x for x in a[1:] if x.lower() not in k]
+    if tk is None:
+        print('CHƯA BIẾT VỊ TRÍ CỦA NGƯỜI DÙNG. Tin nhắn của họ đã nói rõ thì chạy lại lệnh này kèm hoc_lieu hoặc thiet_ke. Chưa rõ thì hỏi đúng một câu này trước, chưa hỏi gì khác:\n\n  Bạn đang làm ở vị trí nào?\n  1. Học liệu: dàn bài thành file .story.\n  2. Thiết kế: vẽ hình minh hoạ, tìm ảnh thật cho bài.\n');return
+    ma,RO,HOI,TU=ra(V,m_[0].upper() if m_ else None,bool(tk));L=[f'RÀ SOÁT CHO {"THIẾT KẾ" if tk else "HỌC LIỆU"}: {ma or "chưa rõ mã bài"}','','ĐÃ RÕ, nói lại cho người dùng trong một hai câu, không hỏi lại:']+[f'  - {x}' for x in RO]
     L+=['','CẦN HỎI. Gộp thành MỘT tin nhắn, đánh số, câu nào cũng kèm đề xuất. Người dùng có thể trả lời "theo đề xuất":']+[f'  {i}. {c}\n     Đề xuất: {d}.' for i,(c,d) in enumerate(HOI,1)]
     L+=['','AI TỰ XEM THÊM trước khi hỏi. Chỗ nào chưa rõ thì thêm vào cùng tin nhắn đó:']+[f'  - {x}' for x in TU]
     print('\n'.join(L));print();bai_hoc.in_so(ma or '',V)

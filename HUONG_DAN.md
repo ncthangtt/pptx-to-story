@@ -19,7 +19,7 @@
 
 | Đặt trước lệnh | Tác dụng |
 |---|---|
-| `NHAP=1` | Dựng bản nháp dù thiếu ảnh hoặc giọng. Ảnh thiếu thành ô xám, kết quả có thêm `BAN_NHAP.txt` và `<mã>_CAN_THIET_KE.txt` (danh sách gửi thiết kế). Chưa dùng để nộp |
+| `NHAP=1` | Dựng bản nháp dù thiếu ảnh hoặc giọng. Ảnh thiếu thành ô xám, kết quả có thêm `BAN_NHAP.txt` và `<mã>_CAN_THIET_KE.docx` (danh sách gửi thiết kế). Chưa dùng để nộp |
 | `DE_LEN=1` | Bỏ bản `.story` đã sửa tay trong thư mục kết quả. Không có thì công cụ dừng để khỏi mất phần sửa |
 
 Dòng `(xem lại)` là chữ lệch giữa slide và PPT, thường do đã sửa lỗi gõ hoặc chữ nằm trong ảnh. Vẫn phải đọc từng dòng.
@@ -113,7 +113,10 @@ B.ghi(sys.argv[1],sys.argv[3] if len(sys.argv)>3 else None)
 |---|---|
 | `lam.sh`, `sua.sh`, `cai_dat.sh` | Lệnh chính |
 | `win.ps1`, `win.sh` | Gọi các lệnh trên từ Windows, tự đổi đường dẫn |
-| `bo_sung.py`, `can_thiet_ke.py` | Đưa ảnh, giọng gửi sau vào `.story`; danh sách gửi thiết kế |
+| `bo_sung.py` | Đưa ảnh, giọng gửi sau vào `.story` |
+| `can_thiet_ke.py` | Danh sách ảnh và giọng còn thiếu, theo từng slide PPT |
+| `thiet_ke.py`, `kem_chu.py` | Việc của thiết kế: xem cần ảnh nào, gom ảnh giao đi; cất chữ của hình vẽ vào PNG |
+| `soat_noi_dung.py` | Soát PPT với lời giảng trước khi thu giọng (SOAT_NOI_DUNG.md) |
 | `ra_soat.py` | Rà file đầu vào, liệt kê điều cần hỏi |
 | `tai_sgk.py` | Lấy vài trang SGK của bài để đối chiếu |
 | `bai_hoc.py` | Sổ bài học trên máy người dùng |

@@ -7,7 +7,7 @@ import dung
 from dung import *
 import bai_tap,hinh_can,phan_cap
 KIEU=('bia','muc_tieu','noi_dung_bai','phan','noi_dung','trac_nghiem')+bai_tap.DANG
-TRUONG=dict(bai={'ma','mon','ten','chuong','slide','nguon_anh','ghi_chu','template','giong','can_xem_lai','diem','mo_ta_anh','cong_thuc_dung'},
+TRUONG=dict(bai={'ma','mon','ten','chuong','slide','nguon_anh','ghi_chu','template','giong','can_xem_lai','diem','mo_ta_anh','vi_tri_anh','cong_thuc_dung'},
  slide={'kieu','ten','tieu_de','phu','so','y','khoi','chu_thich','cau_hoi','dap_an','dung','phan_hoi_dung','phan_hoi_sai','anh','lop','giong','giong_du','loi_thoai','con','nhieu','ngoai_ppt','ghi_chu','dong','nhom','hang','tam'},
  khoi={'nhan','chu','anh','chu_thich','bang','cot','nen','moc','ket','cot_dau','ghi_chu','bac','trong_tam','trong_tam_nen','suy_ra','mau','the','so'},lop={'nut','tieu_de','chu','anh','chu_thich','moc'})
 class LoiKeHoach(SystemExit):pass
