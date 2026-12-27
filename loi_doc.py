@@ -9,7 +9,7 @@ G = os.path.dirname(os.path.abspath(__file__))
 B = json.load(open(os.path.join(G, 'mon', 'cach_doc.json'), encoding='utf-8'))
 DAI_ANH, DAI_VIET, DAI_TOI_DA = 60, 150, 80
 CAU_MOI_TOI_DA = 30
-BIET = set(B['cong_thuc'].values()) | set(B['nguyen_to'].values())
+BIET = {t for v in [*B['cong_thuc'].values(), *B['nguyen_to'].values()] for t in re.findall(r"'[^']+'", v)}
 
 # ---------- đọc số ----------
 SO = 'không một hai ba bốn năm sáu bảy tám chín'.split()
