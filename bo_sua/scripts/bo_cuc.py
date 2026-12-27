@@ -39,7 +39,7 @@ FONT_MAC_DINH = {
 # Chỉ để đo tạm khi máy thiếu font. Bề rộng gần giống, không dùng cho sản phẩm.
 THAY_THE = {
     "arial": ["Liberation Sans", "Arimo", "Helvetica"],
-    "cambria math": ["Cambria", "STIX Two Math", "STIXGeneral", "Caladea", "DejaVu Serif"],
+    "cambria math": ["Cong Thuc", "STIX Two Math", "STIXGeneral", "Caladea", "DejaVu Serif"],
     "times new roman": ["Liberation Serif", "Tinos"],
 }
 # Chiều cao dòng tự nhiên (lần cỡ chữ), chỉ dùng khi font chưa cài nên không đọc được số thật
@@ -60,7 +60,7 @@ def thu_muc_font():
     return [d for d in ds if d.is_dir()]
 
 
-THEM = []
+THEM = [Path(__file__).resolve().parents[2] / "font"]        # có font Cong Thuc: cùng bề rộng với Cambria Math
 
 
 @lru_cache(None)
@@ -351,7 +351,7 @@ class BoDan:
             sp[0][0] = sp[0][0].lstrip()               # hai lệnh riêng: chỉ có một mảnh thì đầu và cuối là một
             sp[-1][0] = sp[-1][0].rstrip()
         sp = [x for x in sp if x[0]]
-        ho = max(3, 0.012 * w)                         # chữ dài thì Storyline đo lệch nhiều hơn
+        ho = max(6, 0.06 * w)                         # chữ dài thì Storyline đo lệch nhiều hơn
 
         def ve(x, cy, ra):
             if sp:

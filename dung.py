@@ -27,7 +27,7 @@ class Slide:
     def __init__(s,B,r,n,jpg,ten,cap,loai):
         s.B=B;s.M=B.M;s.r=r;s.n=n;s.jpg=jpg;s.ten=ten;s.cap=cap;s.loai=loai;s.L=r.find('shapeLst');s.old=list(s.L)
         for x in s.old:s.L.remove(x)
-        s.z=0;s.tl=[];s.warn=[];s.khoi=[];s.lops=[];s.giong=None;s.khoa=[];s.nhac=None;s.giu_bai=False;s.kem={}
+        s.z=0;s.tl=[];s.warn=[];s.khoi=[];s.lops=[];s.giong=None;s.khoa=[];s.nhac=None;s.giu_bai=False;s.kem={};s.den=None;s.co_den=False
     def giu(s,f):
         for x in s.old:
             if x.tag!='sound' and f(x):s.L.append(x);s.z=max(s.z,int(x.get('zOrder'))+1);s.tl.append((x,0));anim(x,False)
@@ -98,7 +98,7 @@ class Slide:
         """chữ của hình vẽ bằng code: hộp chữ thật đặt đè lên ảnh nét, đúng font môn và font công thức, giữ đúng cỡ chú thích khi hình được phóng to"""
         k=w/N['rong'];o=[]
         for q in N['chu']:
-            kt=1 if k>=.93 and abs(q['co']-N['co'])<.1 and not q['vec'] else k;px=q['co']*kt;pt=px/PX;f=q['chu'][0][1];c=cong_thuc.chu(f,q['chu'][0][2]);wc=q['w']*kt;x=l+(q['l']+{'trai':0,'giua':.5,'phai':1}[q['canh']]*q['w'])*k-{'trai':0,'giua':.5,'phai':1}[q['canh']]*wc
+            kt=1 if k>=.93 and abs(q['co']-N['co'])<.1 and not q['vec'] else k;px=q['co']*kt;pt=px/PX;f=q['chu'][0][1];c=cong_thuc.chu(f,q['chu'][0][2]);wc=max(q['w']*kt,sum(cong_thuc.chu(f_,d_).rong(c_,pt*(1 if m_==0 else SUB)) for c_,f_,d_,n_,m_ in q['chu']) if (f=='Cambria Math') else 0);x=l+(q['l']+{'trai':0,'giua':.5,'phai':1}[q['canh']]*q['w'])*k-{'trai':0,'giua':.5,'phai':1}[q['canh']]*wc
             cy=t+(q['yb']+(q['y']-q['yb'])*kt/k)*k-c.tam*px;h=c.cao*px/2
             e=cong_thuc._hop(s,x-4,cy-h,x+wc+4,cy+h,[(c_,f_,pt,d_,n_,{0:'Normal',-1:'Subscript',1:'Superscript'}[m_],False) for c_,f_,d_,n_,m_ in q['chu']],q['mau']);e.set('name','Chu hinh');o.append(e)
         return o
@@ -164,10 +164,20 @@ class Slide:
         return b
     def muiten(s,l,t,r,b,nen=None):
         e=reid(copy.deepcopy(KH['muiten']));fill(e,RGB(nen or s.M['vien']));line(e,RGB(nen or s.M['vien']),1);setloc(e,l,t,r,b);e.set('name','Arrow');return e
-    def bongden(s,l=924.8,t=443):
-        if s.B.M.get('bongden'):
-            m=[x for x in s.B.goc_bongden][0];e=reid(copy.deepcopy(m));e.attrib.pop('parentG',None);e.set('initState','Teach' if any(q.get('name')=='Teach' for q in e.iter('state')) else e.get('initState'))
-            w,h=155.18,150;setloc(e,l,t,l+w,t+h);s.mot(0,e,False)
+    def bongden(s,*_):
+        """nhân vật ở góc: đúng chỗ, đúng cỡ template đặt, không dời, không phóng. Slide nào của template có thì công cụ tự thêm, gọi tay cũng được"""
+        if s.den and not s.co_den:
+            s.co_den=True;m=s.B.goc_bongden[0];e=reid(copy.deepcopy(m));e.attrib.pop('parentG',None);e.set('initState','Teach' if any(q.get('name')=='Teach' for q in e.iter('state')) else e.get('initState'))
+            setloc(e,*s.den);e.set('name','Nhan vat');s.mot(0,e,False)
+    def _soat_den(s):
+        """không khối nào được chạm vào vùng của nhân vật"""
+        L,T,R,D=s.den;v=lambda x:[float(x.find('loc').get(k)) for k in 'ltrb'];co=set()
+        for x in s.L:
+            if x.tag in('group','sound','dragDropIntr') or x.find('loc') is None or x.get('name') in('Nhan vat','Khoa dap an','Khoa bai lam'):continue
+            l,t,r,b=v(x)
+            if r-l>1000 and b-t>580:continue                 # ảnh nền phủ kín slide
+            if min(r,R)-max(l,L)>1 and min(b,D)-max(t,T)>1:co.add(s._chu(x)[:40] or 'khối '+(x.get('name') or x.tag))
+        if co:s.warn.append(('ĐÈ LÊN NHÂN VẬT Ở GÓC (nhân vật đứng yên, phải dời nội dung)',f'vùng cần chừa: từ x {L:.0f}, y {T:.0f} trở đi. '+'; '.join(sorted(co)[:4])))
     def sotron(s,cx,cy,x,d=46,nen=None):
         """số thứ tự trong hình tròn"""
         f,pt=s.M['dau'];return [s.the(cx-d/2,cy-d/2,cx+d/2,cy+d/2,nen or s.M['nhan'],'FFFFFF',3,bo=d/2),s.tb(cx-d/2,cy-d/2+1,d,str(x),h=d,va='m',font=f,pt=pt,b=True,mau='lt1,00',align='Center')]
@@ -249,6 +259,7 @@ class Slide:
                 if st:anim(e,True)
         return max(5000,s.giong.ms+800,max(st for _,st in s.tl)+(500 if s.loai=='bia' else 1000))
     def _xong(s,i,n):
+        if s.den:s.bongden();s._soat_den()
         r=s.r;r.set('name',s.ten);dur=max(5000,max(st for _,st in s.tl)+2000)
         if s.giong:dur=s._khop_giong()
         for e,st in s.tl:
@@ -346,6 +357,15 @@ class Bai:
         B.layout_lop=B._layout_lop();B.them=0;B.phai_sua=[]
         if B.M.get('bongden'):
             n,a=B.M['bongden'];B.goc_bongden=[x for x in parse(B.S(n)).find('shapeLst') if x.tag=='pic' and x.get('assetG').startswith(a)]
+            B.den_mau={n:(B.ten_mau(n),[tuple(float(x.find('loc').get(k)) for k in 'ltrb') for x in L if (x.get('assetG') or '').startswith(a[:6])][:1]) for n,L in B.kho.items()}
+    def ten_mau(B,n):return (parse(B.S(n)).get('name') or '').strip().lower()
+    def vi_tri_den(B,loai,ten):
+        """chỗ template đặt nhân vật cho loại slide này; None nếu slide đó của template không có nhân vật"""
+        if loai=='bia' or not B.M.get('bongden'):return None
+        n=B.M['bongden'][0]
+        if loai=='phan':n=B.M['vo']['phan']
+        elif loai=='muctieu':n=next((k for k in B.den_mau for m in('mục tiêu','nội dung bài') if m in ten.lower() and B.den_mau[k][0].startswith(m)),n)
+        return next(iter(B.den_mau[n][1]),None)
     def _layout_lop(B):
         T={os.path.basename(f):etree.parse(f,etree.XMLParser(huge_tree=True)).getroot() for f in glob.glob(B.W+'story/slideLayouts/*.xml')}
         for f in sorted(glob.glob(B.W+'story/slideMasters/_rels/*.rels')):
@@ -382,7 +402,7 @@ class Bai:
             e=copy.deepcopy(B.toc[g0])
             for q in ('g','verG','corG'):e.set(q,G())
             e.set('refG',g);B.toc[g]=e;e=copy.deepcopy(B.sm[g0]);e.set('g',g);e.set('verG',r.get('verG'));B.sm[g]=e
-        s=Slide(B,r,m,jpg,ten,cap,loai);B.SL.append(s)
+        s=Slide(B,r,m,jpg,ten,cap,loai);s.den=B.vi_tri_den(loai,ten);B.SL.append(s)
         if loai!='bia':                              # nền là một ảnh phủ kín slide (Toán 8): giữ lại
             for x in s.old:
                 if x.tag=='pic' and x.get('zOrder')=='0':

@@ -20,7 +20,7 @@ python3 bo_sua/scripts/doc_story.py T_SH11.story
 | `nhan_manh` | Màu chữ nhấn `~...~` |
 | `vo` | Slide lấy nền cho từng loại: `bia`, `muctieu`, `noidung`, `phan`. Giá trị là phần đuôi tên file: `slide5.xml` ghi `"5"`, `slide.xml` ghi `""`. Không có trang mở phần thì bỏ `phan` |
 | `bia` | Vị trí các ô chữ trên bìa, mỗi ô `[trái, trên, rộng, cao, cỡ chữ, giãn dòng]`. Hai ô là tên chương rồi tên bài; một ô thì công cụ dồn cả hai vào đó |
-| `bongden` | `[đuôi tên slide, đầu mã ảnh]` của nhân vật ở góc. Không có nhân vật thì bỏ |
+| `bongden` | `[đuôi tên slide, đầu mã ảnh]` của nhân vật ở góc, lấy ở slide nội dung mà nhân vật đứng đúng chỗ thường thấy nhất trong template. Công cụ đặt nhân vật đúng chỗ, đúng cỡ đó. Không có nhân vật thì bỏ |
 | `logo` | `[loại vỏ, đầu mã ảnh, [trái, trên, phải, dưới]]` nếu logo là ảnh nằm trên slide chứ không nằm trong layout |
 | `player` | Tên file màu thanh điều khiển |
 

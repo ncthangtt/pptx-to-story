@@ -121,34 +121,54 @@ def dan(s,B,L,T,R,Bt,dan_vung,ne=None,ep=None):
         if noi[i]:N.append((z[0][0],o[-1],[(a+c)/2 for _,a,_,c,_ in z],y))
         o+=z;y=max(c[4] for c in z)
     if ne and any(r>ne[0]-6 and b>ne[1]-6 for _,_,_,r,b in o):return None
+    if tm>1:P+=(1-q)*8                                # khối phải co lại thì kém thoáng hơn
     return P,o,thieu,N
 def ve_noi(s,giay,cha,X,y1):
     """đường nối từ khối cha xuống giữa các khối con"""
     k,l,t,r,b=cha;xg=(l+r)/2 if not k.b.get('suy_ra') else l+80;y=(b+y1)/2;mau='#'+s.M['nhan'];X=sorted(X);n=lambda *a:s.net_cheo(*a,2.5,mau)
     s.nhom(giay,n(xg,b,xg,y),n(min(X+[xg]),y,max(X+[xg]),y),*[n(x,y,x,y1) for x in X])
-def so_do(s,B,tam,T,Bt):
-    """sơ đồ tổng kết: chủ đề ở giữa, 2 đến 6 ý hai bên"""
+def so_do(s,B,tam,T,Bt,den=None):
+    """sơ đồ tổng kết: chủ đề ở giữa, 2 đến 6 ý hai bên. den: vùng của nhân vật ở góc, sơ đồ phải tránh"""
+    cham=lambda V:den and any(r>den[0]-6 and b>den[1]-6 for _,_,_,r,b in V);PA=[]
+    for R,D in [(1020,Bt)]+([(1020,den[1]-8),(den[0]-12,Bt)] if den else []):
+        for f in(_bon_goc,_hai_ben):
+            q=f(s,B,tam,T,D,R)
+            if q and not cham(q[1]):PA.append(q)
+        if PA and min(q[0] for q in PA)<=0:break
+    thieu,V,ve=min(PA,key=lambda q:q[0])
+    if thieu>0:s.warn.append((f'CHẬT: thiếu {thieu:.0f}px chiều cao, bớt chữ (không tự thu nhỏ cỡ chữ)',s.ten))
+    ve()
+def _bon_goc(s,B,tam,T,Bt,R):
+    """3 hoặc 4 ý: chủ đề nằm giữa hai hàng, mỗi góc một ý. Trả về (px thiếu, vị trí, hàm vẽ) hoặc None"""
     M=s.M;f,pt=M['dau'];n=len(B)
-    if n in(3,4):                                    # chủ đề nằm giữa hai hàng, mỗi góc một ý
-        w=430;mau='#'+M['nhan'];net=lambda *a:s.net_cheo(*a,2.5,mau);rt=min(520,max(300,layout(doc([tam],fam=f,pt=pt,b=True),2000)[1][0][0][1]+70));ht=s.cao(tam,rt-40,font=f,pt=pt,b=True,ls=26)+34;co_=(Bt-T-ht-28)/2
-        H=[k.do(w) for k in B];h1,h2=max(H[:2]),max(H[2:])
-        if h1+h2<=2*co_:
-            g=min(50,(2*co_-h1-h2)/2);h1+=g;h2+=g;y0=T+(2*co_-h1-h2)/2;yt=y0+h1+14;yb=yt+ht;y2=yb+14
-            s.nhom(.3,s.the(540-rt/2,yt,540+rt/2,yb,M['nhan'],'FFFFFF',4,bo=min(30,ht/2)),s.tb(540-rt/2+20,yt,rt-40,tam,h=ht,va='m',font=f,pt=pt,b=True,mau='lt1,00',align='Center',ls=26))
-            for i,k in enumerate(B):
-                l=60+(i%2)*(960-w) if not(n==3 and i==2) else 540-w/2;t,b=(y0,y0+h1) if i<2 else (y2,y2+h2);xg=500 if i%2==0 else 580;y=(t+k.ho()+b)/2
-                s.nhom(1+i,*([net(540,yb,540,y2+k.ho())] if n==3 and i==2 else [net(xg,min(y,yt),xg,max(y,yt)) if i<2 else net(xg,yb,xg,y),net(l+w,y,xg,y) if i%2==0 else net(xg,y,l,y)]));k.ve(1+i,l,t,l+w,b)
-            return
-    tr=B[:(n+1)//2];ph=B[(n+1)//2:];w=min(376,max([350]+[layout(doc([k.nhan],fam=f,pt=pt,b=True),2000)[1][0][0][1]+68 for k in B if k.nhan]));xt,xp=60,1020-w;q=(960-2*w)*.13;gt,gp=60+w+q,1020-w-q;mau='#'+M['nhan'];net=lambda *a:s.net_cheo(*a,2.5,mau)
-    ht=s.cao(tam,gp-gt-16,font=f,pt=pt,b=True,ls=26)+36;cy=(T+Bt)/2;V=[]
-    s.nhom(.3,s.the(gt,cy-ht/2,gp,cy+ht/2,M['nhan'],'FFFFFF',4,bo=26),s.tb(gt+8,cy-ht/2,gp-gt-16,tam,h=ht,va='m',font=f,pt=pt,b=True,ls=26,mau='lt1,00',align='Center'))
+    if n not in(3,4):return None
+    xg0=(60+R)/2;w=min(430,(R-60-100)/2);mau='#'+M['nhan'];net=lambda *a:s.net_cheo(*a,2.5,mau);rt=min(520,max(300,layout(doc([tam],fam=f,pt=pt,b=True),2000)[1][0][0][1]+70));ht=s.cao(tam,rt-40,font=f,pt=pt,b=True,ls=26)+34;co_=(Bt-T-ht-28)/2
+    H=[k.do(w) for k in B];h1,h2=max(H[:2]),max(H[2:])
+    if h1+h2>2*co_:return None
+    g=min(50,(2*co_-h1-h2)/2);h1+=g;h2+=g;y0=T+(2*co_-h1-h2)/2;yt=y0+h1+14;yb=yt+ht;y2=yb+14;V=[]
+    for i,k in enumerate(B):
+        l=60+(i%2)*(R-60-w) if not(n==3 and i==2) else xg0-w/2;t,b=(y0,y0+h1) if i<2 else (y2,y2+h2);V.append((k,l,t,l+w,b))
+    def ve():
+        s.nhom(.3,s.the(xg0-rt/2,yt,xg0+rt/2,yb,M['nhan'],'FFFFFF',4,bo=min(30,ht/2)),s.tb(xg0-rt/2+20,yt,rt-40,tam,h=ht,va='m',font=f,pt=pt,b=True,mau='lt1,00',align='Center',ls=26))
+        for i,(k,l,t,r,b) in enumerate(V):
+            xg=xg0-40 if i%2==0 else xg0+40;y=(t+k.ho()+b)/2
+            s.nhom(1+i,*([net(xg0,yb,xg0,y2+k.ho())] if n==3 and i==2 else [net(xg,min(y,yt),xg,max(y,yt)) if i<2 else net(xg,yb,xg,y),net(r,y,xg,y) if i%2==0 else net(xg,y,l,y)]));k.ve(1+i,l,t,r,b)
+    return 0,V,ve
+def _hai_ben(s,B,tam,T,Bt,R):
+    """chủ đề ở giữa, các ý thành hai cột trái phải"""
+    M=s.M;f,pt=M['dau'];n=len(B)
+    tr=B[:(n+1)//2];ph=B[(n+1)//2:];w=min(376,max([350]+[layout(doc([k.nhan],fam=f,pt=pt,b=True),2000)[1][0][0][1]+68 for k in B if k.nhan]));w=min(w,(R-60-190)/2);xt,xp=60,R-w;q=(R-60-2*w)*.13;gt,gp=60+w+q,R-w-q;mau='#'+M['nhan'];net=lambda *a:s.net_cheo(*a,2.5,mau)
+    ht=s.cao(tam,gp-gt-16,font=f,pt=pt,b=True,ls=26)+36;cy=(T+Bt)/2;V=[];thieu=0
     for K,x in((tr,xt),(ph,xp)):
         if not K:continue
-        h=[k.do(w) for k in K];du=Bt-T-sum(h)-18*(len(K)-1)
-        if du<0:s.warn.append((f'CHẬT: thiếu {-du:.0f}px chiều cao, bớt chữ (không tự thu nhỏ cỡ chữ)',s.ten))
+        h=[k.do(w) for k in K];du=Bt-T-sum(h)-18*(len(K)-1);thieu=max(thieu,-du)
         g=max(0,du)/len(K);c=min(g,60);y=T+(g-c)*len(K)/2
         for k,hh in zip(K,h):V.append((k,x,y,x+w,y+hh+c));y+=hh+c+18
-    for i,(k,l,t,r,b) in enumerate(sorted(V,key=lambda v:B.index(v[0]))):
-        y=(t+k.ho()+b)/2;a,c,xm=(r,gt,r+q/2) if l<300 else (gp,l,gp+q/2);ym=min(max(y,cy-ht/2+14),cy+ht/2-14)
-        D=[net(a,y,c,y)] if abs(ym-y)<2 else [net(r,y,xm,y),net(xm,min(y,ym),xm,max(y,ym)),net(xm,ym,gt,ym)] if l<300 else [net(xm,y,l,y),net(xm,min(y,ym),xm,max(y,ym)),net(gp,ym,xm,ym)]
-        s.nhom(1+i,*D);k.ve(1+i,l,t,r,b)
+    V.sort(key=lambda v:B.index(v[0]))
+    def ve():
+        s.nhom(.3,s.the(gt,cy-ht/2,gp,cy+ht/2,M['nhan'],'FFFFFF',4,bo=26),s.tb(gt+8,cy-ht/2,gp-gt-16,tam,h=ht,va='m',font=f,pt=pt,b=True,ls=26,mau='lt1,00',align='Center'))
+        for i,(k,l,t,r,b) in enumerate(V):
+            y=(t+k.ho()+b)/2;xm=r+q/2 if l<300 else gp+q/2;ym=min(max(y,cy-ht/2+14),cy+ht/2-14)
+            D=[net(r,y,gt,y) if l<300 else net(gp,y,l,y)] if abs(ym-y)<2 else [net(r,y,xm,y),net(xm,min(y,ym),xm,max(y,ym)),net(xm,ym,gt,ym)] if l<300 else [net(xm,y,l,y),net(xm,min(y,ym),xm,max(y,ym)),net(gp,ym,xm,ym)]
+            s.nhom(1+i,*D);k.ve(1+i,l,t,r,b)
+    return thieu,V,ve

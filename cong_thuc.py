@@ -34,18 +34,18 @@ def loi(x):
         try:phan_tich(m[1])
         except (LoiKyPhap,ValueError,IndexError) as e:return f'công thức "{m[1]}": {e}'
     return None
-HEP='\u200a'
+HEP='\u200a';CHI_SO_DUOI='₀₁₂₃₄₅₆₇₈₉'
 class Chu:
-    """số đo của một font. Cambria Math đo bằng Caladea (cùng bề rộng chữ), chữ Hi Lạp và chữ có dấu Caladea không có thì đo bằng Liberation Serif."""
+    """số đo của một font. Cambria Math đo bằng CongThuc (Caladea đã nới cho đúng bề rộng Cambria Math, xem font/tao_cong_thuc.py), chữ Hi Lạp và chữ có dấu không có thì đo bằng Liberation Serif."""
     def __init__(f,ten,dam):
         f.ten,f.dam=ten,dam;d='Bold' if dam else 'Regular'
-        f.tep=[FD+f'Caladea-{d}.ttf',FD+f'LiberationSerif-{d}.ttf'] if ten=='Cambria Math' else [FILES.get((ten,1 if dam else 0)) or FILES[ten,1]]
+        f.tep=[FD+f'CongThuc-{d}.ttf',FD+f'LiberationSerif-{d}.ttf'] if ten=='Cambria Math' else [FILES.get((ten,1 if dam else 0)) or FILES[ten,1]]
         f.pil_=[ImageFont.truetype(p,1000) for p in f.tep];f.co_=[set(bo_cuc.TTFont(p).getBestCmap()) for p in f.tep];f.cmap=set().union(*f.co_)
         h=bo_cuc.TTFont(f.tep[0])['hhea'];u=bo_cuc.TTFont(f.tep[0])['head'].unitsPerEm;f.cao=1.17 if ten=='Cambria Math' else natural(ten);f.tam=(h.ascent+h.descent)/u/2
     def _f(f,c):return next((p for p,m in zip(f.pil_,f.co_) if ord(c) in m),f.pil_[0])
     def rong(f,s,pt):
         w=0
-        for m in re.finditer(r'.',s or '',re.S):w+=f._f(m[0]).getlength(m[0])
+        for m in re.finditer(r'.',s or '',re.S):w+=max(f._f(m[0]).getlength(m[0]),390 if f.ten=='Cambria Math' and m[0] in CHI_SO_DUOI else 0)
         return w/1000*pt*PX
     def muc_in(f,s,pt):
         B=[f._f(c).getbbox(c,anchor='ls') for c in s if not c.isspace()] or [(0,0,0,0)];return min(b[1] for b in B)/1000*pt*PX,max(b[3] for b in B)/1000*pt*PX
@@ -55,6 +55,18 @@ _f={}
 def chu(ten,dam):
     if (ten,dam) not in _f:_f[ten,dam]=Chu(ten,dam)
     return _f[ten,dam]
+def rong_dong(b):
+    """bề rộng một đoạn khi nằm trên một dòng; None nếu có font không đo được"""
+    w=0
+    for q in b.iter('Span'):
+        y=q.find('Style');t=(q.get('Text') or '').strip('\r\n')
+        if y is None or not t:continue
+        f=y.get('FontFamily') or 'Arial';pt=float(y.get('FontSize') or 12)/K*(SUB if y.get('Elevation') not in(None,'Normal') else 1);dam=y.get('FontIsBold')=='True'
+        if f=='Cambria Math':w+=chu(f,dam).rong(t,pt)
+        elif (f,0) in FILES or (f,1) in FILES:w+=width(t,f,dam,y.get('FontIsItalic')=='True',pt*PX)
+        else:return None
+        w+=len(t)*float(y.get('Spacing') or 0)/K*PX
+    return w
 class Dan(BoDan):
     """như BoDan nhưng dấu căn, mũi tên vectơ và dấu góc vẽ bằng nét kẻ, để không phụ thuộc font trên máy mở bài"""
     def net(s,x1,y1,x2,y2,day,mui=False):return dict(the='net',l=x1,t=y1,r=x2,b=y2,day=day,mui=mui,nen=s.mau)
@@ -85,6 +97,7 @@ def _hop(s,l,t,r,b,spans,mau,align='Center'):
         for k,v in dict(FontFamily=f,FontSize=f'{pt*K:.6f}',FontIsBold=str(bool(dam)),FontIsItalic=str(bool(ng)),Elevation=el,ForegroundColor=NHAN if nh else mau,LinkColor=NHAN if nh else mau).items():
             if k in z.attrib:z.set(k,v)
         B.append(q)
+    if align=='Center':du=max(4,.05*(r-l));l-=du;r+=du          # chừa thêm hai bên: Storyline đo rộng hơn chút là tự ngắt dòng. Hộp trong suốt, chữ canh giữa nên không xê dịch
     setloc(e,l,t,r,b);settext(e,etree.tostring(d,encoding='unicode'));e.set('vertAlign','m');q=e.find('bounds');q.set('r',fmt(r-l));q.set('b',fmt(b-t));e.set('name','Text');return e
 def ve_manh(s,M,mau):
     """mảnh công thức thành vật của slide"""

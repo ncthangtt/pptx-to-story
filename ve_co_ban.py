@@ -135,7 +135,7 @@ class Hinh:
         c=[int(mau.lstrip('#')[i:i+2],16) for i in(0,2,4)];s='#%02X%02X%02X'%tuple(round(v+(255-v)*.62) for v in c);h.grad[k]=f'<radialGradient id="{k}" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="{s}"/><stop offset=".62" stop-color="{mau}"/><stop offset="1" stop-color="{mau}"/></radialGradient>';return f'url(#{k})'
     # ---- chữ
     def _tep(h,dam,ng):
-        if h.kh:return FD+f'Caladea-{"Bold" if dam else "Regular"}.ttf'
+        if h.kh:return FD+f'CongThuc-{"Bold" if dam else "Regular"}.ttf'
         for k in((1 if dam else 0)+(2 if ng else 0),1 if dam else 0,1):
             if (h.font,k) in FILES:return FILES[h.font,k]
     def _manh(h,s,dam,ng,co):

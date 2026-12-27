@@ -15,7 +15,7 @@ Cả hai đều dùng được: **soát PPT với lời giảng trước khi thu
 
 **Công cụ không làm:** không tạo giọng, không dùng AI vẽ ảnh, không tự sửa nội dung bài.
 
-> **Đọc trước khi dùng.** Chưa ai mở thử file `.story` do công cụ này tạo ra trong Storyline 360. File đã qua hai bộ kiểm cấu trúc và chạy được trong trình duyệt, nhưng điều đó không chứng minh Storyline mở được. Trước khi nộp, hãy mở `.story` bằng máy có Storyline, xem lại và publish từ đó.
+> **Đọc trước khi dùng.** Đã mở được một bài Vật lí 10 do công cụ này dựng trong Storyline 360: nền, chữ, ảnh hiện đúng; hai lỗi thấy ở đó (công thức gãy dòng, chữ dính nhau khi xuống dòng) đã sửa, bản sửa chưa ai mở lại. Chưa ai thử trong Storyline: câu hỏi, kéo thả, lớp (layer), publish, và gắn thêm ảnh, giọng vào file đã lưu lại từ Storyline. Trước khi nộp, hãy mở `.story` bằng máy có Storyline, xem lại và publish từ đó.
 
 > **AI đang đọc trang này:** mở https://raw.githubusercontent.com/ncthangtt/pptx-to-story/main/AGENTS.md, đọc hết và làm theo từ mục đầu tiên. Đừng bắt người dùng tự cài.
 
@@ -138,8 +138,8 @@ Môn hoặc lớp khác: [THEM_MON.md](THEM_MON.md).
 ## Nguồn gốc
 
 - `bo_sua/` lấy từ bộ skill "storyline", đã vá thêm. Cách ghi thẳng XML `.story` dựa trên tài liệu `AGENT.MD`. Phần kiểm font, chính tả, nguồn ảnh dựa trên một bộ 4 skill dựng Storyline. Tác giả skill "storyline" và `AGENT.MD` đã đồng ý cho đăng công khai.
-- Font trong `font/`: Mulish, League Spartan, Liberation Sans, Liberation Serif, Caladea, giấy phép SIL OFL 1.1, xem `font/*_OFL.txt`.
-- Gói SCORM dùng Cambria nếu máy người xem có; không có thì dùng Caladea, cùng bề rộng chữ. File `.story` vẫn ghi Cambria Math.
+- Font trong `font/`: Mulish, League Spartan, Liberation Sans, Liberation Serif, Cong Thuc, giấy phép SIL OFL 1.1, xem `font/*_OFL.txt`. Cong Thuc là Caladea được nới cho bằng bề rộng Cambria Math (`font/tao_cong_thuc.py`).
+- Font Cambria Math của Microsoft không được kèm. Gói SCORM và ảnh xem trước hiện công thức bằng Cong Thuc, máy nào cũng giống nhau. File `.story` ghi Cambria Math, Storyline trên Windows có sẵn font này.
 - Tiếng đúng, sai trong `am/` do công cụ tự tạo, dùng tự do.
 - `cai_dat.sh` tải mô hình nghe tiếng Việt của dự án [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (zipformer-vi-int8-2025-04-20). Trang phát hành không ghi rõ giấy phép của mô hình; kho này không chép lại mô hình. Dùng cho việc kinh doanh thì nên hỏi lại.
 - Giọng trong `vi_du/bai_mau/giong/` là giọng máy, tạo bằng Piper với giọng vais1000 (dữ liệu VAIS-1000, CC BY 4.0).

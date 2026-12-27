@@ -310,40 +310,39 @@ def dan(s,B,L,T,R,Bt,ne=None,ep=None):
                     if ne and any(r>ne[0]-6 and b>ne[1]-6 for _,_,_,r,b in o):continue
                     UV.append((p1+p2+3+nho(o2)+(0 if phai else 1.5)+(4 if B.index(A[0])==0 and phai else 0),[next(z for z in o if z[0] is k) for k in B],max(t1,t2)))
     return min(UV,key=lambda x:x[0]) if UV else None
-def dan_cap(s,B,t,day,ep,nhan_vat):
-    """dàn theo phân cấp. Trả về (vị trí, px thiếu, đường nối, có nhân vật) hoặc None nếu slide này không cần"""
+def _chon(PA):
+    """cách dàn tốt nhất: đủ chỗ trước, đẹp sau"""
+    return min((q for q in PA if q),key=lambda q:(max(0,q[2]),q[0]))
+def dan_cap(s,B,t,day,ep,ne):
+    """dàn theo phân cấp, tránh vùng ne của nhân vật. Trả về (điểm phạt, vị trí, px thiếu, đường nối) hoặc None nếu slide này không cần"""
     ro=any(k.cap for k in B)
     if isinstance(ep,list) or not(ro or any(k.ket for k in B) and len(B)>1):return None
-    phan_cap.CHAT[0]=False;b=phan_cap.dan(s,B,60,t,1020,day,dan,None,ep)
+    def thu(t0):
+        q=[phan_cap.dan(s,B,60,t0,1020,day,dan,ne,ep)]
+        if ne:                                         # nằm hẳn phía trên nhân vật, hoặc cả bài hẹp lại đứng bên trái nhân vật
+            q.append(phan_cap.dan(s,B,60,t0,1020,ne[1]-8,dan,None,ep));a=phan_cap.dan(s,B,60,t0,ne[0]-12,day,dan,None,ep);q.append((a[0]+6,)+a[1:])
+        return _chon(q)
+    phan_cap.CHAT[0]=False;b=thu(t)
     if b[2]>0 and ro:                                  # chật: bớt lề và khoảng hở, rồi mới cho ảnh nhỏ lại
         phan_cap.CHAT[0]=True
         for e in(1,.62):
             for k in B:k.ep=e;k._d={}
-            b=phan_cap.dan(s,B,60,t-6,1020,day,dan,None,ep)
+            b=thu(t-6)
             if b[2]<=0:break
-        return b[1:]+(False,)
-    if b[2]>0 and not ro:return None                   # kế hoạch không ghi bậc: chật thì để cách xếp thường thử
-    if nhan_vat:
-        a=phan_cap.dan(s,B,60,t,1020,day,dan,None,ep);thap=max(q[4] for q in a[1])
-        if thap<437:return a[1:]+(True,)
-        a=phan_cap.dan(s,B,60,t,1020,day,dan,(924,443),ep)
-        if a and a[2]<=0 and a[0]<=b[0]+14:return a[1:]+(True,)
-    return b[1:]+(False,)
+        return b
+    return b if ro or b[2]<=0 else None                # kế hoạch không ghi bậc: chật thì để cách xếp thường thử
 def noi_dung(s,S,t):
-    m0=len(lib.RONG);B=[Khoi(s,b) for b in S['khoi']];NUT=S.get('lop') or [];ep=S.get('hang');day=590-(58 if NUT else 0);t+=14
-    nhan_vat=s.B.M.get('bongden') and s.B.M.get('nhan_vat',True) and not NUT;kq=None
-    if S.get('tam'):phan_cap.so_do(s,B,S['tam'],t,day);return nut_lop(s,NUT,540) if NUT else None
-    cap=dan_cap(s,B,t,day,ep,nhan_vat);N=[]
-    if cap:o_,th_,N,co=cap;kq=(0,o_,th_)
-    elif nhan_vat:
-        a=dan(s,B,60,t,1020,day,(924,443),ep);b=dan(s,B,60,t,1020,day,None,ep);kq=a if a and a[0]<=b[0]+14 and a[2]<=0 else None;co=kq is not None
-    else:co=False
-    if not kq:
-        kq=b if nhan_vat else dan(s,B,60,t,1020,day,None,ep)
-        if kq[2]>0:                                      # chật: cho ảnh nhỏ bớt rồi dàn lại, chữ vẫn giữ cỡ quy định
-            for k in B:k.ep=.62;k._d={}
-            q=dan(s,B,60,t,1020,day,None,ep);kq=q if q[2]<kq[2] else kq
-    p,o,thieu=kq
+    m0=len(lib.RONG);B=[Khoi(s,b) for b in S['khoi']];NUT=S.get('lop') or [];ep=S.get('hang');day=590-(58 if NUT else 0);t+=14;ne=s.den and s.den[:2]
+    if S.get('tam'):phan_cap.so_do(s,B,S['tam'],t,day,ne);return nut_lop(s,NUT,540) if NUT else None
+    def thu():
+        q=[dan(s,B,60,t,1020,day,ne,ep)]
+        if ne:a=dan(s,B,60,t,ne[0]-12,day,None,ep);q.append((a[0]+6,)+a[1:])
+        return _chon(q)+([],)
+    kq=dan_cap(s,B,t,day,ep,ne) or thu()
+    if kq[2]>0 and not any(k.cap for k in B):            # chật: cho ảnh nhỏ bớt rồi dàn lại, chữ vẫn giữ cỡ quy định
+        for k in B:k.ep=.62;k._d={}
+        q=thu();kq=q if q[2]<kq[2] else kq
+    p,o,thieu,N=kq
     if thieu>0:s.warn.append((f'CHẬT: thiếu {thieu:.0f}px chiều cao, bớt chữ hoặc bỏ bớt ảnh (không tự thu nhỏ cỡ chữ)',s.ten))
     del lib.RONG[m0:]          # các lần đo thử không tính
     for i,(k,l,tt,r,b) in enumerate(o):
@@ -351,16 +350,16 @@ def noi_dung(s,S,t):
             if con is k:phan_cap.ve_noi(s,.5+i,cha,X,y)
         k.ve(.5+i,l,tt,r,b)
     if NUT:nut_lop(s,NUT,540)
-    elif co:s.bongden()
 # ================================================================ bảng nổi và trắc nghiệm
 def nut_lop(s,DS,t):
     """hàng nút ở đáy slide, bấm nút nào thì mở bảng nổi của nút đó"""
-    f,pt=s.M['dau'];ws=[layout(doc([d['nut']],fam=f,pt=pt,b=True),2000)[1][0][0][1]+60 for d in DS];tong=sum(ws)+16*(len(ws)-1);x=540-tong/2
-    if tong>960:s.warn.append(('CÁC NÚT MỞ BẢNG NỔI RỘNG QUÁ SLIDE',str(round(tong))))
+    f,pt=s.M['dau'];ws=[layout(doc([d['nut']],fam=f,pt=pt,b=True),2000)[1][0][0][1]+60 for d in DS];tong=sum(ws)+16*(len(ws)-1);R=s.den[0]-12 if s.den else 1020;bot=min(28,max(0,-(-(tong-R+60)//len(ws))));ws=[w-bot for w in ws];tong-=bot*len(ws)      # nút hẹp lề lại khi hàng nút dài quá
+    x=540-tong/2 if 540+tong/2<=R else (60+R-tong)/2
+    if tong>R-60:s.warn.append(('CÁC NÚT MỞ BẢNG NỔI RỘNG QUÁ SLIDE',str(round(tong))))
     for i,(d,w) in enumerate(zip(DS,ws)):
         e=s.nut(x,t,x+w,t+44,d['nut']);y=s.lop(d['nut']);bang_noi(y,d);s.bam(e,'hien_lop',y);s.mot(.5+len(s.khoi),e,moc=d.get('moc'));x+=w+16
 def bang_noi(y,d):
-    k=Khoi(y,{q:d[q] for q in('chu','anh','chu_thich') if d.get(q)});td=d.get('tieu_de') or d['nut'];w=820 if k.anh or len(' '.join(str(c) for c in k.chu))>160 else 640;h=min(max(k.do(w-40)+130,240),540)
+    k=Khoi(y,{q:d[q] for q in('chu','anh','chu_thich') if d.get(q)});td=d.get('tieu_de') or d['nut'];w=780 if k.anh or len(' '.join(str(c) for c in k.chu))>160 else 640;h=min(max(k.do(w-40)+130,240),540)
     if k.anh:h=min(max(h,430),540)
     if k.do(w-40)+130>540:y.warn.append(('CHẬT TRONG BẢNG NỔI',d['nut']))
     l,t=540-w/2,304-h/2;f,pt=y.M['dau'];y.mot(0,y.mo_nen(),False)
@@ -376,11 +375,13 @@ def trac_nghiem(s,S,t):
     M=s.M;A=S['dap_an'];n=len(A);A=[re.sub(r'^\s*[A-Fa-f][.)]\s*','',a) for a in A] if all(re.match(r'\s*'+x+r'[.)]\s*\S',a,re.I) for x,a in zip('ABCDEF',A)) else A;d=S['dung'];d=[d] if isinstance(d,str) else d;nhieu=len(d)>1 or S.get('nhieu');anh=S.get('anh');t+=12
     wq=960 if not anh else 610;CH=doan(S['cau_hoi']);hq=max(s.cao(CH,wq-48)+28,64);s.nhom(.5,s.the(60,t,60+wq,t+hq,M['nhat']),s.tb(84,t,wq-48,CH,h=hq,va='m'))
     if anh:
-        a=anh[0] if isinstance(anh,list) else anh;ct=S.get('chu_thich');s.nhom(.5,s.the(686,t,1020,540),s.anh(a,698,t+10,310,540-t-20-(34 if ct else 0),alt=ct or 'Hình của câu hỏi'),*([s.chu(698,506,310,ct)] if ct else []))
+        a=anh[0] if isinstance(anh,list) else anh;ct=S.get('chu_thich');dy=min(540,s.den[1]-8) if s.den else 540;s.nhom(.5,s.the(686,t,1020,dy),s.anh(a,698,t+10,310,dy-t-20-(34 if ct else 0),alt=ct or 'Hình của câu hỏi'),*([s.chu(698,dy-34,310,ct)] if ct else []))
     day=536;y0=t+hq+18;ng=[]
-    for cot in(1,2) if max(len(a) for a in cong_thuc.phang(A))>42 or anh else (2,1):
-        w=(wq-(cot-1)*18)/cot;hang=-(-n//cot);cao=[max(s.cao([f'{"ABCDEF"[i]}. {A[i]}' for i in range(r*cot,min(n,r*cot+cot))][k:k+1],w-52) for k in range(min(cot,n-r*cot)))+24 for r in range(hang)]
-        if sum(max(52,c) for c in cao)+14*(hang-1)<=day-y0 or cot==(2 if max(len(a) for a in cong_thuc.phang(A))>42 or anh else 1):break
+    CT_=(1,2) if max(len(a) for a in cong_thuc.phang(A))>42 or anh else (2,1);CH_=[(wq,536,c) for c in CT_]
+    if s.den and 60+wq>s.den[0]-8:CH_=[(wq,s.den[1]-8,c) for c in CT_]+[(s.den[0]-72,536,c) for c in CT_]      # đáp án nằm hẳn trên nhân vật, không đủ chỗ thì hẹp lại
+    for wd,day,cot in CH_:
+        w=(wd-(cot-1)*18)/cot;hang=-(-n//cot);cao=[max(s.cao([f'{"ABCDEF"[i]}. {A[i]}' for i in range(r*cot,min(n,r*cot+cot))][k:k+1],w-52) for k in range(min(cot,n-r*cot)))+24 for r in range(hang)]
+        if sum(max(52,c) for c in cao)+14*(hang-1)<=day-y0:break
     cao=[max(52,c) for c in cao];du=min(22,max(0,(day-y0-sum(cao)-14*(hang-1))/hang));cao=[c+du for c in cao]
     if sum(cao)+14*(hang-1)>day-y0+.5:s.warn.append((f'CHẬT: đáp án thiếu {sum(cao)+14*(hang-1)-day+y0:.0f}px',S['cau_hoi'][:50]))
     O=[];y=y0;nen_ct={}
@@ -433,7 +434,7 @@ def trac_nghiem(s,S,t):
         s.bam(b,'doi',b,'Normal',neu=[(b,True,'Rong')]);s.bam(b,'doi',b,'Lan2',neu=[(b,True,'Rong2')])
         for e in O:s.bam(b,'doi',e,'Disabled',neu=[(b,True,'Xong')])
         s.mot(1.5+len(O),b)
-    s.khoa_dap_an(60,y0-6,60+wq,596)
+    s.khoa_dap_an(60,y0-6,60+wd,596)
 # ================================================================ các kiểu slide
 def danh_sach(s,S,so=False):
     """mục tiêu, nội dung bài: danh sách thẻ xếp dọc"""
@@ -441,11 +442,16 @@ def danh_sach(s,S,so=False):
     if S.get('phu'):s.mot(0,s.tb(60,84,960,doan(S['phu']),align='Center'),False);tr=124
     for i,x in enumerate(Y):
         a,x=(x if isinstance(x,list) else (str(i+1),x));D.append((a,doan(x)))
-    wa=max(max(layout(doc([a],fam=f,pt=pt,b=True),900)[1][0][0][1] for a,_ in D)+36,64);w=860-wa-44;CH=[s.cao(x,w) for _,x in D];co=560-tr;H=next((h for v in(28,22,16) for h in[[max(c+v,64) for c in CH]] if sum(h)+8*(n-1)<=co),[c+16 for c in CH]);ho=min(30,(co-sum(H))/max(1,n))
+    wa=max(max(layout(doc([a],fam=f,pt=pt,b=True),900)[1][0][0][1] for a,_ in D)+36,64);PA=[(110,970,560,16)]
+    if s.den:PA=[(110,970,s.den[1]-8,28),(60 if s.den[0]<900 else 80,s.den[0]-12,560,16)]      # danh sách nằm hẳn trên nhân vật, không đủ chỗ thì hẹp lại
+    for L,R,D_,v0 in PA:
+        w=R-L-wa-44;CH=[s.cao(x,w) for _,x in D];co=D_-tr;h=[[max(c+v,64) for c in CH] for v in(28,22,16) if v>=v0];H=next((q for q in h if sum(q)+(12 if v0>16 else 8)*(n-1)<=co),None)
+        if H:break
+    H=H or [c+16 for c in CH];ho=min(30,(co-sum(H))/max(1,n))
     if sum(H)+8*(n-1)>co:s.warn.append((f'CHẬT: danh sách thiếu {sum(H)+8*(n-1)-co:.0f}px',s.ten))
     ho=max(8,ho);t=tr+max(0,(co-sum(H)-ho*(n-1))/2)*.6
     for i,((a,x),h) in enumerate(zip(D,H)):
-        s.nhom(.5+i,s.the(110,t,970,t+h),s.the(110,t,110+wa,t+h,M['nhan'],bong=False),s.tb(110,t,wa,a,h=h,va='m',font=f,pt=pt,b=True,mau='lt1,00',align='Center'),s.tb(110+wa+22,t,w,x,h=h,va='m'));t+=h+ho
+        s.nhom(.5+i,s.the(L,t,R,t+h),s.the(L,t,L+wa,t+h,M['nhan'],bong=False),s.tb(L,t,wa,a,h=h,va='m',font=f,pt=pt,b=True,mau='lt1,00',align='Center'),s.tb(L+wa+22,t,w,x,h=h,va='m'));t+=h+ho
 def phan(s,S):
     M=s.M;f,pt=M['dau'];td=S.get('tieu_de') or S['ten'];m=re.match(r'^((?:PHẦN|CHƯƠNG)\s+[IVX\d]+)\s*[.:\-–]?\s*(.+)$',td,re.I);P=[m[1].upper()+'.',viet_hoa(m[2])] if m else [viet_hoa(td)];K=dict(font=f,pt=30,b=True,mau=M['mau_dau'],align='Center',ls=27);h=s.cao(P,720,**K)
     phu=doan(S.get('phu')) if S.get('phu') else [];hp=s.cao(phu,680)+16 if phu else 0;cao=max(170,h+hp+70);t=300-cao/2

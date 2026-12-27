@@ -50,4 +50,4 @@ File `.story` là bản gốc, người dùng chỉnh tay trong Storyline lúc n
 
 Mở xem từng ảnh trong `xem_truoc/` trước khi giao, nói rõ slide nào còn xấu. Người dùng góp ý thì sửa xong ghi lại bằng `bai_hoc.py` để bài sau không lặp.
 
-Đưa file `.story`, gói SCORM và các chỗ cần người xem lại. Nhắc người dùng mở thử `.story` bằng Storyline trước khi nộp, vì chưa ai kiểm chứng điều này.
+Đưa file `.story`, gói SCORM và các chỗ cần người xem lại. Nhắc người dùng mở thử `.story` bằng Storyline trước khi nộp: mới có một bài Vật lí 10 được mở thử, câu hỏi, kéo thả, lớp và publish thì chưa.

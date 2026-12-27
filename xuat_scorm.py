@@ -5,6 +5,7 @@ Dùng:    python3 xuat_scorm.py bai.story goi.zip
 from PIL import Image
 import copy,math,sys,zipfile,hashlib,html,re,json,os,io,collections
 from lxml import etree
+from cong_thuc import rong_dong
 HERE=os.path.dirname(os.path.abspath(__file__));K=0.8881578947;PXPT=96/72
 NAT={'Arial':1.15,'League Spartan':.92,'Mulish':1.255,'Cambria Math':1.17}
 FONTS={'League Spartan':{(700,'normal'):'LeagueSpartan-Bold.ttf',(400,'normal'):'LeagueSpartan-Regular.ttf'},
@@ -77,7 +78,8 @@ class Story:
         if h is None:s.dem('màu chữ chưa đọc được: '+n,False);h='000000'
         g=int(g or '0',16);return '#'+(s.shade(h,g) if g else h)
     # ---- chữ
-    def doc(s,d):
+    def doc(s,d,W=0,H=0):
+        """W, H: chỗ dành cho chữ. Đoạn mà công cụ tính là vừa một dòng thì cấm trình duyệt tự ngắt, để máy người xem có font rộng hơn cũng không gãy công thức"""
         o='';d=re.sub(r'^<\?xml.*?\?>','',d.replace('\r',''))
         for b in etree.fromstring(d).iter('Block'):
             z=b.find('Style');a=z.attrib if z is not None else {};lt=b.find('Style/ListStyle')
@@ -92,13 +94,14 @@ class Story:
                 it='italic' if y.get('FontIsItalic')=='True' else 'normal'
                 s.fonts.add((base,w,it));mx=max(mx,px*NAT.get(base,1.2))
                 e={'Subscript':'font-size:.65em;vertical-align:-.22em;line-height:0','Superscript':'font-size:.65em;vertical-align:.42em;line-height:0'}.get(y.get('Elevation'),'')
-                t=html.escape(q.get('Text').replace('\n',' '));t=f'<span style="{e}">{t}</span>' if e else t
+                t=html.escape(q.get('Text').rstrip('\n').replace('\n',' '));t=f'<span style="{e}">{t}</span>' if e else t
                 ho="'Cong thuc','Cong thuc 2','Cambria Math'" if base=='Cambria Math' else f"'{base}'"
                 h+=f'<span style="font-family:{ho},Arial,\'Arial du phong\',sans-serif;font-size:{px:.2f}px;color:{s.tcol(y.get("ForegroundColor"))};font-weight:{w}'+(';font-style:italic' if it=='italic' else '')+(f';letter-spacing:{float(y.get("Spacing") or 0)/K*PXPT:.2f}px' if float(y.get('Spacing') or 0) else '')+(';text-decoration:underline' if y.get('FontIsUnderline')=='True' else '')+f'">{t}</span>'
             mx=mx or 16
             ls=float(a.get('LineSpacing') or 20);lh=ls/K*PXPT if a.get('LineSpacingRule')=='Exactly' else mx*ls/20
+            rg=rong_dong(b) if W else None;cam=rg is not None and (rg<=W-float(a.get('LeadingMargin') or 0)/K*PXPT or H<1.9*mx and all(q.find('Style[@FontFamily="Cambria Math"]') is not None for q in b.iter('Span') if q.get('Text').strip()))
             m=[float(a.get(k) or 0)/K*PXPT for k in('SpacingBefore','SpacingAfter','LeadingMargin','FirstLineMargin')]
-            o+=f'<div class="b" style="line-height:{lh:.2f}px;text-align:{(a.get("Justification") or "Left").lower()};padding:{m[0]:.1f}px 0 {m[1]:.1f}px {m[2]:.1f}px;font-size:{mx/1.2:.1f}px">'+(f'<i class="u" style="left:{max(0,m[2]-20):.1f}px">{html.escape(lt.get("BulletChar") or "•")}</i>' if bul else '')+(h or '&nbsp;')+'</div>'
+            o+=f'<div class="b" style="line-height:{lh:.2f}px;text-align:{(a.get("Justification") or "Left").lower()};padding:{m[0]:.1f}px 0 {m[1]:.1f}px {m[2]:.1f}px;font-size:{mx/1.2:.1f}px{";white-space:pre" if cam else ""}">'+(f'<i class="u" style="left:{max(0,m[2]-20):.1f}px">{html.escape(lt.get("BulletChar") or "•")}</i>' if bul else '')+(h or '&nbsp;')+'</div>'
         return o
     # ---- một đối tượng -> html
     def shp(s,x,ox=0,oy=0,trong_state=False):
@@ -128,7 +131,7 @@ class Story:
                 for c,cw in zip(ro.find('cells'),cs):
                     if c.get('rowSpan','1') not in('1','0') or c.get('columnSpan','1') not in('1','0'):s.dem('ô bảng gộp',False)
                     m=c.find('style/margins');bc=s.col(c.find('style/topBorder')) or 'transparent';va={'Top':'flex-start','Bottom':'flex-end'}.get(c.find('style').get('verticalAlign'),'center')
-                    o+=f'<div class="c" style="left:{xx:.2f}px;top:{y:.2f}px;width:{cw:.2f}px;height:{hh:.2f}px;align-items:{va};background:{s.col(c.find("style/background/fillColor")) or "transparent"};box-shadow:0 0 0 .5px {bc},inset 0 0 0 .5px {bc}"><div style="width:100%;padding:{m.get("t")}px {m.get("r")}px {m.get("b")}px {m.get("l")}px">{s.doc(c.get("text"))}</div></div>';xx+=cw
+                    o+=f'<div class="c" style="left:{xx:.2f}px;top:{y:.2f}px;width:{cw:.2f}px;height:{hh:.2f}px;align-items:{va};background:{s.col(c.find("style/background/fillColor")) or "transparent"};box-shadow:0 0 0 .5px {bc},inset 0 0 0 .5px {bc}"><div style="width:100%;padding:{m.get("t")}px {m.get("r")}px {m.get("b")}px {m.get("l")}px">{s.doc(c.get("text"),cw-float(m.get("l"))-float(m.get("r")),hh)}</div></div>';xx+=cw
                 y+=hh
             return f'<div class="s" style="{pos}">{o}</div>'
         if t0=='clkAreaRect':s.dem('vùng bấm');return f'<div class="s" style="{pos}"></div>'
@@ -166,7 +169,7 @@ class Story:
         if tx and '<Span' in tx:
             q=x.find('textMargin');M=[(d if float(q.get(k))<0 else float(q.get(k))) for k,d in(('l',10),('t',5),('r',10),('b',5))] if q is not None else [0]*4
             va=x.get('vertAlign');va='flex-start' if va=='t' or(va!='m' and t0=='textBox') else 'flex-end' if va=='b' else 'center'
-            inner=s.doc(tx)
+            inner=s.doc(tx,w-M[0]-M[2],h-M[1]-M[3])
         hinh=f'<div class="s" style="inset:0;{stl}{rad}{bong}{"transform:"+" ".join(q for q in tf if "scale" in q)+";" if fx or fy else ""}"></div>' if stl else ''
         chu=f'<div class="t" style="padding:{M[1]}px {M[2]}px {M[3]}px {M[0]}px;justify-content:{va}">{inner}</div>' if inner else ''
         return f'<div class="s" style="{pos}{"transform:rotate("+x.get("rot")+"deg);" if rot>0 else ""}">{hinh}{chu}</div>'
@@ -400,18 +403,16 @@ class Story:
             f=FONTS.get(b,{}).get((w,i)) or FONTS.get(b,{}).get((w,'normal'))
             p=next((os.path.join(d,f) for d in FDIR if f and os.path.exists(os.path.join(d,f))),None)
             if p:s.out['font/'+f]=open(p,'rb').read();css+=f"@font-face{{font-family:'{b}';font-weight:{w};font-style:{i};src:url(font/{f})}}\n"
-            elif b=='Cambria Math':              # font của Microsoft không được kèm, thay bằng Caladea (cùng bề rộng chữ) và Liberation Serif
+            elif b=='Cambria Math':              # font của Microsoft không được kèm, thay bằng CongThuc (cùng bề rộng) và Liberation Serif
                 d_='Bold' if w>=700 else 'Regular'
-                for ten_,f in(('Cong thuc',f'Caladea-{d_}.ttf'),('Cong thuc 2',f'LiberationSerif-{d_}.ttf')):
+                for ten_,f in(('Cong thuc',f'CongThuc-{d_}.ttf'),('Cong thuc 2',f'LiberationSerif-{d_}.ttf')):
                     p=next((os.path.join(d,f) for d in FDIR if os.path.exists(os.path.join(d,f))),None)
-                    if p and i=='normal' or p and 'font/'+f not in s.out:
-                        s.out['font/'+f]=open(p,'rb').read();may=("local('Cambria Bold')" if d_=='Bold' else "local('Cambria')")+',' if ten_=='Cong thuc' else '';ep=';ascent-override:90%;descent-override:25%;line-gap-override:0%' if may else ''   # máy có Cambria thì dùng Cambria; ép chiều cao dòng như Caladea để chữ không xê dịch
-                        q=f"@font-face{{font-family:'{ten_}';font-weight:{w};src:{may}url(font/{f}){ep}}}\n";css+=q if q not in css else ''
+                    if p:s.out['font/'+f]=open(p,'rb').read();q=f"@font-face{{font-family:'{ten_}';font-weight:{w};src:url(font/{f})}}\n";css+=q if q not in css else ''
             elif b not in('Arial',):s.dem(f'font {b} {w} {i}: gói không kèm, dùng font của máy',False)
         ten=D['player']['ten'] or s.ten
         s.out['index.html']=open(HERE+'/khung_xem.html',encoding='utf-8').read().replace('/*FONT*/',css).replace('{{TEN}}',html.escape(ten)).encode()
         s.out['bai.js']=('window.BAI='+json.dumps(D,ensure_ascii=False,sort_keys=True).replace('</','<\\/')+';').encode()
-        L=[f'NGUỒN: {s.ten}',f'SHA-256: {s.sha}',f'Số slide: {len(s.slides)}','','Gói này do công cụ xuat_scorm.py đọc trực tiếp từ file .story nói trên. Đây KHÔNG phải gói do Articulate Storyline publish.','Gói chạy được không chứng minh file .story mở được trong Storyline.','','ĐÃ CHUYỂN:']+[f'  {v:4d}  {k}' for k,v in sorted(s.tk.items())]+['','CHƯA CHUYỂN HOẶC CHUYỂN CHƯA ĐÚNG:']+([f'  {v:4d}  {k}' for k,v in sorted(s.cb.items())] or ['  (không có)'])
+        L=[f'NGUỒN: {s.ten}',f'SHA-256: {s.sha}',f'Số slide: {len(s.slides)}','','Gói này do công cụ xuat_scorm.py đọc trực tiếp từ file .story nói trên. Đây KHÔNG phải gói do Articulate Storyline publish.','Gói chạy được không chứng minh file .story chạy đúng trong Storyline, vẫn cần mở thử.','','ĐÃ CHUYỂN:']+[f'  {v:4d}  {k}' for k,v in sorted(s.tk.items())]+['','CHƯA CHUYỂN HOẶC CHUYỂN CHƯA ĐÚNG:']+([f'  {v:4d}  {k}' for k,v in sorted(s.cb.items())] or ['  (không có)'])
         s.bc='\n'.join(L)+'\n';s.out['bao_cao_chuyen_doi.txt']=s.bc.encode('utf-8-sig')
         fs=''.join(f'<file href="{html.escape(n)}"/>' for n in sorted(s.out))
         id_='GOP-'+s.sha[:12]

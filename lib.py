@@ -30,16 +30,17 @@ def runs(s,b=False,i=False):
         elif t: out.append((re.sub('[\ue000-\ue0ff]',lambda m:chr(ord(m[0])-0xE000),t),bold or nh,i,el,nh))
     return out
 def doc(paras,fam='Arial',pt=20,color='dk1,00',b=False,i=False,align='Left',ls=21,ul0=False,nl='\n',gian=0):
-    """paras: chuỗi hoặc ('*',chuỗi) cho gạch đầu dòng"""
+    """paras: chuỗi hoặc ('*',chuỗi) cho gạch đầu dòng. Mỗi đoạn trừ đoạn cuối phải kết thúc bằng dấu xuống dòng ngay trong Span, thiếu thì Storyline nối liền hai đoạn"""
     o=[f'<Document {NS}>','  <Content>']
     for n,p in enumerate(paras):
         bul=isinstance(p,tuple); s=p[1] if bul else p; fs=pt
         if bul and p[0]!='*': fs=p[0];bul=False
         o+=['    <Block>',f'      <Style FlowDirection="LeftToRight" LeadingMargin="{23.98026 if bul else 0}" TrailingMargin="0" FirstLineMargin="0" Justification="{align}" ListLevel="1" LineSpacingRule="Multiple" LineSpacing="{ls}" SpacingBefore="0" SpacingAfter="0">',
          f'        <ListStyle ListType="{"Bullet" if bul else "None"}" ListTypeFormat="Plain" Start="1" Color="{color}" BulletChar="•" BulletFont="Arial">','          <BulletPicture Size="0x0" />','        </ListStyle>','      </Style>']
-        for t,bb,ii,el,nh in runs(s,b,i):
+        R=runs(s,b,i) or [('',b,i,'Normal',False)]
+        for k,(t,bb,ii,el,nh) in enumerate(R):
             cl=NHAN if nh else color
-            o+=[f'      <Span Text="{html.escape(t)}">',f'        <Style FontFamily="{fam}" FontSize="{fs*K:.6f}" FontIsBold="{bb}" FontIsItalic="{ii}" FontIsUnderline="{ul0 and n==0}" FontIsStrikeout="False" ForegroundColor="{cl}" BackgroundColor="#000000,00" Elevation="{el}" Spacing="{gian}" DisplayCase="AsIs" LinkColor="{color}" />','      </Span>']
+            o+=[f'      <Span Text="{html.escape(t)}{"&#xA;" if k==len(R)-1 and n<len(paras)-1 else ""}">',f'        <Style FontFamily="{fam}" FontSize="{fs*K:.6f}" FontIsBold="{bb}" FontIsItalic="{ii}" FontIsUnderline="{ul0 and n==0}" FontIsStrikeout="False" ForegroundColor="{cl}" BackgroundColor="#000000,00" Elevation="{el}" Spacing="{gian}" DisplayCase="AsIs" LinkColor="{color}" />','      </Span>']
         o+=['    </Block>']
     o+=['  </Content>','</Document>']
     return nl.join(o)
@@ -54,7 +55,7 @@ def layout(d,w):
         for s in bl.iter('Span'):
             z=s.find('Style');px=float(z.get('FontSize'))/K*PX;fam=z.get('FontFamily');mx=max(mx,px*natural(fam))
             q=px*(SUB if z.get('Elevation')!='Normal' else 1)
-            for part in re.findall(r' +|[^ ]+',s.get('Text')): toks.append((part,width(part,fam,z.get('FontIsBold')=='True',z.get('FontIsItalic')=='True',q)))
+            for part in re.findall(r' +|[^ \n]+',s.get('Text')): toks.append((part,width(part,fam,z.get('FontIsBold')=='True',z.get('FontIsItalic')=='True',q)))
         # gộp token liền nhau thành từ
         words=[];cur=['',0]
         for t,x in toks:
@@ -113,7 +114,7 @@ def settext(e,d):
     if t is None:
         t=etree.Element('text');e.find('hLink').addnext(t)
     t.text=d
-    pl='\n'.join(''.join(s.get('Text') for s in b.iter('Span')) for b in etree.fromstring(d).iter('Block'))
+    pl='\n'.join(''.join(s.get('Text') for s in b.iter('Span')).rstrip('\n') for b in etree.fromstring(d).iter('Block'))
     e.find('plain').text=pl
 def write(path,root,standalone=True):
     s=etree.tostring(root,encoding='unicode'); s=re.sub(r'(?<! )/>',' />',s)

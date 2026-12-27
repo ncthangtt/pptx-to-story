@@ -5,7 +5,8 @@
 ## Điều chắc chắn và điều chưa biết
 
 - Chắc: `.story` là gói hợp lệ, cấu trúc XML chỉ dùng thẻ và thuộc tính đã gặp trong file `.story` thật. SCORM đọc từ chính `.story` đó, trong gói có tên file và SHA-256.
-- Chưa biết: `.story` có mở được trong Storyline 360 hay không, và lớp, trạng thái, trigger mới tạo có chạy đúng trong Storyline hay không. Chưa ai mở thử. Khi có người mở, nên thử kĩ: quay lại slide câu hỏi có giữ bài đã làm không, tấm khoá trong suốt có chặn bấm khi đang đọc đề không, thả thẻ vào ô đã có thẻ khác thì sao, và dòng chữ có công thức có bị lệch không.
+- Đã mở được một bài Vật lí 10 (chữ, ảnh, công thức, giọng) trong Storyline 360 trên Windows.
+- Chưa biết: lớp, trạng thái, trigger, kéo thả có chạy đúng trong Storyline không; publish có đủ không; `--bo-sung` có chạy trên file đã lưu lại từ Storyline không. Khi thử, xem kĩ: quay lại slide câu hỏi có giữ bài đã làm không, tấm khoá trong suốt có chặn bấm khi đang đọc đề không, thả thẻ vào ô đã có thẻ khác thì sao, và dòng chữ có công thức có bị lệch không.
 - SCORM này không phải do Storyline publish.
 
 ## Lệnh `lam.sh` làm gì
@@ -101,7 +102,6 @@ B.bia('CHƯƠNG 3. TÊN CHƯƠNG')
 s=B.slide('noidung','1. Khái niệm');s.tieude('1. Khái niệm')
 s.nhom(.5,s.the(60,118,640,300),*s.nhan(80,97,'Khái niệm'),s.tb(84,130,532,'Chữ có **từ khoá**.',h=160,va='m'))
 s.nhom(1.5,s.the(660,118,1020,400),s.anh('slide2_1.png',672,130,336,220,alt='Mô tả ảnh'),s.chu(672,360,336,'Chú thích.'))
-s.bongden()
 B.ghi(sys.argv[1],sys.argv[3] if len(sys.argv)>3 else None)
 ```
 
@@ -128,7 +128,7 @@ B.ghi(sys.argv[1],sys.argv[3] if len(sys.argv)>3 else None)
 | `phan_cap.py` | Bố cục phân cấp, sơ đồ tổng kết |
 | `hinh_can.py`, `ve_hinh.py`, `ve_co_ban.py`, `ve_mon.py`, `ve_tu_do.py`, `ve_hinh.js` | Vẽ hình bằng code (VE_HINH.md) |
 | `bai_tap.py` | Bài điền, chọn, kéo thả, phân loại, đúng sai |
-| `cong_thuc.py` | Phân số, căn, vectơ |
+| `cong_thuc.py`, `font/tao_cong_thuc.py` | Phân số, căn, vectơ; font đo công thức cho đúng bề rộng Cambria Math |
 | `am_them.py`, `am/` | Tiếng đúng, sai |
 | `giong.py` | Nghe, đối chiếu, khớp giọng |
 | `dung.py`, `lib.py`, `khuon/` | Ghi XML `.story` |
@@ -143,7 +143,7 @@ B.ghi(sys.argv[1],sys.argv[3] if len(sys.argv)>3 else None)
 - Có ý chính, ý nhánh, kết luận rõ ràng, không để các khối ngang hàng to bằng nhau (KE_HOACH.md, mục Phân cấp).
 - Số slide và nội dung giống PPT. Không vừa ở cỡ chữ quy định thì báo, không tự giảm cỡ chữ.
 - Không tự thêm dòng nguồn ảnh trên slide. Ảnh cần nguồn đã có chữ trong ảnh, không được cắt mất. Nguồn đầy đủ nằm trong file Excel.
-- Nhân vật ở góc giữ nguyên cỡ. Slide chật thì bỏ.
+- Nhân vật ở góc giữ đúng chỗ, đúng cỡ template đặt, slide chật cũng không dời, không bỏ. Công cụ tự thêm, kể cả bài viết tay bằng Python. Nội dung phải chừa vùng đó (Vật lí 10: từ x 931, y 459 trở đi trên khung 1080 × 608; mỗi môn mỗi khác, `s.den` cho biết), đè lên thì công cụ báo.
 - Fade 0,5 giây. Không có giọng thì khối đầu ở 0,5 giây, các khối sau cách nhau 1 giây.
 - Slide đầu ẩn nút điều hướng, slide cuối ẩn "Tiếp tục".
 

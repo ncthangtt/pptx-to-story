@@ -104,6 +104,21 @@ for n in SL:
     for e in r.find('shapeLst'):
         if e.get('parentG') and e.get('parentG') not in P:loi(n,'parentG hỏng',e.get('name'))
         if e.tag=='group' and any(c.text not in P for c in e.findall('childLst/g')):loi(n,'group trỏ con không có')
+# chữ: hai lỗi chỉ lộ ra khi mở bằng Storyline, trình duyệt không thấy
+from cong_thuc import rong_dong
+from lib import K,PX
+for i,n in enumerate(SL,1):
+    for e in X[n].iter():
+        if not isinstance(e.tag,str):continue
+        for d in(e.findtext('text'),e.get('text')):
+            if not d or '<Block' not in d:continue
+            Bk=list(etree.fromstring(d).iter('Block'));T=[''.join(q.get('Text') or '' for q in b.iter('Span')) for b in Bk]
+            for a,b in zip(T,T[1:]):
+                if not a.endswith('\n'):loi(f'slide {i}: thiếu dấu xuống dòng giữa hai đoạn, Storyline sẽ nối liền: "{a.strip()[-20:]}{b.strip()[:20]}"')
+            lc=e.find('loc')
+            if e.tag!='textBox' or lc is None or e.get('wrap')!='true' or 'FontFamily="Cambria Math"' not in d or len(T)>1 or ' ' not in T[0].strip():continue
+            m=e.find('textMargin');le=[float(m.get(k)) if m is not None else 0 for k in 'lr'];hop=abs(float(lc.get('r'))-float(lc.get('l')))-sum(10 if v<0 else v for v in le);cao=abs(float(lc.get('b'))-float(lc.get('t')));w=rong_dong(Bk[0]);pt=max(float(q.find('Style').get('FontSize')) for q in Bk[0].iter('Span'))/K
+            if w and cao<1.9*pt*PX*1.17 and w*1.03+2>hop:loi(f'slide {i}: ô công thức hẹp, Storyline sẽ tự ngắt dòng: "{T[0].strip()[:40]}" cần {w*1.03+2:.0f}, có {hop:.0f}')
 for e in st.iter('tocSlideEntry'):
     if e.get('refG') not in g and not any(a.tag=='deleted' for a in e.iterancestors()):loi('mục lục trỏ slide không có',e.get('refG'))
 sm=[e.get('g') for e in X['docProps/summary.xml'].iter('slide')]

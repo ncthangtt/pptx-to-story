@@ -119,6 +119,6 @@ Ví dụ chạy được của mọi kiểu nằm ở `vi_du/hinh_ve/`. **Chép 
 ## Giới hạn
 
 - Hình phức tạp như giải phẫu cơ thể, máy móc nhiều chi tiết thì nhờ thiết kế.
-- Chữ và số trong hình được đặt lên slide thành chữ thật của Storyline, đúng font của môn (công thức là Cambria Math), sửa được. Ảnh PNG chỉ còn nét. Máy dựng không có Cambria nên ảnh xem trước hiện Caladea, một font cùng bề rộng và rất giống.
+- Chữ và số trong hình được đặt lên slide thành chữ thật của Storyline, đúng font của môn (công thức là Cambria Math), sửa được. Ảnh PNG chỉ còn nét. Máy dựng không có Cambria nên ảnh xem trước hiện một font cùng bề rộng và rất giống.
 - File PNG giao đi (`thiet_ke.py giao`) có đủ chữ như ảnh thường, và cất thêm phần chữ ở trong. Đưa vào bài lúc dựng hay gắn sau bằng `--bo-sung` thì chữ vẫn thành chữ thật. Ảnh bị nén hoặc lưu lại bằng phần mềm khác thì mất phần cất thêm, dùng như ảnh thường.
 - Vẽ đúng cỡ chỗ trống. Chỗ trên slide nhỏ hơn hình thì chữ bị thu nhỏ theo, công cụ sẽ báo.
