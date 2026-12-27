@@ -19,6 +19,10 @@ def key(n=11): return ''.join(random.choice(B58) for _ in range(n))
 random.seed(1310)
 NHAN='#C2410C'
 NS='xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema"'
+TU_MAU=[]                                              # [(regex cụm từ, '#màu')]: cùng một khái niệm thì cùng màu ở mọi slide, xem dam_mau.py
+def mau_chu(nh,nen):
+    """màu của đoạn chữ: nh là màu khái niệm, True là màu nhấn, False là màu thường. Trên nền đậm (chữ trắng) thì giữ chữ trắng"""
+    return (nh if nen.startswith('dk1') else nen) if isinstance(nh,str) else NHAN if nh else nen
 def runs(s,b=False,i=False):
     """**đậm**, _chỉ số dưới_, ^chỉ số trên^, ~chữ đậm tô màu nhấn~"""
     out=[];bold=b;el='Normal';nh=False;s=re.sub(r'\\([_^~*\\])',lambda m:chr(0xE000+ord(m[1])),s)   # \_ \^ \~ \* là chính ký tự đó
@@ -28,7 +32,16 @@ def runs(s,b=False,i=False):
         elif t=='_': el='Normal' if el=='Subscript' else 'Subscript'
         elif t=='^': el='Normal' if el=='Superscript' else 'Superscript'
         elif t: out.append((re.sub('[\ue000-\ue0ff]',lambda m:chr(ord(m[0])-0xE000),t),bold or nh,i,el,nh))
-    return out
+    if not TU_MAU or i:return out
+    o=[]
+    for t,bb,ii,e,nh in out:
+        M=sorted(((m.start(),m.end(),c) for q,c in TU_MAU for m in q.finditer(t)),key=lambda x:(x[0],-x[1])) if e=='Normal' and not nh else [];x=0
+        for a,z,c in M:
+            if a<x:continue
+            if a>x:o.append((t[x:a],bb,ii,e,nh))
+            o.append((t[a:z],True,ii,e,c));x=z
+        if x<len(t):o.append((t[x:],bb,ii,e,nh))
+    return o
 def doc(paras,fam='Arial',pt=20,color='dk1,00',b=False,i=False,align='Left',ls=21,ul0=False,nl='\n',gian=0):
     """paras: chuỗi hoặc ('*',chuỗi) cho gạch đầu dòng. Mỗi đoạn trừ đoạn cuối phải kết thúc bằng dấu xuống dòng ngay trong Span, thiếu thì Storyline nối liền hai đoạn"""
     o=[f'<Document {NS}>','  <Content>']
@@ -39,7 +52,7 @@ def doc(paras,fam='Arial',pt=20,color='dk1,00',b=False,i=False,align='Left',ls=2
          f'        <ListStyle ListType="{"Bullet" if bul else "None"}" ListTypeFormat="Plain" Start="1" Color="{color}" BulletChar="•" BulletFont="Arial">','          <BulletPicture Size="0x0" />','        </ListStyle>','      </Style>']
         R=runs(s,b,i) or [('',b,i,'Normal',False)]
         for k,(t,bb,ii,el,nh) in enumerate(R):
-            cl=NHAN if nh else color
+            cl=mau_chu(nh,color)
             o+=[f'      <Span Text="{html.escape(t)}{"&#xA;" if k==len(R)-1 and n<len(paras)-1 else ""}">',f'        <Style FontFamily="{fam}" FontSize="{fs*K:.6f}" FontIsBold="{bb}" FontIsItalic="{ii}" FontIsUnderline="{ul0 and n==0}" FontIsStrikeout="False" ForegroundColor="{cl}" BackgroundColor="#000000,00" Elevation="{el}" Spacing="{gian}" DisplayCase="AsIs" LinkColor="{color}" />','      </Span>']
         o+=['    </Block>']
     o+=['  </Content>','</Document>']

@@ -125,6 +125,8 @@ B.ghi(sys.argv[1],sys.argv[3] if len(sys.argv)>3 else None)
 | `nhap.py` | PPT thành `ke_hoach.json` |
 | `kiem_dau_vao.py` | Kiểm đủ thiếu trước khi dựng |
 | `ke_hoach.py` | Dàn trang, quiz, bảng nổi từ kế hoạch |
+| `mau_bo_cuc.py` | 14 bố cục mẫu (BO_CUC.md) |
+| `dam_mau.py` | In đậm, màu chữ: tô theo `tu_mau` và nhắc chỗ chưa hợp lý |
 | `phan_cap.py` | Bố cục phân cấp, sơ đồ tổng kết |
 | `hinh_can.py`, `ve_hinh.py`, `ve_co_ban.py`, `ve_mon.py`, `ve_tu_do.py`, `ve_hinh.js` | Vẽ hình bằng code (VE_HINH.md) |
 | `bai_tap.py` | Bài điền, chọn, kéo thả, phân loại, đúng sai |

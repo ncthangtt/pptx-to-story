@@ -8,7 +8,7 @@ MAU={'cam':'C2560A','do':'B3261E','luc':'2B7F50','xanh':'2468C8','tim':'6D3FB0'}
 RIENG=('bac','trong_tam','suy_ra','mau','the','so')
 G_=16;NOI=34;CHAT=[False]            # khoảng hở thường, khoảng hở có đường nối
 def co(b):return any(b.get(t) for t in RIENG)
-def soat(n,b):
+def soat(n,b,mau=False):
     L=[];chu=lambda x:isinstance(x,str) and x.strip()
     if b.get('bac') is not None and b['bac'] not in BAC:L.append(f'{n}: "bac" là một trong {", ".join(BAC)}')
     if b.get('mau') is not None and b['mau'] not in MAU:L.append(f'{n}: "mau" là một trong {", ".join(MAU)}')
@@ -16,13 +16,13 @@ def soat(n,b):
     for t in('trong_tam','the','so'):
         if b.get(t) is not None and not chu(b[t]):L.append(f'{n}: "{t}" phải là chữ')
     if b.get('suy_ra') and not(b.get('trong_tam') and b.get('chu')):L.append(f'{n}: "suy_ra" cần có cả "chu" và "trong_tam"')
-    if co(b) and (b.get('bang') or not b.get('chu')):L.append(f'{n}: bac, trong_tam, mau, the, so chỉ dùng cho khối có "chu", không dùng cho bảng hay khối chỉ có ảnh')
+    if (any(b.get(t) for t in RIENG if t not in('mau','so')) if mau else co(b)) and (b.get('bang') or not b.get('chu')):L.append(f'{n}: bac, trong_tam, mau, the, so chỉ dùng cho khối có "chu", không dùng cho bảng hay khối chỉ có ảnh')
     if co(b) and isinstance(b.get('anh'),list) and len(b['anh'])>1:L.append(f'{n}: khối có phân cấp chỉ kèm được một ảnh')
     if b.get('ket') and b.get('bac'):L.append(f'{n}: đã là "ket" thì không ghi "bac"')
     return L
 def phang_lang(S):
     """slide có từ ba khối chữ ngang hàng, không khối nào nổi hơn: cần người nghĩ xem ý nào là chính"""
-    B=S.get('khoi') or [];return S.get('kieu')=='noi_dung' and not S.get('tam') and len(B)>=3 and all(b.get('chu') for b in B) and not any(co(b) or b.get('ket') or b.get('nhan') or b.get('nen') for b in B)
+    B=S.get('khoi') or [];return S.get('kieu')=='noi_dung' and not S.get('tam') and not S.get('bo_cuc') and len(B)>=3 and all(b.get('chu') for b in B) and not any(co(b) or b.get('ket') or b.get('nhan') or b.get('nen') for b in B)
 class Bac:
     """phần đo và vẽ của khối có phân cấp. k là Khoi trong ke_hoach.py"""
     def __init__(p,k):
@@ -69,7 +69,7 @@ class Bac:
             f,pt=M['than'];tw=min(layout(doc([p.the],fam=f,pt=pt,b=True),2000)[1][0][0][1]+44,rk-l-24);xg=(l+rk)/2
             it+=[s.the(xg-tw/2,d-o['the'],xg+tw/2,d,p.mau or M['nhan'],bo=o['the']/2,bong=False),s.tb(xg-tw/2+6,d-o['the'],tw-12,[p.the],h=o['the'],va='m',b=True,mau='lt1,00',align='Center')];d-=o['the']+10
         dong=len(k._dong(W));giua=chinh or k.ket or k.anh and p.bac=='nhanh' or not p.so and not p.mau and p.bac!='dan' and o['kieu']!='ngang' and not any(isinstance(q,tuple) for q in k.chu) and (k.anh or dong<=2 or len(k.chu)==dong and o['kieu']=='suy')
-        if o['kieu']=='ngang' and chinh:giua=False
+        if o['kieu']=='ngang' and chinh or any(isinstance(q,tuple) for q in k.chu):giua=False           # có gạch đầu dòng thì canh trái
         if o['tt']:
             if o['kieu']=='doc':
                 f=min(max(p.rong_tt+20,min(W,240)),W);xg=x+W/2;it+=p._tt(xg-f/2,d-o['tt'],xg+f/2,d);d-=o['tt']+10

@@ -5,7 +5,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from pptx import Presentation
 from pptx.util import Emu
 from PIL import Image
-import giong,phan_cap,hinh_can
+import giong,phan_cap,hinh_can,mau_bo_cuc
 HERE=os.path.dirname(os.path.abspath(__file__));MON=json.load(open(HERE+'/mon/mon.json',encoding='utf-8'))
 sys.path.insert(0,HERE)
 from dung import tim_mon
@@ -194,8 +194,34 @@ def bang_roi(C):
     if len(X)<3 or len(U)<.8*len(X)*len(Y) or len(U)>len(X)*len(Y):return None
     T=[[next((' '.join(c.D) for c in y if c in x),'') for x in X] for y in Y]
     return (T,U) if sum(bool(v) for r in T for v in r)==len(U) else None
+def so_sanh_roi(C,P):
+    """các ô chữ rời xếp thành bảng so sánh: hàng tên đối tượng ở trên, cột tiêu chí bên trái. Trả về (khối theo bố cục ma_tran, các vật đã dùng) hoặc None"""
+    N=[c for c in C if c.dam and len(c.D)==1 and len(bo(c.D[0]))<40];gx=lambda v:(v.l+v.r)/2;gy=lambda v:(v.t+v.b)/2;tot=None
+    for a in N:
+        cot=sorted([c for c in N if abs(c.t-a.t)<.025],key=gx)
+        if not 2<=len(cot)<=4:continue
+        hang=sorted([c for c in N if c not in cot and c.t>a.t and gx(c)<cot[0].l+.02 and gx(c)<.2],key=gy)
+        if 2<=len(hang)<=5 and max(map(gx,hang))-min(map(gx,hang))<.07 and (tot is None or len(cot)>len(tot[0])):tot=cot,hang
+    if not tot:return None
+    cot,hang=tot;kc=min(gx(b)-gx(a) for a,b in zip(cot,cot[1:]));O={};da=[*cot,*hang]
+    for v in sorted([c for c in C if c not in da]+[p for p in P if getattr(p,'file',None)],key=lambda v:v.t):
+        x=min(cot,key=lambda c:abs(gx(c)-gx(v)));y=min(hang,key=lambda c:abs(gy(c)-gy(v)))
+        if v.loai=='chu' and (abs(gx(x)-gx(v))>.35*kc or v.w>1.25*kc):continue
+        b=O.setdefault((id(y),id(x)),dict(tieu_chi=bo(y.D[0]).strip(': '),nhan=bo(x.D[0]).strip(': ')))
+        if v.loai=='chu':b['chu']=b.get('chu',[])+v.D
+        elif 'anh' in b:continue
+        else:
+            b['anh']=v.file
+            if hasattr(v,'ct'):b['chu_thich']=v.ct
+        da.append(v)
+    if sum('chu' in b for b in O.values())<.75*len(cot)*len(hang):return None
+    B=[O[id(y),id(x)] for y in hang for x in cot if (id(y),id(x)) in O]
+    for b in B:
+        if len(b.get('chu',[]))==1:b['chu']=b['chu'][0]
+    return B,da
+SO={}                                                   # số thứ tự trang trí của từng slide, không phải chữ nhưng cho biết các ô có thứ tự
 def lam(D,ma,mon):
-    VTA.clear();pr=Presentation(D+'/ppt.pptx');n=len(pr.slides);W,H=pr.slide_width,pr.slide_height;S=[vat(s,W,H) for s in pr.slides];BC=[];A,thua=ten_anh(D+'/hinh_anh',n);dem=collections.Counter(x for s in S for x in {v.sha for v in s if v.loai in('anh','to')})
+    VTA.clear();SO.clear();pr=Presentation(D+'/ppt.pptx');n=len(pr.slides);W,H=pr.slide_width,pr.slide_height;S=[vat(s,W,H) for s in pr.slides];BC=[];A,thua=ten_anh(D+'/hinh_anh',n);dem=collections.Counter(x for s in S for x in {v.sha for v in s if v.loai in('anh','to')})
     lap=collections.Counter(x for s in S for x in {' '.join(v.D) for v in s if v.loai=='chu' and v.t>.88});KQ=[];K=dict(ma=ma,mon=mon,ten='',chuong='',can_xem_lai=[],slide=KQ);dung_anh=set();CT=chu_thich_anh(D);soi_so_anh(D,A,thua,S,CT,BC)
     for i,L in enumerate(S,1):
         hinh_to(D,i,[v for v in L if v.loai=='to' and dem[v.sha]<3],BC);L[:]=[v for v in L if v.loai!='to'];bao=[];tt=[]
@@ -204,7 +230,7 @@ def lam(D,ma,mon):
                 bao.append('ảnh trang trí hoặc nền')
                 if v.w*v.h>.8 and dem[v.sha]<3 and i>1:BC.append(f'slide {i}: ảnh nền riêng của slide này bị bỏ qua. Nếu trong nền có hình minh hoạ thì cắt ra, đưa vào hinh_anh/ rồi thêm "anh"')
                 continue
-            if v.loai=='chu' and (lap[' '.join(v.D)]>=max(3,n*.4) or so_thu_tu(v,L) or re.match(r'^[A-Z❱❳►]$',bo(''.join(v.D)).strip())):bao.append('chữ "'+' '.join(v.D)[:20]+'"');continue
+            if v.loai=='chu' and (lap[' '.join(v.D)]>=max(3,n*.4) or so_thu_tu(v,L) or re.match(r'^[A-Z❱❳►]$',bo(''.join(v.D)).strip())):bao.append('chữ "'+' '.join(v.D)[:20]+'"');SO.setdefault(i,[]).extend([v]*so_thu_tu(v,L));continue
             if v.loai in('bieu_do','do_hoa'):BC.append(f'slide {i}: CÓ BIỂU ĐỒ hoặc SmartArt, chưa đọc được. Chụp thành ảnh rồi thêm vào hinh_anh/');continue
             if v.loai=='chu' and any(u.loai=='chu' and u.D==v.D for u in tt):bao.append('chữ lặp lại');continue
             tt.append(v)
@@ -248,7 +274,9 @@ def lam(D,ma,mon):
         elif not [v for v in con if v.loai not in('chu','khung')] and len(bo(tron).split())<=26 and (re.match(r'\s*(PHẦN\b|[IVX]+\s*\.)',bo(tron).strip().upper()) or len(chu)<=2 and len(bo(tron).split())<=14):
             t=[bo(d) for v in thu_tu(chu) for d in v.D] or [ten0];k=next((x for x in t if re.match(r'\s*(phần|chương)\s+[ivx\d]+\s*[.:]?\s*$',x,re.I)),None);r=[x for x in t if x is not k];o=dict(kieu='phan',tieu_de=(k.strip('.: ')+'. '+r[0] if k and r else t[0]))
             if len(r)>1:o['phu']=r[1:] if k else t[1:]
-        else:o['khoi']=khoi(i,con,A,D,BC,dung_anh,bao,o)
+        else:
+            o['khoi']=khoi(i,con,A,D,BC,dung_anh,bao,o);Y=o['khoi'][1:]
+            if re.match(r'\s*(PHẦN|CHƯƠNG)\s+[IVX\d]+',bo(ten0).upper()) and 2<=len(Y)<=4 and all(set(b)<={'chu','so'} and isinstance(b['chu'],str) for b in o['khoi']) and len(bo(o['khoi'][0]['chu']))>40 and all(len(bo(b['chu']))<45 for b in Y):o=dict(kieu='phan',tieu_de=ten0,phu=o['khoi'][0]['chu'],y=[[b['so'],bo(b['chu'])] if b.get('so') else bo(b['chu']) for b in Y])
         if o['kieu'] in('muc_tieu','noi_dung_bai','phan','trac_nghiem'):
             if A.get(i):BC.append(f'slide {i}: thiết kế gửi ảnh {", ".join(A[i])} nhưng kiểu slide này chưa dùng'+(' (thêm "anh" nếu là hình của câu hỏi)' if o['kieu']=='trac_nghiem' else ''))
             elif [v for v in con if v.loai=='anh' and v.blob] and o['kieu']!='trac_nghiem':bao.append('ảnh trên PPT')
@@ -260,6 +288,14 @@ def lam(D,ma,mon):
     for o in KQ:                                         # chú thích thiết kế ghi trong csv, dùng khi PPT không có chú thích
         for b in o.get('khoi') or []:
             if isinstance(b.get('anh'),str) and not b.get('chu_thich') and CT.get(os.path.splitext(b['anh'])[0].lower()):b['chu_thich']=CT[os.path.splitext(b['anh'])[0].lower()]
+    GY=[]
+    for i,o in enumerate(KQ,1):                          # chọn sẵn bố cục mẫu theo nội dung; không chắc thì để trống cho AI chọn
+        g=mau_bo_cuc.goi_y(o,sorted(SO.get(i,[]),key=lambda v:v.l) if SO.get(i) else False)
+        if g and not mau_bo_cuc.soat('',dict(o,bo_cuc=g[0])):
+            o['bo_cuc']=g[0];KQ[i-1]={k:o[k] for k in sorted(o,key=lambda k:k=='khoi')};GY.append(f'slide {i} "{g[0]}" ({g[1]})')
+    if GY:BC.append('BỐ CỤC MẪU máy chọn sẵn, so với PPT rồi giữ hoặc đổi: '+'; '.join(GY))
+    trong=[i for i,o in enumerate(KQ,1) if o['kieu']=='noi_dung' and not o.get('bo_cuc') and len(o.get('khoi') or [])>=3]
+    if trong:BC.append(f'slide {", ".join(map(str,trong))}: chưa có bố cục. Mở ảnh PPT, xem các ý quan hệ với nhau thế nào (so sánh, trình tự, nguyên nhân, nhóm...) rồi chọn "bo_cuc" theo BO_CUC.md')
     BC+=soi_go_sai(D,S);K['vi_tri_anh']=dict(VTA)
     khong=[f for L in A.values() for f in L if f not in dung_anh]
     if khong or thua:BC.append('Ảnh thiết kế gửi nhưng chưa dùng: '+', '.join(khong+thua))
@@ -299,6 +335,12 @@ def khoi(i,con,A,D,BC,dung_anh,bao,o):
         uv=[c for c in C if len(c.D)==1 and len(bo(c.D[0]))<110 and -.06<=c.t-v.b<=.07 and de(c,v)>.5*min(c.w,v.w) and not c.D[0].startswith('- ')]
         if uv:c=min(uv,key=lambda c:abs(c.t-v.b));v.ct_tho=getattr(c,'tho','');v.ct=re.sub(r'^\*\*(.*)\*\*$',r'\1',c.D[0]);C.remove(c)
     VTA.update({v.file:dict(slide=i,o=[round(x,4) for x in(v.l,v.t,v.r,v.b)],ghi=getattr(v,'tho','') or getattr(v,'alt','') or '',chu_thich=getattr(v,'ct_tho','')) for v in P if hinh_can.CHO.match(v.file or '')})
+    q=so_sanh_roi(C,[v for v in P if v.file])
+    if q:
+        B,U=q;dung_anh.update(b['anh'] for b in B if b.get('anh'));du=[c for c in C if c not in U];anh=[v for v in P if v not in U];BC.append(f'slide {i}: các ô chữ rời là bảng so sánh, đã xếp thành bố cục "ma_tran". So lại từng ô với PPT'+(', ảnh có đúng ô không' if any(b.get('anh') for b in B) else ''));duoi=max(c.t for c in U)
+        du_anh=[v.file for v in anh]+them
+        if du_anh:BC.append(f'slide {i}: ảnh {", ".join(du_anh)} chưa vào ô nào của bảng so sánh. Mở ảnh ra xem, ghi "anh" vào ô hợp nội dung')
+        B=[dict(chu=c.D if len(c.D)>1 else c.D[0],bac='dan') for c in du if c.t<duoi]+B+[dict(chu=c.D if len(c.D)>1 else c.D[0],ket=True) for c in du if c.t>=duoi];return B
     nhan={}
     for c in sorted(C,key=lambda v:v.t):                 # nhãn: dòng ngắn, đậm hoặc to hơn, đứng ngay trên một khối chữ, ảnh hoặc bảng
         if len(c.D)!=1 or len(bo(c.D[0]))>44 or c.D[0].startswith('- ') or bo(c.D[0]).rstrip()[-1:] in '.,;':continue
@@ -333,6 +375,14 @@ def khoi(i,con,A,D,BC,dung_anh,bao,o):
             if m.get('nhan') and not b.get('nhan'):b['nhan']=m['nhan']
         da|={id(v) for v in K};L.append((V('k',min(v.l for v in K),min(v.t for v in K),max(v.r for v in K)-min(v.l for v in K),max(v.b for v in K)-min(v.t for v in K)),b))
     L+=[(v,mot(v)) for v in VAT if id(v) not in da];TT={id(v):b for v,b in L};VT=thu_tu([v for v,_ in L]);q=[TT[id(v)] for v in VT]
+    if len(VT)>=3:                                       # câu cuối trải ngang dưới mọi thứ khác là kết luận
+        v=VT[-1];b=q[-1]
+        if 'chu' in b and 'anh' not in b and v.w>.52 and abs((v.l+v.r)/2-.5)<.12 and all(v.t>u.t+.05 and v.t>u.b-.04 for u in VT[:-1]) and sum(u.w>.52 for u in VT[:-1])<=1:b['ket']=True
+    so=SO.get(i,[]);G=[]                                 # vòng số của PPT thuộc về ô nào
+    for v in so:
+        k=min(((max(u.l-v.r,v.l-u.r,0)+max(u.t-v.b,v.t-u.b,0)+.2*abs((u.l+u.r-v.l-v.r)/2)*(u.t>v.b),j) for j,u in enumerate(VT) if 'chu' in q[j] and not q[j].get('ket')),default=None);G.append(k[1] if k else None)
+    if len(so)>1 and None not in G and len(set(G))==len(so):
+        for v,j in zip(so,G):q[j]['so']=''.join(v.D).strip(' .)')
     if them:                                             # ảnh không có chỗ trên PPT: đủ số thì ghép lần lượt với từng khối chữ
         nh=[b for b in q if b.get('nhan') and 'chu' in b and 'anh' not in b];ch=[b for b in q if 'chu' in b and 'anh' not in b];hg=[g_ for v in VT for g_ in[[TT[id(u)] for u in sorted(VT,key=lambda u:u.l) if abs(u.t-v.t)<.06 and 'chu' in TT[id(u)] and 'anh' not in TT[id(u)]]] if len(g_)==len(them)>1];g=nh if len(nh)==len(them) else ch if len(ch)==len(them) else hg[0] if hg else None
         if g:

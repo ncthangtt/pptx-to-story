@@ -21,6 +21,8 @@ Gõ sai tên trường, thiếu ảnh, thiếu đáp án, bảng lệch cột th
 | `mo_ta_anh` | không | `{"slide5_1.png": "sơ đồ vòng tuần hoàn nước"}`: tả ảnh còn thiếu, để máy biết vẽ được hay phải chờ ảnh thật (VE_HINH.md) |
 | `vi_tri_anh` | không | Máy ghi: chỗ của từng ảnh trên PPT, để lập danh sách cho thiết kế. Đừng sửa |
 | `cong_thuc_dung` | không | `true`: chữ trong công thức in đứng; `false`: đại lượng in nghiêng. Không ghi thì theo môn (Vật lí in đứng) |
+| `tu_mau` | không | `{"nhanh dần đều": "xanh"}`: cụm từ này đậm và cùng màu ở mọi slide (BO_CUC.md, mục In đậm và màu chữ) |
+| `kieu_the` | không | `"dai"` (mặc định) đầu thẻ là dải màu, `"nhe"` đầu thẻ là chữ màu |
 | `ghi_chu` | không | Ghi gì cũng được, công cụ bỏ qua. Dùng được ở mọi cấp |
 
 ## Các kiểu slide
@@ -32,8 +34,8 @@ Trường `kieu` là một trong các loại:
 | `bia` | Bìa | không cần gì thêm |
 | `muc_tieu` | Mục tiêu bài học | `tieu_de`, `y` |
 | `noi_dung_bai` | Nội dung bài học | `tieu_de`, `y` |
-| `phan` | Trang mở phần | `tieu_de`, `phu` |
-| `noi_dung` | Slide nội dung | `tieu_de`, `phu`, `khoi`, `hang`, `tam`, `lop` |
+| `phan` | Trang mở phần | `tieu_de`, `phu`, `y` (các mục con, thành thẻ nhỏ) |
+| `noi_dung` | Slide nội dung | `tieu_de`, `phu`, `bo_cuc`, `khoi`, `hang`, `tam`, `lop` |
 | `trac_nghiem` | Câu hỏi | `tieu_de`, `cau_hoi`, `dap_an`, `dung` |
 | `dien` | Gõ chữ hoặc số vào ô trống | `tieu_de`, `cau_hoi`, `dong` |
 | `chon` | Bấm vào ô, chọn trong danh sách | `tieu_de`, `cau_hoi`, `dong` |
@@ -60,7 +62,7 @@ Tiêu đề tự in hoa. Kí hiệu như `(v – t)` được giữ nguyên ch�
 
 ## Khối
 
-Slide `noi_dung` nên có một đến bảy khối, mỗi khối là một thẻ, hiện lần lượt. Công cụ tự xếp hàng, cột và chọn cách ít chật nhất.
+Slide `noi_dung` nên có một đến bảy khối, mỗi khối là một thẻ, hiện lần lượt. **Từ ba khối trở lên thì chọn `bo_cuc` theo [BO_CUC.md](BO_CUC.md)** (so sánh, các bước, dòng thời gian, ảnh chính...). Không ghi thì công cụ tự xếp cho vừa chỗ, thường không đẹp.
 
 | Trường | Ý nghĩa |
 |---|---|
@@ -74,12 +76,14 @@ Slide `noi_dung` nên có một đến bảy khối, mỗi khối là một th�
 | `nen` | `"nhat"`: thẻ có nền màu nhạt |
 | `ket` | `true`: khung kết luận, có viền, chữ canh giữa |
 | `moc` | Cụm từ trong lời đọc. Khối hiện đúng lúc đọc tới cụm này |
-
+| `nhom`, `tieu_chi` | Tên nhóm, tên hàng, dùng với vài `bo_cuc` |
 | `bac`, `trong_tam`, `suy_ra`, `mau`, `the`, `so` | Phân cấp, xem mục dưới |
 
 Một khối có cả `chu` và `anh` thì chữ và ảnh nằm chung một thẻ. Muốn ảnh to thì để ảnh thành khối riêng.
 
 ## Phân cấp
+
+Mục này dùng cho slide không ghi `bo_cuc`. Có `bo_cuc` rồi thì chỉ cần `bac` cho khối đầu, `ket` cho khối cuối, `trong_tam` cho công thức chính.
 
 Slide có các khối to bằng nhau, ngang hàng thì người học không biết nhìn vào đâu. Với mỗi slide, trước khi ghi khối, hãy trả lời: **ý nào bao trùm, ý nào là nhánh của nó, công thức hay kết quả nào phải nhớ, câu nào là kết luận.** Rồi ghi:
 
@@ -207,7 +211,7 @@ Chữ tràn, slide chật và nhãn quá dài làm công cụ dừng. Muốn xem
 |---|---|
 | `CHẬT: thiếu 46px` | Cho ảnh nhỏ lại, gộp khối, hoặc chuyển một phần thành bảng nổi. Muốn bớt chữ thì phải hỏi người dùng |
 | `CHỮ TRONG HÌNH NHỎ HƠN CỠ CHÚ THÍCH` | Hình vẽ bằng code bị thu nhỏ. Giảm `rong`, `cao` trong `hinh_ve/` theo số công cụ gợi ý, hoặc dùng `"hang": "anh_phai"` |
-| `các khối đang to bằng nhau` | Slide chưa phân cấp, xem mục Phân cấp |
+| `các khối đang to bằng nhau` | Chọn `bo_cuc` theo BO_CUC.md, hoặc ghi phân cấp |
 | `NHÃN DÀI HƠN KHUNG` | Rút nhãn, hoặc đưa vào `chu` thành dòng `**đậm**` |
 | `NÊN SẮP LẠI TAY` | PPT vẽ bảng hoặc sơ đồ bằng ô chữ rời. Mở PPT, viết lại thành `bang` |
 | `THIẾU ẢNH` | Dựng nháp với `NHAP=1`, xin ảnh theo `<mã>_CAN_THIET_KE.docx`, có ảnh thì chạy lại `lam.sh`. `THIEU_slide05_1.png` là chỗ còn trống, xin thiết kế dưới tên `slide5_1`; `ppt_slide05_1.png` là đang lấy tạm ảnh của PPT. Muốn chừa thêm chỗ thì tự thêm khối ảnh với tên kiểu này, số slide hai chữ số |

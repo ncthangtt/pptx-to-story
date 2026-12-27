@@ -75,17 +75,20 @@ Cả hai vị trí đều nên soát PPT với lời giảng trước khi thu gi
 6. **Sửa kế hoạch theo KE_HOACH.md.**
    - Xử lý từng mục trong `can_xem_lai` ở đầu file, xong mục nào xoá mục đó. Không xoá cả danh sách khi chưa xem. Mở các ảnh trong `can_xem/`: là chữ thì gõ lại vào kế hoạch.
    - So kế hoạch với ảnh chụp từng slide PPT: bảng vẽ bằng ô rời viết lại thành `bang`, ảnh đúng khối, chú thích đúng ảnh.
+   - **Chọn bố cục cho từng slide** theo [BO_CUC.md](BO_CUC.md): các ý là so sánh, trình tự, nguyên nhân, nhóm hay ngang hàng thì ghi `bo_cuc` tương ứng. Bản nháp chọn sẵn vài slide, so lại với PPT. Slide từ ba khối mà để trống là chưa xong.
+   - **In đậm, màu chữ**: khái niệm xuyên suốt khai vào `tu_mau`; đọc các dòng nhắc về đậm và màu khi dựng, xem BO_CUC.md.
    - **Phân cấp từng slide**: ý chính, ý nhánh, công thức hay kết quả chính, kết luận (KE_HOACH.md, mục Phân cấp). Slide để các khối to bằng nhau, ngang hàng là chưa xong.
    - **Chừa đủ chỗ cho ảnh.** PPT ghép hình từ nét rời, hoặc người soạn xác nhận slide cần thêm ảnh mà PPT không chừa chỗ, thì thêm khối ảnh tên `THIEU_slide09_1.png` (KE_HOACH.md). Có chỗ sẵn thì ảnh gửi sau mới tự vào đúng nơi, và danh sách cho thiết kế mới đủ.
    - Lời lấy ở phần Ghi chú của PPT, trống thì lấy kịch bản. Ghi chú viết kiểu phiên âm ("đen ta v", "v tê") thì phụ đề hiện đúng như vậy: chép lời slide đó sang `loi_thoai`, viết lại kí hiệu cho đúng (Δv, vt), giữ nguyên câu chữ khác.
    - **Đối chiếu SGK**: lấy đúng vài trang của bài bằng `python3 tai_sgk.py <môn lớp> <trang> <đầu vào>` (VE_HINH.md, mục Lấy SGK), không vào được trang thì nhờ người dùng tải hoặc chụp. Mở từng trang ra đọc, so kiến thức, thuật ngữ, kí hiệu, công thức, số liệu; so từng ảnh minh hoạ và chú thích trên slide với hình tương ứng trong sách; học cách sách dẫn dắt và nhấn ý chính. Chỗ lệch thì ghi lại và báo người dùng, không tự sửa nội dung PPT. Không chép nguyên hình, nguyên đoạn.
 7. **Dựng.** Đủ ảnh và giọng thì chạy lại lệnh ở bước 5. Còn thiếu thì thêm `NHAP=1` trước lệnh: ảnh thiếu thành ô xám, slide thiếu giọng thì im lặng. Bản nháp vẫn phải sửa hết các chỗ công cụ báo chữ tràn, slide chật, vì sau này không dựng lại nữa. Kết quả có `<mã>_CAN_THIET_KE.docx`: từng ảnh, từng giọng còn thiếu theo đúng số slide của PPT, vị trí trên slide, lời đọc chép nguyên văn. **Mở ra so với PPT** trước khi gửi; sai chỗ nào thì sửa kế hoạch, đừng sửa tay trong danh sách.
-8. **Mở từng ảnh trong `xem_truoc/` ra xem**, cả `lop_*.png`. Bộ kiểm không thấy được bố cục xấu. Với mỗi slide, trả lời năm câu:
+8. **Mở từng ảnh trong `xem_truoc/` ra xem**, cả `lop_*.png`. Bộ kiểm không thấy được bố cục xấu. Với mỗi slide, trả lời sáu câu:
    1. Liếc hai giây có thấy ngay ý chính không?
    2. Có khối nào trống hoác, hoặc chữ dồn cục, dính nhau không?
    3. Ảnh có rõ, đúng nội dung, che chữ không?
    4. Chữ có đủ và đúng như PPT không?
    5. Công thức đúng font, đúng chỉ số trên dưới không?
+   6. Bố cục có nói đúng quan hệ của các ý không? Chữ đậm, chữ màu có đúng từ khoá và cùng màu với các slide khác không?
 
    Chỗ nào chưa đạt thì sửa kế hoạch và chạy lại. Không sửa được thì nói rõ slide nào còn xấu, xấu chỗ nào. **Không gửi bài với câu "đã kiểm" khi chưa mở ảnh.**
 9. Đọc `_KIEM_CHU.txt` và sửa các chỗ nhắc cho đúng. Đọc `_GIONG.txt`: dòng "đoán", "ước" và "XEM LẠI" cần người nghe lại. Muốn ép một khối hiện đúng cụm từ thì thêm `"moc"`.
