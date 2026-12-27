@@ -85,7 +85,7 @@ def ra(V,ma=None,tk=False):
     if not F['kb'] and not F['kb_cu']:
         gc=sum(1 for p in P if len(p[2])>40)
         if tk:hoi('Bài này chưa có kịch bản. Có gửi thêm không?','có thì tốt, vì kịch bản hay tả rõ cần hình gì; không có thì dựa vào PPT')
-        else:hoi('Bài này chưa có kịch bản. Có gửi thêm không?',f'không có cũng dựng được: PPT có lời giảng trong phần Ghi chú của {gc} slide, AI chép sang "loi_thoai" làm phụ đề' if gc else 'không có cũng dựng được, nhưng phụ đề lấy từ máy nghe nên phải đọc lại')
+        else:hoi('Bài này chưa có kịch bản. Có gửi thêm không?',f'không có cũng dựng được: PPT có lời giảng trong phần Ghi chú của {gc} slide, công cụ tự lấy làm lời gốc và phụ đề' if gc else 'không có cũng dựng được, nhưng phụ đề lấy từ máy nghe nên phải đọc lại')
     chu='\n'.join(p[0] for p in P)
     if not ma:
         ma,tu=doan_ma(V,F,chu+'\n'+kb)

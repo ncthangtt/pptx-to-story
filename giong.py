@@ -52,6 +52,18 @@ def doc_kich_ban(V,nguyen_van=False):
                 m=re.search(r'\d+',r.cells[cs].text)
                 if m:o[int(m[0])]=sach((o.get(int(m[0]),'')+'\n'+r.cells[j].text).strip())
     return {k:v for k,v in o.items() if v}
+def ghi_chu_ppt(V):
+    """{slide: lời trong phần Ghi chú của PPT}, chép nguyên văn"""
+    p=os.path.join(V,'ppt.pptx')
+    if not os.path.exists(p):return {}
+    from pptx import Presentation
+    o={i:s.notes_slide.notes_text_frame.text.replace('\v','\n').strip() for i,s in enumerate(Presentation(p).slides,1) if s.has_notes_slide and s.notes_slide.notes_text_frame is not None}
+    return {i:t for i,t in o.items() if t}
+def loi_goc(V):
+    """{slide: (lời nguyên văn, nguồn)}: Ghi chú của PPT trước, trống thì kịch bản. Danh sách cho thiết kế, file lời đọc và bước soát đều lấy ở đây"""
+    try:K=doc_kich_ban(V,True)
+    except Exception as e:print(f'  Không đọc được kich_ban.docx ({type(e).__name__})');K={}
+    return {**{i:(t,'kịch bản') for i,t in K.items()},**{i:(t,'phần Ghi chú của PPT') for i,t in ghi_chu_ppt(V).items()}}
 # ---- máy nghe
 def nghe(f):
     """[(từ, bắt đầu, kết thúc)] của một file, None nếu máy chưa cài bộ nghe nào"""
@@ -191,12 +203,17 @@ class Giong:
             if not i and j==n:buoc=het*.6/k
             for x in range(i,j):ra[x]=(round(min(het,a+buoc*(x-i+(1 if i else 0)))),'ước')
         return [(min(het,t),k) for t,k in ra]
+tu_loi=lambda t:moc_audio.tach_tu(t)
 def nap(V,n,loi=None,khai=None,bo=(),vt=None,du=()):
     """nạp giọng cho cả bài: {slide: Giong}. loi: {slide: lời giảng} thắng kịch bản. du: các slide mà người làm đã nghe lại và xác nhận giọng đúng."""
-    F,thua=tim(V,n,khai,vt);KB=doc_kich_ban(V);KB={vt[k-1]:v for k,v in KB.items() if k<=len(vt)} if vt else KB;KB.update(loi or {});W=tempfile.mkdtemp(prefix='pptx_to_story_');atexit.register(shutil.rmtree,W,True);G={};hong=[]
+    F,thua=tim(V,n,khai,vt);KB=doc_kich_ban(V);GC={i:sach(t) for i,t in ghi_chu_ppt(V).items()};doi=lambda K:{vt[k-1]:v for k,v in K.items() if k<=len(vt)} if vt else K;KB,GC=doi(KB),doi(GC);phu={i:t for i,t in KB.items() if i in GC and tu_loi(t)!=tu_loi(GC[i]) and i not in(loi or {})};KB.update(GC);KB.update(loi or {});W=tempfile.mkdtemp(prefix='pptx_to_story_');atexit.register(shutil.rmtree,W,True);G={};hong=[]
     for i in sorted(F):
         if i in bo:continue
-        try:G[i]=Giong(i,F[i],KB.get(i),W)
+        try:
+            G[i]=Giong(i,F[i],KB.get(i),W)
+            if i in phu and (G[i].khop or 0)<.9:          # Ghi chú và kịch bản khác nhau: theo bản nào giọng đọc đúng hơn
+                h=Giong(i,F[i],phu[i],W)
+                if (h.khop or 0)>(G[i].khop or 0):h.cb.append('giọng đọc theo kịch bản, không theo Ghi chú của PPT');G[i]=h;KB[i]=phu[i]
         except (moc_audio.LoiStory,subprocess.CalledProcessError):hong.append(f'slide {i}: file giọng {", ".join(os.path.basename(f) for f in F[i])} hỏng hoặc rỗng, không đọc được. Xin lại file.')
     loi_=hong
     for i,g in G.items():

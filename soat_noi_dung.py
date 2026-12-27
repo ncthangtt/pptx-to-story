@@ -1,7 +1,7 @@
 """Soát PPT với lời giảng TRƯỚC khi thu giọng. Chỉ tìm và liệt kê chỗ lệch để người soạn chốt, không sửa nội dung.
   python3 soat_noi_dung.py xem <đầu vào>            in từng slide: chữ, lời giảng, chỗ máy nghi; trích hình ra soat/ để mở xem
   python3 soat_noi_dung.py ghi <đầu vào> [mã bài]    đọc soat/ket_qua.json do AI viết sau khi xem, ghi <mã>_CAN_CHOT.docx gửi người soạn
-Cách viết ket_qua.json: xem SOAT_NOI_DUNG.md. Cần ppt.pptx; kich_ban.docx không có thì lấy lời ở phần Ghi chú của PPT."""
+Cách viết ket_qua.json: xem SOAT_NOI_DUNG.md. Lời lấy ở phần Ghi chú của PPT, trống thì lấy kich_ban.docx."""
 import os,re,sys,json,shutil,subprocess,tempfile,collections,unicodedata
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import giong,hinh_can
@@ -38,18 +38,19 @@ def doc(V):
     p=V+'/ppt.pptx'
     if not os.path.exists(p):sys.exit(f'DỪNG: không có {p}')
     P=Presentation(p);W,H=P.slide_width,P.slide_height
-    try:KB=giong.doc_kich_ban(V,True)
-    except Exception as e:print(f'  Không đọc được kich_ban.docx ({type(e).__name__}), dùng lời ở phần Ghi chú');KB={}
+    KB=giong.loi_goc(V)
+    try:kb=giong.doc_kich_ban(V,True)
+    except Exception:kb={}
     MT=hinh_can.doc_mo_ta(V);R=V+'/soat';os.makedirs(R,exist_ok=True);o=[];VT=[nhap.vat(s,W,H) for s in P.slides];lap=collections.Counter(k for t in VT for k in {v.sha for v in t if v.loai in('anh','to') and v.sha});nen=lambda v:lap[v.sha]>max(2,len(VT)//5)          # hình lặp ở nhiều slide là trang trí
     for i,s in enumerate(P.slides,1):
-        gc=N(s.notes_slide.notes_text_frame.text).strip() if s.has_notes_slide and s.notes_slide.notes_text_frame else '';T=nhap.thu_tu(VT[i-1]);C=[];A=[]
+        l0,t0=KB.get(i,('',''));T=nhap.thu_tu(VT[i-1]);C=[];A=[]
         for v in T:
             if v.loai=='chu':C.append(N(v.tho).strip())
             elif v.loai=='bang':C+=[' | '.join(nhap.bo(' '.join(c) if isinstance(c,list) else str(c)) for c in r) for r in v.bang]
             elif v.loai in('anh','to') and v.blob and not nen(v) and .012<v.w*v.h<.85:
                 im=nhap.hinh_ppt(v.blob)
                 if im is not None and min(im.size)>20:f=f'slide{i:02d}_hinh{len(A)+1}.png';im.convert('RGBA').save(f'{R}/{f}');A.append(f)
-        o.append(dict(so=i,chu=C,loi=N(KB.get(i) or gc),tu='kịch bản' if KB.get(i) else 'Ghi chú của PPT' if gc else '',hinh=A,minh_hoa=N(MT.get(i,'')),lech_nguon=bool(KB.get(i) and gc and tu(KB[i])!=tu(gc)),bieu_do=any(v.loai in('bieu_do','do_hoa') for v in T)))
+        o.append(dict(so=i,chu=C,loi=N(l0),tu=t0,hinh=A,minh_hoa=N(MT.get(i,'')),lech_nguon=t0!='kịch bản' and i in kb and tu(kb[i])!=tu(l0),bieu_do=any(v.loai in('bieu_do','do_hoa') for v in T)))
     return o
 tu=lambda t:re.findall(r'[^\W_]+',N(t).lower())
 def y_chinh(t):return {w for w in tu(t) if len(w)>1 and w not in giong.HU and not w.isdigit()}

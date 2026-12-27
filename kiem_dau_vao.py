@@ -33,7 +33,7 @@ def kiem(V,K=None,mon=None):
     if os.path.exists(V+'/kich_ban.docx'):
         try:giong.doc_kich_ban(V)
         except Exception:THIEU.append('kich_ban.docx: không mở được, file hỏng hoặc không phải .docx. Lưu lại bằng Word rồi chép vào')
-    if not glob.glob(V+'/kich_ban.*'):NHAC.append('không có kich_ban.docx: phụ đề sẽ lấy từ máy nghe, phải đọc lại')
+    if not glob.glob(V+'/kich_ban.*') and not giong.ghi_chu_ppt(V):NHAC.append('không có kich_ban.docx, PPT không có Ghi chú: phụ đề sẽ lấy từ máy nghe, phải đọc lại')
     S=K['slide'] if K else [{}]*n;nn=sum(1 for s in S if s.get('ngoai_ppt'))
     if K and len(S)-nn!=n:THIEU.append(f'số slide: PPT có {n}, kế hoạch có {len(S)-nn}'+(f' (không tính {nn} slide ghi "ngoai_ppt")' if nn else '')+'. Số slide phải theo PPT')
     if K:

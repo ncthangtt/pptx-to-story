@@ -20,20 +20,19 @@ def lay(V):
     for x in hinh_can.ds_can(V,K):
         if not x['da_ve']:A.setdefault(x['slide'],{}).setdefault(x['ten'],x)
     F,_=giong.tim(V,len(S),None,vt)
-    try:KB=giong.doc_kich_ban(V,True)
-    except Exception:KB={}
+    KB=giong.loi_goc(V);LD=os.path.exists(f'{V}/{K["ma"]}_LOI_DOC.docx')
     MT=hinh_can.doc_mo_ta(V);L=[];ngoai=[]
     for i,s in enumerate(S,1):
         n=so.get(i);a=list(A.get(i,{}).values());g=None
         if K.get('giong') is not False and n and i not in F and not s.get('giong') and s.get('giong') is not False:
-            ps=PS[n-1];gc=ps.notes_slide.notes_text_frame.text.strip() if ps.has_notes_slide and ps.notes_slide.notes_text_frame else '';l=s.get('loi_thoai') or '';l='\n'.join(l) if isinstance(l,list) else l
-            g=next((dict(loi=t,tu=u) for t,u in((KB.get(n),'chép nguyên văn từ kịch bản'),(gc,'chép nguyên văn từ phần Ghi chú của PPT'),(l,'lời ghi trong kế hoạch, PPT và kịch bản không có: đọc lại trước khi thu')) if t),dict(loi='',tu=''));g['hoi']=s.get('kieu') in CAU_HOI
+            l=s.get('loi_thoai') or '';l='\n'.join(l) if isinstance(l,list) else l
+            t0,u0=KB.get(n,('',''));g=next((dict(loi=t,tu=u) for t,u in((t0,'chép nguyên văn từ '+u0),(l,'lời ghi trong kế hoạch, PPT và kịch bản không có: đọc lại trước khi thu')) if t),dict(loi='',tu=''));g['hoi']=s.get('kieu') in CAU_HOI
         if not n:ngoai+=[x for x in a if not x['tam']];continue
         vat=nhap.vat(PS[n-1],W,H);ch=[v for v in vat if v.loai=='chu'];td=next((v for v in ch if v.ph),None) or min(ch,key=lambda v:(v.t,v.l),default=None)
         for x in a:x['vt']=(K.get('vi_tri_anh') or {}).get(x['ten']) or {};x['o']=x['vt'].get('o')
         co=sum(1 for v in vat if v.loai=='anh')
         L.append(dict(net=not a and net_roi(PS[n-1]),so=n,i=i,tieu_de=re.sub(r'\s*[\n\x0b]\s*',' ',td.tho).strip() if td else '',anh=[x for x in a if not x['tam']],tam=[x for x in a if x['tam']],giong=g,vat=vat,ti=H/W,minh_hoa=MT.get(n,''),khong_cho=bool(MT.get(n)) and not co and not hinh_can.moi_anh(s) and not re.fullmatch(r'\W*(không( có)?|k)?\W*',MT[n],re.I)))
-    return K,L,ngoai
+    K['co_loi_doc']=LD;return K,L,ngoai
 def so_do(s,rong=1100):
     """vẽ lại vị trí các khối của slide PPT, chỗ cần ảnh viền đỏ kèm tên file. Trả về PNG"""
     from PIL import Image,ImageDraw,ImageFont
@@ -108,7 +107,8 @@ def viet_docx(K,L,ngoai,ra):
         p.add_run(XML(t));return p
     na=sum(len(s['anh']) for s in L)+len(ngoai);G=[s for s in L if s['giong']];nt=sum(len(s['tam']) for s in L);D.core_properties.title=f'{K["ma"]}: ảnh và giọng cần làm';D.core_properties.author=''
     D.add_paragraph(f'{K["ma"]}: ảnh và giọng cần làm',style='Title');dong('',f'{K["ten"]}. Còn thiếu {na} ảnh và {len(G)} giọng.')
-    dong('Số slide','là số slide trên PowerPoint. Ảnh đánh số từ trái sang phải, từ trên xuống dưới. Chữ sau "PPT ghi", "Kịch bản ghi", "Lời đọc" chép nguyên văn.')
+    dong('Số slide','là số slide trên PowerPoint. Ảnh đánh số từ trái sang phải, từ trên xuống dưới. Chữ sau "PPT ghi", "Kịch bản ghi", "Lời gốc" chép nguyên văn.')
+    if G:dong('Tạo giọng',f'đừng chép "Lời gốc" vào AI giọng nói, vì kí hiệu, số, từ tiếng Anh dễ bị đọc sai. '+(f'Dùng lời đã chuẩn hoá trong {K["ma"]}_LOI_DOC.docx.' if K.get('co_loi_doc') else f'Nhờ AI soạn file {K["ma"]}_LOI_DOC.docx trước: gửi link công cụ, nói bạn làm thiết kế và cần lời đọc cho bài này.'))
     dong('Đặt tên file','đúng như dưới đây. Làm thẳng theo PowerPoint cũng được, miễn tên có số slide: slide5_1, slide5_2 cho ảnh, Slide5 cho giọng. Ảnh dùng đuôi .png hoặc .jpg, rộng từ 1200 điểm.')
     dong('Gửi lại','ảnh để trong thư mục hinh_anh, giọng để trong thư mục giong, nén zip hoặc gửi dạng tệp. Đừng gửi dạng ảnh qua Zalo vì ảnh bị nén.')
     for s in L:
@@ -125,8 +125,8 @@ def viet_docx(K,L,ngoai,ra):
         if s['khong_cho']:dong('Lưu ý',f'kịch bản có tả hình nhưng PowerPoint không chừa chỗ. Hỏi người viết nội dung trước, chưa tính vào số ảnh thiếu. Nếu làm thì đặt tên slide{s["so"]}_1, slide{s["so"]}_2 theo thứ tự kịch bản tả.')
         if s['giong']:
             g=s['giong'];D.add_heading(f'Giọng Slide{s["so"]}.mp3'+(' (slide câu hỏi, không có giọng cũng được)' if g['hoi'] else ''),2)
-            if g['loi']:dong('Lời đọc',g['loi']);r=D.add_paragraph().add_run('('+g['tu']+')');r.italic=True;r.font.size=Pt(9)
-            else:dong('Lời đọc','CHƯA CÓ. Kịch bản và Ghi chú của PPT đều không ghi, hỏi người viết nội dung')
+            if g['loi']:dong('Lời gốc',g['loi']);r=D.add_paragraph().add_run('('+g['tu']+')');r.italic=True;r.font.size=Pt(9)
+            else:dong('Lời gốc','CHƯA CÓ. Kịch bản và Ghi chú của PPT đều không ghi, hỏi người viết nội dung')
     if ngoai:
         D.add_heading('Ảnh của slide thêm ngoài PowerPoint',1)
         for x in ngoai:D.add_heading('Ảnh '+hinh_can.goc(x['gui']),2);dong('Slide',x['tieu_de']);dong('Nội dung',x['mo_ta'] or 'chưa ghi')

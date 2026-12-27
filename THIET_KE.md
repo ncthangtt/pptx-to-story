@@ -29,7 +29,7 @@ Xem TIM_ANH.md.
 
 ## 4. Lời đọc cho AI giọng nói
 
-Xem LOI_DOC.md.
+Xem LOI_DOC.md: AI viết kí hiệu, số, công thức thành chữ, chia đoạn ngắn, thêm câu mồi tiếng Anh, giao `<mã>_LOI_DOC.docx`. Để file này trong thư mục đầu vào. Làm **sau khi người soạn đã chốt nội dung** (SOAT_NOI_DUNG.md). Thiết kế tự tạo giọng và tự nghe.
 
 ## 5. Giao cho học liệu
 
