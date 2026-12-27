@@ -20,7 +20,7 @@ def quet(V):
         for f in sorted(L):
             if f.startswith(('~$','.','_','ppt_')):continue
             e=os.path.splitext(f)[1].lower();k={'.pptx':'ppt','.ppt':'ppt_cu','.docx':'kb','.doc':'kb_cu','.story':'story','.mp3':'giong','.wav':'giong','.m4a':'giong','.png':'anh','.jpg':'anh','.jpeg':'anh','.webp':'anh','.zip':'nen','.rar':'nen','.7z':'nen','.pdf':'pdf'}.get(e)
-            if k:F[k].append(os.path.relpath(os.path.join(g,f),V))
+            if k:F[k].append(os.path.relpath(os.path.join(g,f),V).replace(os.sep,'/'))
     F['sgk']=[f for f in F['anh'] if re.search(r'hinh_sgk|sgk',f,re.I)];F['anh']=[f for f in F['anh'] if f not in F['sgk']];return F
 def doan_ma(V,F,chu):
     """(mã, lấy từ đâu)"""

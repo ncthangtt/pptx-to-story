@@ -2,7 +2,7 @@
   python3 ve_hinh.py ve <thư mục đầu vào> [tên hình...]         vẽ các file hinh_ve/<tên ảnh>.json thành hinh_ve/ra/<tên ảnh>.png
   python3 ve_hinh.py duyet <thư mục đầu vào> <tên hình|tat_ca> "<người duyệt>"   ghi nhận NGƯỜI đã duyệt hình
 Cách viết file mô tả: xem VE_HINH.md. Hình đổi sau khi duyệt thì phải duyệt lại."""
-import sys,os,json,re,glob,hashlib,subprocess,tempfile,base64,html,datetime
+import chung,sys,os,json,re,glob,hashlib,subprocess,tempfile,base64,html,datetime
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from ve_co_ban import *
 import ve_tu_do
@@ -99,7 +99,7 @@ def ve(V,chi=()):
             if not cu or cu['ma']!=ma or not all(os.path.exists(os.path.join(R,t+d)) for d in('.png','.net.png')):
                 for d,x in(('',svg),('.net',h.svg(co_chu=False))):open(f'{T}/{t}{d}.svg','w',encoding='utf-8').write(x);ke.append(dict(svg=f'{T}/{t}{d}.svg',png=os.path.join(T,t+d+'.png'),rong=h.rong,cao=h.cao))
         if ke:
-            json.dump(ke,open(T+'/ds.json','w'));q=subprocess.run(['node',HERE_+'/ve_hinh.js',T+'/ds.json',str(PHONG)],capture_output=True,text=True)
+            json.dump(ke,open(T+'/ds.json','w'));chung.moi_truong();q=subprocess.run(['node',HERE_+'/ve_hinh.js',T+'/ds.json',str(PHONG)],capture_output=True,text=True)
             if q.returncode:sys.exit('DỪNG: không chụp được hình. '+q.stderr[-600:])
             for x in ke:open(os.path.join(R,os.path.basename(x['png'])),'wb').write(open(x['png'],'rb').read())
         for t,h,k,ma in X:

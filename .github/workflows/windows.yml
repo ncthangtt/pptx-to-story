@@ -1,0 +1,46 @@
+# Cài từ đầu và chạy thử trên máy Windows thật của GitHub, không có Ubuntu: win.ps1 bat_dau, rồi thu_may.py và khớp chữ theo giọng.
+name: Thử trên Windows
+on:
+  push:
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  thu:
+    strategy:
+      fail-fast: false
+      matrix:
+        nha: ['', 'Nguyễn Văn Thử']      # tên tài khoản Windows có dấu và dấu cách
+    name: windows ${{ matrix.nha && 'tên có dấu' || 'thường' }}
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đổi thư mục người dùng
+        if: matrix.nha
+        shell: pwsh
+        run: |
+          $h = 'C:\Users\${{ matrix.nha }}'
+          New-Item -ItemType Directory -Force "$h\AppData\Local\Temp" | Out-Null
+          "USERPROFILE=$h", 'HOMEDRIVE=C:', ('HOMEPATH=' + $h.Substring(2)), "LOCALAPPDATA=$h\AppData\Local", "TEMP=$h\AppData\Local\Temp", "TMP=$h\AppData\Local\Temp" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Cài và chạy thử
+        shell: pwsh
+        run: |
+          [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $OutputEncoding = [Console]::OutputEncoding
+          $kho = "$env:USERPROFILE\pptx-to-story"; Copy-Item . $kho -Recurse -Force
+          $ra = "$env:RUNNER_TEMP\Bài giảng\ra"; $ra2 = "$env:RUNNER_TEMP\Bài giảng\khớp"
+          function Goi { powershell -NoProfile -ExecutionPolicy Bypass -File "$kho\win.ps1" @args 2>&1 | ForEach-Object { "$_" } | Tee-Object -Variable d | Out-Host
+            $ma = $LASTEXITCODE; $cuoi = ($d | Select-Object -Last 45) -join '%0A'
+            if ($ma) { Write-Output "::error title=$($args[0]) mã $ma::$cuoi"; exit 1 } else { Write-Output "::notice title=$($args[0]) xong::$(($d | Select-Object -Last 6) -join '%0A')" } }
+          Goi bat_dau
+          Goi thu_may.py "$ra\"
+          Goi sua.sh "$ra\SH99B01.story" $ra2 --khop
+          Goi bat_dau
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ket-qua${{ matrix.nha && '-co-dau' || '' }}
+          path: ${{ runner.temp }}\Bài giảng
+          if-no-files-found: ignore
+          retention-days: 5

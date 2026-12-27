@@ -160,9 +160,10 @@ def do_dai_ms(f):
             return do_mp3(f.read_bytes())["ms"]
         except LoiStory:
             return None
-    can("ffprobe")
-    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)], capture_output=True, text=True)
-    return round(float(r.stdout.strip()) * 1000) if not r.returncode and r.stdout.strip() else None
+    can("ffmpeg")
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(f)], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", r)
+    return round((int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3])) * 1000) if m else None
 
 
 def khoang_lang(f):
@@ -287,9 +288,14 @@ def tu_sherpa(f):
     if kho.is_file():
         return LoiDoc([tuple(x) for x in json.loads(kho.read_text(encoding="utf-8"))], "sherpa-onnx", True)
     if "sherpa" not in _may:
-        tep = lambda x: str(next(p for p in sorted(d.glob(x + "*.onnx"), key=lambda p: "int8" not in p.name)))
-        _may["sherpa"] = sherpa_onnx.OfflineRecognizer.from_transducer(encoder=tep("encoder"), decoder=tep("decoder"), joiner=tep("joiner"),
-                                                                       tokens=str(d / "tokens.txt"), num_threads=min(4, os.cpu_count() or 1))
+        tep = lambda x: next(p.name for p in sorted(d.glob(x + "*.onnx"), key=lambda p: "int8" not in p.name))
+        cu, f = os.getcwd(), Path(f).resolve()
+        os.chdir(d)                                     # chỉ đưa tên file: tên người dùng Windows có dấu thì thư viện không mở được đường dẫn đầy đủ
+        try:
+            _may["sherpa"] = sherpa_onnx.OfflineRecognizer.from_transducer(encoder=tep("encoder"), decoder=tep("decoder"), joiner=tep("joiner"),
+                                                                           tokens="tokens.txt", num_threads=min(4, os.cpu_count() or 1))
+        finally:
+            os.chdir(cu)
     x, n = giai_ma(f), 1600                             # khung 0,1 giây; cắt ở chỗ lặng nhất trong khoảng 8 đến 20 giây
     e = np.array([np.sqrt((x[i:i + n] ** 2).mean() + 1e-12) for i in range(0, len(x), n)])
     cat, tu = [0], []
