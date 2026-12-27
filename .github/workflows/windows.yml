@@ -35,7 +35,7 @@ jobs:
           $ra = "$env:RUNNER_TEMP\Bài giảng\ra"; $ra2 = "$env:RUNNER_TEMP\Bài giảng\khớp"
           function Goi { powershell -NoProfile -ExecutionPolicy Bypass -File "$kho\win.ps1" @args 2>&1 | ForEach-Object { "$_" } | Tee-Object -Variable d | Out-Host
             $ma = $LASTEXITCODE; $cuoi = ($d | Select-Object -Last 45) -join '%0A'
-            if ($ma) { Write-Output "::error title=$($args -join " ") mã $ma::$cuoi"; exit 1 } else { Write-Output "::notice title=$($args -join " ") xong::$(($d | Select-Object -Last 6) -join '%0A')" } }
+            if ($ma) { Write-Output "::error title=$($args -join " ") mã ${ma}::$cuoi"; exit 1 } else { Write-Output "::notice title=$($args -join " ") xong::$(($d | Select-Object -Last 6) -join '%0A')" } }
           Goi bat_dau
           Goi thu_may.py "$ra\"
           Goi sua.sh "$ra\SH99B01.story" $ra2 --khop

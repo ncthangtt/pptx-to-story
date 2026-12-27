@@ -33,7 +33,7 @@ Mở **Antigravity** (hoặc Claude, Codex, miễn là AI chạy được lệnh
 
 AI tự tải công cụ, cài đặt, rà file, thiếu gì hoặc chỗ nào chưa rõ thì hỏi bạn một lượt. Chạy thẳng trên Windows 10, 11 bản 64 bit, không cần cài Ubuntu, không cần quyền quản trị; lần đầu tải khoảng 250 MB nên chờ vài phút. Nên chọn model xem được ảnh, vì AI phải mở ảnh ra kiểm.
 
-> Phần chạy trên Windows đã thử trên máy Windows của GitHub: cài từ đầu, dựng bài mẫu, gắn giọng, sửa file, xuất SCORM đều xong. Chưa thử trên máy cá nhân và chưa ai chạy qua Antigravity. Gặp lỗi thì gửi nguyên văn cho AI.
+> Phần chạy trên Windows đã thử trên máy Windows của GitHub: cài từ đầu, dựng bài mẫu, gắn giọng, sửa file, xuất SCORM, vẽ hình đều xong. Chưa thử trên máy cá nhân và chưa ai chạy qua Antigravity. Gặp lỗi thì gửi nguyên văn cho AI.
 
 ## Học liệu làm theo thứ tự nào
 
