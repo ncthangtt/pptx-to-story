@@ -133,36 +133,38 @@ def so_do(s,B,tam,T,Bt,den=None):
     thieu,V,ve=min(PA,key=lambda q:(max(0,q[0]),bool(cham(q[1]))))
     if thieu>0:s.warn.append((f'CHẬT: thiếu {thieu:.0f}px chiều cao, bớt chữ (không tự thu nhỏ cỡ chữ)',s.ten))
     ve()
+NHO=28                                             # phần nhãn BÀI <số> nhô lên khỏi ô giữa
 def _o_giua(s,tam,w):
-    """chữ ở ô giữa sơ đồ: BÀI <số> to và vàng ở trên, tên bài ở dưới. Trả về (chiều cao, hàm tạo chữ theo mép trái và mép trên)"""
+    """chữ ở ô giữa sơ đồ: nhãn BÀI <số> nền vàng viền trắng gối lên mép trên của ô, tên bài ở trong ô. Trả về (chiều cao ô, bề ngang nhãn, hàm tạo theo mép trái chữ và mép trên ô)"""
     f,pt=s.M['dau'];K=dict(font=f,b=True,align='Center');so=re.search(r'B0*(\d+)$',s.B.ma);so='BÀI '+so[1] if so else ''
-    ten=re.sub(r'^\s*bài\s+\d+\s*[.:–-]?\s*','',tam,flags=re.I) or tam;h1=s.cao(so,w,pt=pt+6,**K)+2 if so else 0;h2=s.cao(ten,w,pt=pt,ls=26,**K)
+    ten=re.sub(r'^\s*bài\s+\d+\s*[.:–-]?\s*','',tam,flags=re.I) or tam;tr=2*28+8-NHO if so else 16;h=s.cao(ten,w,pt=pt,ls=26,**K);rn=min(w+4,layout(doc([so],fam=f,pt=pt+4,b=True),2000)[1][0][0][1]+44) if so else 0
     def ve(l,t):
-        o=[s.tb(l,t+h1,w,ten,h=h2+2,pt=pt,ls=26,mau='lt1,00',**K)]
-        if so:q=s.tb(l,t,w,so,h=h1,pt=pt+6,mau='#FFD966',**K);q.set('name','So bai');o.insert(0,q)
+        o=[s.tb(l,t+tr,w,ten,h=h+2,pt=pt,ls=26,mau='lt1,00',**K)]
+        if so:
+            xg=l+w/2;q=s.tb(xg-rn/2,t-NHO+4,rn,so,h=54,va='m',pt=pt+4,mau=s.M['mau_dau'],**K);q.set('name','So bai');o+=[s.the(xg-rn/2,t-NHO,xg+rn/2,t-NHO+56,'FFD84D','FFFFFF',4,bo=28),q]
         return o
-    return h1+h2,ve
+    return tr+h+16,rn,ve
 def _bon_goc(s,B,tam,T,Bt,R):
     """3 hoặc 4 ý: chủ đề nằm giữa hai hàng, mỗi góc một ý. Trả về (px thiếu, vị trí, hàm vẽ) hoặc None"""
     M=s.M;f,pt=M['dau'];n=len(B)
     if n not in(3,4):return None
-    xg0=(60+R)/2;w=min(430,(R-60-100)/2);mau='#'+M['nhan'];net=lambda *a:s.net_cheo(*a,2.5,mau);rt=min(520,max(300,layout(doc([tam],fam=f,pt=pt,b=True),2000)[1][0][0][1]+70));hc,chu=_o_giua(s,tam,rt-40);ht=hc+26;co_=(Bt-T-ht-28)/2
+    xg0=(60+R)/2;w=min(430,(R-60-100)/2);mau='#'+M['nhan'];net=lambda *a:s.net_cheo(*a,2.5,mau);rt=min(520,max(300,layout(doc([tam],fam=f,pt=pt,b=True),2000)[1][0][0][1]+70));ht,rn,chu=_o_giua(s,tam,rt-40);nho=NHO if rn else 0;lx=max(40,rn/2+18);co_=(Bt-T-ht-nho-28)/2
     H=[k.do(w) for k in B];h1,h2=max(H[:2]),max(H[2:])
     if h1+h2>2*co_:return None
-    g=min(50,(2*co_-h1-h2)/2);h1+=g;h2+=g;y0=T+(2*co_-h1-h2)/2;yt=y0+h1+14;yb=yt+ht;y2=yb+14;V=[]
+    g=min(50,(2*co_-h1-h2)/2);h1+=g;h2+=g;y0=T+(2*co_-h1-h2)/2;yt=y0+h1+14+nho;yb=yt+ht;y2=yb+14;V=[]
     for i,k in enumerate(B):
         l=60+(i%2)*(R-60-w) if not(n==3 and i==2) else xg0-w/2;t,b=(y0,y0+h1) if i<2 else (y2,y2+h2);V.append((k,l,t,l+w,b))
     def ve():
-        s.nhom(.3,s.the(xg0-rt/2,yt,xg0+rt/2,yb,M['nhan'],'FFFFFF',4,bo=min(30,ht/2)),*chu(xg0-rt/2+20,yt+13))
+        s.nhom(.3,s.the(xg0-rt/2,yt,xg0+rt/2,yb,M['nhan'],'FFFFFF',4,bo=min(30,ht/2)),*chu(xg0-rt/2+20,yt))
         for i,(k,l,t,r,b) in enumerate(V):
-            xg=xg0-40 if i%2==0 else xg0+40;y=(t+k.ho()+b)/2
+            xg=xg0-lx if i%2==0 else xg0+lx;y=(t+k.ho()+b)/2
             s.nhom(1+i,*([net(xg0,yb,xg0,y2+k.ho())] if n==3 and i==2 else [net(xg,min(y,yt),xg,max(y,yt)) if i<2 else net(xg,yb,xg,y),net(r,y,xg,y) if i%2==0 else net(xg,y,l,y)]));k.ve(1+i,l,t,r,b)
     return 0,V,ve
 def _hai_ben(s,B,tam,T,Bt,R):
     """chủ đề ở giữa, các ý thành hai cột trái phải"""
     M=s.M;f,pt=M['dau'];n=len(B)
     tr=B[:(n+1)//2];ph=B[(n+1)//2:];w=min(376,max([350]+[layout(doc([k.nhan],fam=f,pt=pt,b=True),2000)[1][0][0][1]+68 for k in B if k.nhan]));w=min(w,(R-60-190)/2);xt,xp=60,R-w;q=(R-60-2*w)*.13;gt,gp=60+w+q,R-w-q;mau='#'+M['nhan'];net=lambda *a:s.net_cheo(*a,2.5,mau)
-    hc,chu=_o_giua(s,tam,gp-gt-16);ht=hc+32;cy=(T+Bt)/2;V=[];thieu=0
+    ht,rn,chu=_o_giua(s,tam,gp-gt-16);cy=(T+Bt+(NHO if rn else 0))/2;V=[];thieu=0
     for K,x in((tr,xt),(ph,xp)):
         if not K:continue
         h=[k.do(w) for k in K];du=Bt-T-sum(h)-18*(len(K)-1);thieu=max(thieu,-du)
@@ -170,7 +172,7 @@ def _hai_ben(s,B,tam,T,Bt,R):
         for k,hh in zip(K,h):V.append((k,x,y,x+w,y+hh+c));y+=hh+c+18
     V.sort(key=lambda v:B.index(v[0]))
     def ve():
-        s.nhom(.3,s.the(gt,cy-ht/2,gp,cy+ht/2,M['nhan'],'FFFFFF',4,bo=26),*chu(gt+8,cy-ht/2+16))
+        s.nhom(.3,s.the(gt,cy-ht/2,gp,cy+ht/2,M['nhan'],'FFFFFF',4,bo=26),*chu(gt+8,cy-ht/2))
         for i,(k,l,t,r,b) in enumerate(V):
             y=(t+k.ho()+b)/2;xm=r+q/2 if l<300 else gp+q/2;ym=min(max(y,cy-ht/2+14),cy+ht/2-14)
             D=[net(r,y,gt,y) if l<300 else net(gp,y,l,y)] if abs(ym-y)<2 else [net(r,y,xm,y),net(xm,min(y,ym),xm,max(y,ym)),net(xm,ym,gt,ym)] if l<300 else [net(xm,y,l,y),net(xm,min(y,ym),xm,max(y,ym)),net(gp,ym,xm,ym)]
