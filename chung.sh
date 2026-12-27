@@ -1,4 +1,5 @@
 # Phần dùng chung của lam.sh và sua.sh. Cần có biến C (thư mục công cụ), T (thư mục tạm), M (mã bài).
+[ ! -x "$HOME/.cache/pptx-to-story/node/bin/node" ] || export PATH="$HOME/.cache/pptx-to-story/node/bin:$PATH"
 export PLAYWRIGHT=${PLAYWRIGHT:-$([ -d /opt/node-tools/node_modules/playwright ] && echo /opt/node-tools/node_modules/playwright || echo playwright)}
 export CHROME=${CHROME:-$(ls -d /opt/pw-browsers/chromium-*/chrome-linux64/chrome 2>/dev/null | head -1)}
 DAU_SUA="ĐÃ SỬA SAU KHI DỰNG"

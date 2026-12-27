@@ -4,6 +4,19 @@ Bộ công cụ dựng bài giảng Articulate Storyline từ PowerPoint: đưa 
 
 > **Đọc trước khi dùng.** Chưa ai mở thử file `.story` do công cụ này tạo ra trong Storyline 360. File đã qua hai bộ kiểm cấu trúc và chạy được trong trình duyệt, nhưng điều đó không chứng minh Storyline mở được. Trước khi nộp, hãy mở `.story` bằng máy có Storyline, xem lại và publish từ đó.
 
+## Cần chuẩn bị trước
+
+**Công cụ không tạo ảnh minh hoạ và không tạo giọng đọc.** Hai thứ này phải có sẵn trước khi chạy. Công cụ chỉ ghép chúng với PPT, kịch bản và template thành bài hoàn chỉnh.
+
+| Bạn chuẩn bị | Công cụ làm |
+|---|---|
+| PPT đã chốt nội dung, kịch bản | Đưa chữ, bảng vào đúng slide, dàn trang theo font và màu của môn |
+| Ảnh minh hoạ, tên có số slide (`slide5_1.png`) | Đặt ảnh vào slide, thêm chú thích, lập file nguồn ảnh |
+| Giọng đọc, tên có số slide (`Slide5.mp3`) | Nghe giọng, cho chữ và hình hiện đúng lúc, thêm phụ đề |
+| Template `.story` của môn | Xuất file `.story` và gói SCORM |
+
+Chưa có ảnh hoặc giọng mà muốn xem bố cục thì dựng bản nháp với `NHAP=1`: ảnh thiếu thành ô xám, slide thiếu giọng thì im lặng. Bản này không dùng để nộp.
+
 ## Quy trình
 
 1. Người viết nội dung làm PPT và kịch bản.
@@ -17,11 +30,32 @@ Thiếu ảnh hoặc giọng thì công cụ liệt kê hết những thứ còn
 
 Mở Claude ở chỗ chạy được lệnh trên máy Linux đám mây (Claude Code trên web, hoặc một dự án trong app Claude), gửi kèm file của bài rồi nhắn:
 
-> Dùng bộ công cụ ở https://github.com/ncthangtt/pptx-to-story, đọc file CLAUDE.md trong đó rồi dựng bài này cho tôi. Mã bài là DL10B07. File đính kèm gồm PPT, kịch bản, ảnh, giọng đọc và template của môn.
+> Dùng bộ công cụ ở https://github.com/ncthangtt/pptx-to-story, đọc file AGENTS.md trong đó rồi dựng bài này cho tôi. Mã bài là DL10B07. File đính kèm gồm PPT, kịch bản, ảnh, giọng đọc và template của môn.
 
 Không vào được GitHub thì gửi thẳng file `pptx-to-story.zip` cho Claude và nhắn y như trên, thay đường dẫn bằng "trong file zip đính kèm".
 
-## Cách 2: tự chạy
+### Cài thành skill để khỏi gửi link mỗi lần
+
+Kho này cũng là một skill (có file `SKILL.md`). Cài một lần, từ đó chỉ cần gửi file của bài và nhắn "dựng bài DL10B07".
+
+- **Claude:** thêm file `pptx-to-story.zip` ở mục Skills trong phần cài đặt.
+- **Antigravity:** chạy trong Ubuntu (WSL): `git clone https://github.com/ncthangtt/pptx-to-story ~/.gemini/config/skills/pptx-to-story`
+
+## Cách 2: dùng Antigravity trên Windows
+
+> Chưa ai chạy thử công cụ này trên Antigravity. Các bước dưới đây viết theo tài liệu của Antigravity và WSL.
+
+1. Mở PowerShell bằng quyền quản trị, chạy `wsl --install`, khởi động lại máy, rồi đặt tên và mật khẩu Linux khi được hỏi.
+2. Cập nhật Antigravity (cần bản 2.16 trở lên). Vào Application Settings, kết nối với bản WSL vừa cài.
+3. Mở ứng dụng Ubuntu, tải kho về: `git clone https://github.com/ncthangtt/pptx-to-story ~/pptx-to-story`
+4. Trong Antigravity, mở thư mục `~/pptx-to-story`. Antigravity tự đọc `AGENTS.md` ở đây.
+5. Để file của bài trong một thư mục riêng, ví dụ `D:\BaiGiang\DL10B07`, rồi nhắn:
+
+> Chạy cai_dat.sh, rồi dựng bài DL10B07 từ thư mục /mnt/d/BaiGiang/DL10B07, làm đúng theo AGENTS.md. Kết quả để ở /mnt/d/BaiGiang/DL10B07_ket_qua.
+
+Nên chọn model xem được ảnh, vì bước cuối phải mở ảnh từng slide ra kiểm.
+
+## Cách 3: tự chạy
 
 Cần Linux hoặc WSL trên Windows. Chưa thử trên macOS.
 

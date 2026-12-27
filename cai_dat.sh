@@ -2,11 +2,18 @@
 # cai_dat.sh: cài mọi thứ bộ công cụ cần trên Linux hoặc WSL. Chạy lại nhiều lần cũng được, thứ gì có rồi thì bỏ qua.
 set -euo pipefail
 C="$(cd "$(dirname "$0")" && pwd)"
-echo "[1/4] Thư viện Python"
+echo "[1/4] Công cụ hệ thống"
+THIEU=""; for x in ffmpeg unzip curl bzip2; do command -v $x >/dev/null || THIEU="$THIEU $x"; done
+python3 -m pip --version >/dev/null 2>&1 || THIEU="$THIEU python3-pip"
+if [ -n "$THIEU" ]; then echo "Cần cài:$THIEU. Máy có thể hỏi mật khẩu Linux của bạn."; S=""; [ "$(id -u)" = 0 ] || S=sudo; $S apt-get update -qq || true; $S apt-get install -y -qq $THIEU; fi
+# Playwright cần Node 20 trở lên, Ubuntu 24.04 chỉ có bản 18: tải bản chính thức về thư mục riêng, không đụng tới Node của máy
+if ! node -e 'process.exit(+process.versions.node.split(".")[0]>=20?0:1)' 2>/dev/null || ! command -v npm >/dev/null; then
+  N="$HOME/.cache/pptx-to-story/node"; A=$(uname -m); A=${A/x86_64/x64}; A=${A/aarch64/arm64}; rm -rf "$N"; mkdir -p "$N"
+  F=$(curl -fsSL https://nodejs.org/dist/latest-v22.x/SHASUMS256.txt | grep "linux-$A.tar.gz$"); T=$(mktemp -d); curl -fsSL --retry 3 -o "$T/${F##* }" "https://nodejs.org/dist/latest-v22.x/${F##* }"
+  (cd "$T" && echo "$F" | sha256sum -c --quiet); tar xzf "$T/${F##* }" -C "$N" --strip-components=1; rm -rf "$T"; export PATH="$N/bin:$PATH"
+fi
+echo "[2/4] Thư viện Python"
 PIP="python3 -m pip install -q"; $PIP -r "$C/requirements.txt" 2>/dev/null || $PIP --break-system-packages -r "$C/requirements.txt"
-echo "[2/4] Công cụ hệ thống"
-THIEU=""; for x in ffmpeg unzip curl node; do command -v $x >/dev/null || THIEU="$THIEU $x"; done
-if [ -n "$THIEU" ]; then S=""; [ "$(id -u)" = 0 ] || S=sudo; $S apt-get update -qq || true; $S apt-get install -y -qq ${THIEU/node/nodejs npm}; fi
 echo "[3/4] Trình duyệt để chạy thử SCORM"
 . "$C/chung.sh"
 if ! node -e 'require(process.env.PLAYWRIGHT)' 2>/dev/null; then (cd "$C" && npm install --no-save --silent playwright); fi
