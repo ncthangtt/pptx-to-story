@@ -204,12 +204,12 @@ Chữ tràn, slide chật và nhãn quá dài làm công cụ dừng. Muốn xem
 
 | Báo | Làm gì |
 |---|---|
-| `CHẬT: thiếu 46px` | Bớt chữ, bỏ bớt ảnh, gộp khối, hoặc chuyển một phần thành bảng nổi |
+| `CHẬT: thiếu 46px` | Cho ảnh nhỏ lại, gộp khối, hoặc chuyển một phần thành bảng nổi. Muốn bớt chữ thì phải hỏi người dùng |
 | `CHỮ TRONG HÌNH NHỎ HƠN CỠ CHÚ THÍCH` | Hình vẽ bằng code bị thu nhỏ. Giảm `rong`, `cao` trong `hinh_ve/` theo số công cụ gợi ý, hoặc dùng `"hang": "anh_phai"` |
 | `các khối đang to bằng nhau` | Slide chưa phân cấp, xem mục Phân cấp |
 | `NHÃN DÀI HƠN KHUNG` | Rút nhãn, hoặc đưa vào `chu` thành dòng `**đậm**` |
 | `NÊN SẮP LẠI TAY` | PPT vẽ bảng hoặc sơ đồ bằng ô chữ rời. Mở PPT, viết lại thành `bang` |
-| `THIẾU ẢNH` | Xin ảnh, đặt đúng tên. Tên `THIEU_...` là chỗ PPT để trống |
+| `THIẾU ẢNH` | Dựng nháp với `NHAP=1`, xin ảnh theo `<mã>_CAN_THIET_KE.txt`, có ảnh thì `sua.sh ... --bo-sung`. Tên `THIEU_...` là chỗ PPT để trống |
 | `giọng chỉ khớp 30% lời giảng` | Thường là nhầm file. Nghe lại; đúng là file đó thì ghi lời thật vào `loi_thoai` |
 | `giọng mới đọc 34% lời giảng` | Thiếu một file giọng của slide, hoặc giọng thu trước khi kịch bản đổi. Chấp nhận thì ghi `"giong_du": true` |
 | `CÓ THỂ CẢ BỘ ẢNH LỆCH SỐ` | Thiết kế đánh số theo bản PPT cũ. Mở từng ảnh, sửa tên ảnh trong kế hoạch cho đúng slide |

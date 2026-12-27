@@ -91,15 +91,16 @@ def ve(V,chi=()):
         for f in F:
             t=hinh_can.goc(f)
             try:h,svg,k=mot(f,MON[mon],K,V)
-            except LoiVe as e:print(f'  HỎNG  {t}: {e}');loi+=1;[os.remove(os.path.join(R,t+d)) for d in('.png','.json') if os.path.exists(os.path.join(R,t+d))];continue
+            except LoiVe as e:print(f'  HỎNG  {t}: {e}');loi+=1;[os.remove(os.path.join(R,t+d)) for d in('.png','.net.png','.json') if os.path.exists(os.path.join(R,t+d))];continue
             ma=hashlib.sha256(re.sub(r'<style>.*?</style>','',svg).encode()).hexdigest()[:16];cu=tt(V,t);X.append((t,h,k,ma))
-            if not cu or cu['ma']!=ma or not os.path.exists(os.path.join(R,t+'.png')):open(f'{T}/{t}.svg','w',encoding='utf-8').write(svg);ke.append(dict(svg=f'{T}/{t}.svg',png=os.path.join(T,t+'.png'),rong=h.rong,cao=h.cao))
+            if not cu or cu['ma']!=ma or not all(os.path.exists(os.path.join(R,t+d)) for d in('.png','.net.png')):
+                for d,x in(('',svg),('.net',h.svg(co_chu=False))):open(f'{T}/{t}{d}.svg','w',encoding='utf-8').write(x);ke.append(dict(svg=f'{T}/{t}{d}.svg',png=os.path.join(T,t+d+'.png'),rong=h.rong,cao=h.cao))
         if ke:
             json.dump(ke,open(T+'/ds.json','w'));q=subprocess.run(['node',HERE_+'/ve_hinh.js',T+'/ds.json',str(PHONG)],capture_output=True,text=True)
             if q.returncode:sys.exit('DỪNG: không chụp được hình. '+q.stderr[-600:])
             for x in ke:open(os.path.join(R,os.path.basename(x['png'])),'wb').write(open(x['png'],'rb').read())
         for t,h,k,ma in X:
-            L=h.soat()+soat_chu(h,k)+soat_mau(h,os.path.join(R,t+'.png'));json.dump(dict(ma=ma,rong=h.rong,cao=h.cao,chu=h.co,can_cu=str(k.get('can_cu') or ''),sgk=k.get('sgk'),phai_co=[tron(x) for x in k.get('phai_co') or []],nhac=h.nhac,loi=L),open(os.path.join(R,t+'.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)
+            L=h.soat()+soat_chu(h,k)+soat_mau(h,os.path.join(R,t+'.png'));json.dump(dict(ma=ma,rong=h.rong,cao=h.cao,chu=h.co,can_cu=str(k.get('can_cu') or ''),sgk=k.get('sgk'),phai_co=[tron(x) for x in k.get('phai_co') or []],nhac=h.nhac,loi=L,nhan=h.chu_that()),open(os.path.join(R,t+'.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)
             print(f'  {"SỬA  " if L else "ĐƯỢC "} {t}: {h.rong} x {h.cao}');loi+=bool(L)
             for x in L:print('      LỖI: '+x)
             for x in h.nhac:print('      lưu ý: '+x)

@@ -20,7 +20,7 @@ def kiem(V,K=None,mon=None):
     if K and ke_hoach.soat_kieu(ke_hoach.chuan(K)):return THIEU+ke_hoach.soat_kieu(K),NHAC
     T=sorted(glob.glob(V+'/T_*.story'))
     if K and K.get('template'):T=[V+'/'+K['template']] if os.path.exists(V+'/'+K['template']) else []
-    if not T:THIEU.append('template: không thấy file T_*.story. Chép template của môn vào, đặt tên bắt đầu bằng T_, ví dụ T_DL10.story')
+    if not T:THIEU.append('template: không thấy file T_*.story. Chép template của môn vào, đặt tên bắt đầu bằng T_, ví dụ T_DL10.story. Chưa có file thì tìm ở sheet tài liệu của đơn vị, mục TEMPLATE')
     elif len(T)>1:NHAC.append(f'có {len(T)} template, đang dùng {os.path.basename(T[0])}. Muốn dùng file khác thì ghi "template" trong ke_hoach.json')
     for t in T[:1]:
         try:
@@ -29,7 +29,7 @@ def kiem(V,K=None,mon=None):
         k=re.match(r'T_([A-Za-z]{2}\d{1,2})(?=[._ -])',os.path.basename(t));mm=(tim_mon(K['mon'],K.get('ma') or '') if K and K.get('mon') else mon)
         if k and mm and k[1].upper()!=mm:THIEU.append(f'template {os.path.basename(t)} là của {k[1].upper()}, bài này là {mm}. Chép đúng template của môn vào, hoặc đổi tên file nếu đặt nhầm tên')
     m=tim_mon(K['mon'],K.get('ma') or '') if K and K.get('mon') else mon
-    if m in MON and MON[m].get('player') and not os.path.exists(V+'/'+MON[m]['player']):NHAC.append(f'không có {MON[m]["player"]}: thanh điều khiển giữ màu của template')
+    if m in MON and MON[m].get('player') and not os.path.exists(V+'/'+MON[m]['player']):NHAC.append(f'không có {MON[m]["player"]}: thanh điều khiển giữ màu của template. File này ở sheet tài liệu của đơn vị, mục SETTING PLAYER')
     if os.path.exists(V+'/kich_ban.docx'):
         try:giong.doc_kich_ban(V)
         except Exception:THIEU.append('kich_ban.docx: không mở được, file hỏng hoặc không phải .docx. Lưu lại bằng Word rồi chép vào')
@@ -69,5 +69,5 @@ if __name__=='__main__':
     if T:
         print(f'  THIẾU HOẶC SAI {len(T)} chỗ:');print('\n'.join('    - '+x for x in T))
         if os.environ.get('NHAP')=='1':print('  NHAP=1: vẫn dựng BẢN NHÁP, không dùng để nộp.')
-        else:sys.exit('DỪNG: bổ sung các mục trên rồi chạy lại. Muốn xem thử trước thì thêm NHAP=1 trước lệnh.')
+        else:sys.exit('DỪNG: bổ sung các mục trên rồi chạy lại. Thiếu ảnh, giọng mà muốn dựng nháp trước thì thêm NHAP=1 trước lệnh.')
     else:print('  Đủ PPT, template, ảnh và giọng.')

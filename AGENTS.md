@@ -2,34 +2,68 @@
 
 File này dành cho mọi AI chạy được lệnh: Antigravity, Claude Code, Codex. Đọc hết trước khi làm, làm đúng thứ tự, không bỏ bước.
 
+## Bạn chỉ nhận được đường link kho này
+
+Người dùng chỉ gửi link và thư mục bài. Việc tải, cài, rà file, hỏi, dựng là của bạn. Đừng bắt họ mở terminal hay gõ lệnh.
+
+**Máy Windows** (Antigravity phần lớn chạy ở đây). Chạy trong PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/ncthangtt/pptx-to-story/main/win.ps1 -OutFile "$HOME\win.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\win.ps1" bat_dau
+```
+
+Lệnh thứ hai tải kho về `%USERPROFILE%\pptx-to-story` (có rồi thì cập nhật), kiểm máy, cài những gì còn thiếu. Lần đầu mất nhiều phút, chờ tới khi in một trong ba dòng:
+
+| In ra | Bạn làm |
+|---|---|
+| `SẴN SÀNG` | Mở `AGENTS.md` trong thư mục kho vừa tải, đọc hết, sang phần dưới |
+| `CHƯA CÓ WSL` | Báo người dùng một câu: "Máy cần cài thêm Ubuntu của Microsoft để chạy công cụ, bạn bấm Yes khi Windows hỏi nhé". Rồi chạy lệnh `cai_wsl` mà dòng đó in ra. In `CẦN NGƯỜI DÙNG` thì chuyển nguyên lời cho họ: khởi động lại máy, mở lại chat, nhắn "làm tiếp". Sau đó chạy lại `bat_dau` |
+| `DỪNG` | Đọc lí do đi kèm rồi xử lý. Không tải được từ GitHub thì xin file `pptx-to-story.zip` |
+
+Từ đó mọi lệnh `bash x.sh ...` hay `python3 x.py ...` trong các tài liệu của kho đều gọi qua `win.ps1`, bỏ chữ `bash`, `python3`, đường dẫn viết kiểu Windows trong nháy kép:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\pptx-to-story\win.ps1" ra_soat.py "D:\Bai giang\DL10B07"
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\pptx-to-story\win.ps1" NHAP=1 lam.sh DL10B07 "D:\Bai giang\DL10B07\vao" "D:\Bai giang\DL10B07\ra"
+```
+
+Đừng tự ghép `wsl bash -c "..."`: dấu nháy, dấu cách và chữ tiếng Việt dễ hỏng. Đọc, sửa file của bài bằng công cụ sẵn có của bạn trên ổ Windows, lưu UTF-8. Người dùng phải tự làm đúng hai việc: bấm Yes khi Windows hỏi quyền, và khởi động lại máy nếu được yêu cầu. Phần Windows mới thử bằng giả lập, chưa chạy trên máy Windows thật: gặp lỗi thì đọc `win.ps1`, sửa cách gọi, nói thật với người dùng.
+
+**Máy Linux** (Claude trên web, WSL mở sẵn): `git clone https://github.com/ncthangtt/pptx-to-story ~/pptx-to-story && cd ~/pptx-to-story && bash cai_dat.sh`. Kho có rồi thì `git pull --ff-only`.
+
+Người dùng chưa gửi file bài thì hỏi một câu: file của bài nằm ở thư mục nào, hoặc gửi kèm vào đây.
+
 Việc: dựng `.story` và SCORM từ PPT, kịch bản, ảnh, giọng đọc, template. Trả lời người dùng bằng tiếng Việt, lời thường, họ thường không biết lập trình.
 
 ## Trước khi bắt đầu
 
-- **Chạy trong Linux.** Trên Windows thì mọi lệnh phải chạy trong WSL, không chạy bằng PowerShell hay CMD. Gõ `uname` phải ra `Linux`. Chưa có WSL thì hướng dẫn người dùng mở PowerShell bằng quyền quản trị, chạy `wsl --install`, khởi động lại máy, rồi mới làm tiếp. Ổ `D:\` trong WSL là `/mnt/d/`. Tải kho bằng `git clone` chạy trong WSL, để ở `~/pptx-to-story`, trừ khi kho đã nằm sẵn trong thư mục skill.
-- **Giọng đọc do người dùng chuẩn bị.** Công cụ không tạo giọng. **Ảnh do thiết kế gửi.** Riêng Vật lí, Hoá, Sinh, Địa thì sơ đồ, đồ thị, cấu tạo vẽ được bằng code (VE_HINH.md) khi người dùng đồng ý. Không dùng AI tạo ảnh.
+- **Dựng nháp trước, không ngồi chờ.** Thiếu ảnh hoặc giọng vẫn dựng ngay bản nháp. Trong lúc đó thiết kế tạo giọng và tìm ảnh thật. Có gì thì đưa thẳng vào bài sau.
+- **Sau lần dựng đầu, file `.story` là bản gốc.** Mọi lần sửa sau làm thẳng trên file `.story` đang có, vì người dùng có thể đã chỉnh tay trong Storyline. Không dựng lại từ kế hoạch, trừ khi họ yêu cầu làm lại cả bài và biết là mất phần chỉnh tay.
+- **Thiếu template hoặc setting player** thì nói đúng tên file đang thiếu, ví dụ "Template Sinh học 10" và "Setting Player Xanh lá", nhờ người dùng tải ở sheet tài liệu của đơn vị, mục TEMPLATE và SETTING PLAYER, chọn bản có ngày cập nhật mới nhất.
+- **Giọng đọc và ảnh thật do người dùng chuẩn bị.** Công cụ không tạo giọng. Riêng Vật lí, Hoá, Sinh, Địa thì sơ đồ, đồ thị, cấu tạo vẽ được bằng code (VE_HINH.md) khi người dùng đồng ý. Không dùng AI tạo ảnh.
 - **Bước 8 cần xem được ảnh.** Model không mở được ảnh thì nói thẳng với người dùng và nhờ họ xem `xem_truoc/`, đừng báo là đã kiểm.
-- `cai_dat.sh` có thể hỏi mật khẩu Linux. Để người dùng tự gõ trong terminal, đừng hỏi mật khẩu trong khung chat.
+- Trên Linux, `cai_dat.sh` có thể hỏi mật khẩu Linux. Để người dùng tự gõ trong terminal, đừng hỏi mật khẩu trong khung chat.
 - Lệnh dựng có khi chạy vài phút. Chờ nó in `XONG` hoặc `DỪNG`.
 
 ## Các bước
 
-1. `bash cai_dat.sh` (một lần mỗi máy, cần github.com, pypi.org, npm).
+1. Cài đặt như phần đầu file (một lần mỗi máy, cần github.com, pypi.org, npm).
 2. **Rà file.** `python3 ra_soat.py <thư mục người dùng gửi> [mã bài]`. File để lẫn lộn cũng được. Lệnh in ba phần: đã rõ, cần hỏi, AI tự xem thêm. Cuối cùng là bài học từ các bài trước, **phải làm theo**.
 3. **Tự xem thêm rồi hỏi một lượt.** Làm hết phần "AI TỰ XEM THÊM": mở từng slide PPT, đọc kịch bản, mở ảnh. Sau đó gửi người dùng **một tin nhắn duy nhất**: một hai câu nói mình đã hiểu bài thế nào, rồi các câu hỏi đánh số, câu nào cũng kèm đề xuất. Quy tắc hỏi:
    - Tự kiểm được thì không hỏi. Không hỏi lại điều đã rõ.
    - Hỏi cho đủ những gì ảnh hưởng tới nội dung: thiếu file, PPT lệch kịch bản, đáp án chưa ghi, số liệu mâu thuẫn, chữ nghi sai, hình nào vẽ được và hình nào phải chờ.
    - Cuối tin ghi: trả lời "theo đề xuất" là được.
-   - Chờ trả lời rồi mới dựng bản chính. Trong lúc chờ được làm bước 4 và 5.
+   - Trong lúc chờ trả lời cứ làm tiếp bước 4, 5, 6 theo đề xuất của mình, rồi sửa lại theo câu trả lời.
 4. Xếp file vào một thư mục đầu vào **ngoài kho này**: `ppt.pptx`, `kich_ban.docx`, `hinh_anh/`, `giong/`, `T_<môn>.story`, `player_*.xml` nếu có. Bảng tên file ở README.md. **Chép ra bản mới rồi đổi tên bản chép**, không sửa file gốc. Mã bài có dạng `<môn><lớp>B<số bài>`, ví dụ `DL10B07`. Môn: HH, VL, LS, SH, DL, TO, TA. Môn và lớp không có trong `mon/mon.json` thì đọc THEM_MON.md.
 5. `bash lam.sh <mã> <đầu vào> <kết quả>`. Lần đầu lệnh ghi `ke_hoach.json` rồi dừng (mã thoát 3).
 6. **Sửa kế hoạch theo KE_HOACH.md.**
    - Xử lý từng mục trong `can_xem_lai` ở đầu file, xong mục nào xoá mục đó. Không xoá cả danh sách khi chưa xem. Mở các ảnh trong `can_xem/`: là chữ thì gõ lại vào kế hoạch.
    - So kế hoạch với ảnh chụp từng slide PPT: bảng vẽ bằng ô rời viết lại thành `bang`, ảnh đúng khối, chú thích đúng ảnh.
    - **Phân cấp từng slide**: ý chính, ý nhánh, công thức hay kết quả chính, kết luận (KE_HOACH.md, mục Phân cấp). Slide để các khối to bằng nhau, ngang hàng là chưa xong.
-   - Hình còn thiếu mà vẽ được thì làm theo VE_HINH.md.
+   - Hình còn thiếu mà vẽ được, người dùng đã đồng ý, thì vẽ theo VE_HINH.md **trước khi dựng nháp**: chữ trong hình là chữ thật đặt trên slide, chỉ có khi dựng, không có khi thay ảnh về sau.
    - **Đối chiếu SGK**: lấy đúng vài trang của bài bằng `python3 tai_sgk.py <môn lớp> <trang> <đầu vào>` (VE_HINH.md, mục Lấy SGK), không vào được trang thì nhờ người dùng tải hoặc chụp. Mở từng trang ra đọc, so kiến thức, thuật ngữ, kí hiệu, công thức, số liệu; so từng ảnh minh hoạ và chú thích trên slide với hình tương ứng trong sách; học cách sách dẫn dắt và nhấn ý chính. Chỗ lệch thì ghi lại và báo người dùng, không tự sửa nội dung PPT. Không chép nguyên hình, nguyên đoạn.
-7. Chạy lại lệnh ở bước 5. Báo thiếu ảnh hoặc giọng thì chuyển nguyên danh sách cho người dùng để họ xin thiết kế. Chỉ dùng `NHAP=1` khi họ muốn xem trước.
+7. **Dựng.** Đủ ảnh và giọng thì chạy lại lệnh ở bước 5. Còn thiếu thì thêm `NHAP=1` trước lệnh: ảnh thiếu thành ô xám, slide thiếu giọng thì im lặng. Bản nháp vẫn phải sửa hết các chỗ công cụ báo chữ tràn, slide chật, vì sau này không dựng lại nữa. Kết quả có `<mã>_CAN_THIET_KE.txt`: tên từng ảnh, từng file giọng còn thiếu, kèm mô tả và lời đọc.
 8. **Mở từng ảnh trong `xem_truoc/` ra xem**, cả `lop_*.png`. Bộ kiểm không thấy được bố cục xấu. Với mỗi slide, trả lời năm câu:
    1. Liếc hai giây có thấy ngay ý chính không?
    2. Có khối nào trống hoác, hoặc chữ dồn cục, dính nhau không?
@@ -39,7 +73,21 @@ Việc: dựng `.story` và SCORM từ PPT, kịch bản, ảnh, giọng đọc,
 
    Chỗ nào chưa đạt thì sửa kế hoạch và chạy lại. Không sửa được thì nói rõ slide nào còn xấu, xấu chỗ nào. **Không gửi bài với câu "đã kiểm" khi chưa mở ảnh.**
 9. Đọc `_KIEM_CHU.txt` và sửa các chỗ nhắc cho đúng. Đọc `_GIONG.txt`: dòng "đoán", "ước" và "XEM LẠI" cần người nghe lại. Muốn ép một khối hiện đúng cụm từ thì thêm `"moc"`.
-10. Giao `.story`, gói SCORM, danh sách chỗ cần người xem. Nhắc họ mở thử `.story` bằng Storyline.
+10. Giao `.story`, gói SCORM, danh sách chỗ cần người xem. Bản nháp thì giao kèm `_CAN_THIET_KE.txt` để họ gửi thiết kế. Nhắc họ mở thử `.story` bằng Storyline, và chỉnh tay lúc nào cũng được.
+
+## Sau khi có bản đầu tiên: sửa thẳng trên file .story
+
+Trước mỗi lần sửa: hỏi người dùng đang để bản mới nhất ở đâu nếu chưa rõ, và nhờ họ lưu rồi đóng file trong Storyline. Mở lại đúng bản đó, chỉ đổi chỗ cần đổi. Bản cũ tự lưu ở `_sao_luu/`.
+
+| Việc | Lệnh |
+|---|---|
+| Có thêm ảnh, giọng, hoặc file giọng, file ảnh thu lại | Chép vào `hinh_anh/`, `giong/` rồi `bash sua.sh <bai.story> <kết quả> --bo-sung <đầu vào>` |
+| Sửa chữ, đổi ảnh, dời chỗ, đổi lúc hiện, xoá | Viết danh sách việc theo HUONG_DAN.md rồi `bash sua.sh <bai.story> <kết quả> viec.json <đầu vào>/ppt.pptx` |
+| Bài làm bằng Storyline, muốn khớp chữ theo giọng | `bash sua.sh <bai.story> <kết quả> --khop` |
+
+`--bo-sung` thay ô xám bằng ảnh, gắn giọng và phụ đề, dời lúc hiện theo lời đọc, xuất lại SCORM. Khối nào người dùng đã dời chỗ, sửa chữ hoặc đổi lúc hiện thì giữ nguyên và in ra "giữ lúc hiện người dùng đã chỉnh". Giữ file `<mã>_MOC.json` cạnh file `.story`: nhờ nó mới biết chỗ nào đã chỉnh tay. Đọc hết các dòng `XEM LẠI`, xem lại `xem_truoc/` như bước 8, rồi mới giao.
+
+Bài đã chỉnh tay nhiều hiệu ứng trong Storyline thì khuyên người dùng publish SCORM bằng Storyline: gói SCORM của công cụ có thể thiếu hiệu ứng, xem mục "CHƯA CHUYỂN" trong báo cáo.
 
 ## Học từ góp ý
 
@@ -52,6 +100,7 @@ python3 bai_hoc.py ghi VL "Công thức chính để khung đậm riêng, không
 - Tham số đầu là `chung`, môn (`VL`) hoặc môn và lớp (`VL10`). Chỉ ghi điều dùng được cho bài khác, viết thành câu lệnh rõ ràng. Không ghi tên riêng, mật khẩu, nội dung bài.
 - Ghi xong báo người dùng một câu: đã ghi gì. Họ bảo bỏ thì `python3 bai_hoc.py bo <số>`.
 - Sổ nằm ở `~/.pptx-to-story/bai_hoc.md` trên máy họ, ngoài kho này, không bao giờ đẩy lên GitHub. Lệnh `ra_soat.py` và `lam.sh` tự in ra ở bài sau.
+- Trên Windows, sổ nằm trong Ubuntu của máy họ, vẫn giữ qua các lần dùng.
 - Chạy ở nơi không giữ được file (Claude trên web): gửi file sổ cho người dùng, dặn họ để `bai_hoc.md` vào thư mục đầu vào của bài sau.
 - Bài học trái với phần Quy tắc bên dưới thì hỏi người dùng, không tự theo.
 
@@ -62,7 +111,7 @@ python3 bai_hoc.py ghi VL "Công thức chính để khung đậm riêng, không
 | Storyline không mở được file | Xin **ảnh chụp thông báo hoặc nguyên văn**, và phiên bản Storyline (Help, About). Chạy lại `lam.sh` xem hai bộ kiểm có báo gì không. Thử mở chính file template: template cũng không mở được thì lỗi ở template hoặc phiên bản. Template mở được thì tìm slide gây lỗi: dựng bản chỉ vài slide để khoanh vùng. Sửa theo điều tìm thấy, không đoán bừa |
 | Story View hay Scene View khác Preview | Ảnh nhỏ ở Story View là ảnh lưu sẵn trong file, có thể khác. Nhờ họ mở từng slide ra xem. Trong slide đúng thì chỉ cần lưu lại file. Trong slide cũng sai thì xin ảnh chụp cả hai bên |
 | Thiết kế template bị đổi | Lệnh dựng luôn so nền, bố cục mẫu, bảng màu với template và dừng nếu khác. Vẫn thấy khác thì xin ảnh chụp slide đó, hỏi có đúng file template không |
-| Chữ, ảnh sai chỗ | Sửa `ke_hoach.json` rồi dựng lại. File đã sửa tay trong Storyline thì dùng `sua.sh` (HUONG_DAN.md), không dựng lại vì sẽ mất phần sửa tay |
+| Chữ, ảnh sai chỗ | Sửa thẳng trên `.story` bằng `sua.sh` (HUONG_DAN.md). Chưa ai chỉnh tay và sai cả bố cục slide thì sửa `ke_hoach.json` rồi dựng lại |
 
 ## Quy tắc
 

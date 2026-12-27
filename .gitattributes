@@ -1,3 +1,7 @@
-*.sh text eol=lf
-*.py text eol=lf
-*.js text eol=lf
+* text=auto eol=lf
+*.story binary
+*.docx binary
+*.pptx binary
+*.mp3 binary
+*.ttf binary
+*.png binary

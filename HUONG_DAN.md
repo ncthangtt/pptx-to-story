@@ -19,12 +19,28 @@
 
 | Đặt trước lệnh | Tác dụng |
 |---|---|
-| `NHAP=1` | Dựng bản nháp dù thiếu ảnh hoặc giọng. Ảnh thiếu thành ô xám, kết quả có thêm `BAN_NHAP.txt`. Không dùng để nộp |
+| `NHAP=1` | Dựng bản nháp dù thiếu ảnh hoặc giọng. Ảnh thiếu thành ô xám, kết quả có thêm `BAN_NHAP.txt` và `<mã>_CAN_THIET_KE.txt` (danh sách gửi thiết kế). Chưa dùng để nộp |
 | `DE_LEN=1` | Bỏ bản `.story` đã sửa tay trong thư mục kết quả. Không có thì công cụ dừng để khỏi mất phần sửa |
 
 Dòng `(xem lại)` là chữ lệch giữa slide và PPT, thường do đã sửa lỗi gõ hoặc chữ nằm trong ảnh. Vẫn phải đọc từng dòng.
 
 Xem riêng phần giọng, chưa dựng: `python3 giong.py <thư mục đầu vào>`. Kiểm một gói SCORM có đúng là từ một file `.story` không: `python3 xuat_scorm.py --doi-chieu bai.story bai_SCORM.zip`.
+
+## Đưa ảnh, giọng gửi sau vào file .story
+
+```bash
+bash sua.sh DL10B07.story <thư mục kết quả> --bo-sung <thư mục đầu vào>
+```
+
+Chạy trên đúng bản `.story` mới nhất, kể cả bản đã chỉnh tay trong Storyline. Công cụ:
+
+- Thay ô xám bằng ảnh cùng tên trong `hinh_anh/` (khác đuôi, khác hoa thường vẫn nhận). Ô đã bị dời hay kéo nhỏ thì ảnh nằm gọn trong khung đang có. File ảnh đã đổi thì thay bản mới.
+- Gắn giọng và phụ đề cho slide chưa có giọng hoặc file giọng đã đổi, dời lúc hiện từng khối theo lời đọc.
+- Khối nào có lúc hiện khác với lúc dựng (ghi trong `<mã>_MOC.json`) thì coi là người dùng đã chỉnh, giữ nguyên. Slide người dùng thêm, vật người dùng thêm cũng giữ nguyên.
+
+Không làm được: khoá câu hỏi trong lúc đọc đề (chỉ có khi dựng với giọng sẵn), tách chữ khỏi hình vẽ bằng code, và khung không tự co giãn theo hình dáng ảnh mới. Ảnh dọc nằm trong ô ngang sẽ nhỏ, khi đó dời khung bằng việc `khung`.
+
+Mới thử bằng cách giả người dùng sửa file (đổi giờ, dời ảnh, xoá khối, đổi mã vật) và trên một file làm bằng Storyline. Chưa thử với file do công cụ dựng, mở và lưu lại trong Storyline.
 
 ## Sửa một file .story có sẵn
 
@@ -96,6 +112,8 @@ B.ghi(sys.argv[1],sys.argv[3] if len(sys.argv)>3 else None)
 | File | Việc |
 |---|---|
 | `lam.sh`, `sua.sh`, `cai_dat.sh` | Lệnh chính |
+| `win.ps1`, `win.sh` | Gọi các lệnh trên từ Windows, tự đổi đường dẫn |
+| `bo_sung.py`, `can_thiet_ke.py` | Đưa ảnh, giọng gửi sau vào `.story`; danh sách gửi thiết kế |
 | `ra_soat.py` | Rà file đầu vào, liệt kê điều cần hỏi |
 | `tai_sgk.py` | Lấy vài trang SGK của bài để đối chiếu |
 | `bai_hoc.py` | Sổ bài học trên máy người dùng |

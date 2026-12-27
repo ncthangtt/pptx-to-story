@@ -11,6 +11,7 @@ DANG=[('trắc nghiệm',r'trắc nghiệm|chọn đáp án|chọn câu trả l�
 CHUA=[('tìm ô chữ, giải ô chữ',r'ô chữ'),('sắp xếp thứ tự',r'sắp xếp .{0,40}(?:thứ tự|trình tự|từ (?:bé|lớn|nhỏ))'),('nút bấm trên hình',r'hotspot|bấm vào (?:từng |các )?(?:vị trí|vùng|điểm|bộ phận)')]
 MUC=[('Mục tiêu',r'mục tiêu|yêu cầu cần đạt'),('Kiến thức cần nhớ',r'kiến thức cần nhớ|ghi nhớ|em cần nhớ'),('Nội dung bài học',r'nội dung bài|nội dung chính'),('Khởi động',r'khởi động|mở đầu'),('Luyện tập',r'luyện tập|bài tập|củng cố'),('Vận dụng',r'vận dụng'),('Tổng kết',r'tổng kết|tóm tắt')]
 N=lambda s:unicodedata.normalize('NFC',s or '')
+PLAYER={'player_cam.xml':'Cam','player_xanhduong.xml':'Xanh dương','player_xanhla.xml':'Xanh lá'}
 def quet(V):
     F=collections.defaultdict(list)
     for g,D,L in os.walk(V):
@@ -91,7 +92,11 @@ def ra(V,ma=None):
     if P and nk and nk!=len(P):hoi(f'PPT có {len(P)} slide, kịch bản có {nk} slide. Theo bên nào?','theo PPT; phần kịch bản thừa ra thì liệt kê để bạn quyết')
     # ---- template, bài mẫu
     T=[f for f in F['story'] if re.search(r'(^|/)T_|template|mẫu|mau',N(f),re.I)] or F['story'][:1];khac=[f for f in F['story'] if f not in T]
-    if not T:hoi('Chưa có file template Storyline (.story) của môn. Gửi giúp được không?','bắt buộc phải có, kho công cụ không kèm template')
+    X=[f'"Template {MON[mon]["ten"]}"' if mon else 'template của môn'] if not T else []
+    px=MON[mon].get('player') if mon else None
+    if px and not any(os.path.basename(f).lower().endswith('.xml') and 'player' in f.lower() for _,_,F_ in os.walk(V) for f in F_):X.append(f'"Setting Player {PLAYER.get(px,px)}" (lưu tên {px})')
+    if X:hoi(f'Còn thiếu {" và ".join(X)}. Bạn tải giúp được không?',f'mở sheet tài liệu của đơn vị, mục TEMPLATE và SETTING PLAYER, lấy bản có ngày cập nhật mới nhất. '+('Template bắt buộc phải có' if not T else 'Không có setting player thì thanh điều khiển giữ màu của template'))
+    if not T:pass
     else:
         try:
             S=ten_slide(os.path.join(V,T[0]));RO.append(f'template: {os.path.basename(T[0])}, có {len(S)} slide mẫu');tat=lambda x:[n for n,r in MUC if re.search(r,x.lower())];a,b=tat('\n'.join(S)),tat('\n'.join(p[0][:120] for p in P))
@@ -110,13 +115,13 @@ def ra(V,ma=None):
         if qua:hoi(f'Ảnh {nam(qua)} có số slide lớn hơn số slide của PPT. Bộ ảnh có làm theo bản PPT cũ không?','kiểm lại bộ ảnh với PPT đang gửi')
     elif P:
         ve=mon and mon[:2] in hinh_can.MON_VE
-        hoi('Chưa có ảnh minh hoạ của thiết kế. Sẽ gửi sau, hay cho AI vẽ bằng code những hình là sơ đồ, đồ thị, cấu tạo?' if ve else 'Chưa có ảnh minh hoạ của thiết kế. Khi nào gửi?',('AI vẽ sơ đồ và đồ thị, hình cần ảnh thật thì chờ thiết kế. Có ảnh chụp hình SGK thì gửi kèm' if ve else 'dựng nháp trước, chờ ảnh rồi dựng bản chính')+(f'. PPT có ảnh ở slide {", ".join(map(str,ca))}' if ca else ''))
+        hoi('Chưa có ảnh minh hoạ của thiết kế. Sẽ gửi sau, hay cho AI vẽ bằng code những hình là sơ đồ, đồ thị, cấu tạo?' if ve else 'Chưa có ảnh minh hoạ của thiết kế. Khi nào gửi?',('AI vẽ sơ đồ và đồ thị, chỗ cần ảnh thật để ô xám trong bản nháp, thiết kế gửi thì thay vào. Có ảnh chụp hình SGK thì gửi kèm' if ve else 'dựng nháp trước, có ảnh thì thay thẳng vào bài')+(f'. PPT có ảnh ở slide {", ".join(map(str,ca))}' if ca else ''))
     # ---- giọng
     if F['giong']:
         s={so_slide(f) for f in F['giong']};th=[i for i in range(1,len(P)+1) if i not in s];RO.append(f'{len(F["giong"])} file giọng đọc')
         if None in s:TU.append('có file giọng không có số slide trong tên: nghe thử rồi ghép')
-        elif th and P:hoi(f'Slide {", ".join(map(str,th))} chưa có file giọng. Cố ý để im hay còn thiếu?','còn thiếu thì chờ gửi thêm, slide câu hỏi để im được')
-    else:hoi('Chưa có giọng đọc. Sẽ gửi sau, hay bài này không có giọng?','gửi sau: dựng nháp trước, có giọng thì khớp lại')
+        elif th and P:hoi(f'Slide {", ".join(map(str,th))} chưa có file giọng. Cố ý để im hay còn thiếu?','còn thiếu thì cứ dựng nháp, gửi thêm thì gắn vào sau; slide câu hỏi để im được')
+    else:hoi('Chưa có giọng đọc. Sẽ gửi sau, hay bài này không có giọng?','gửi sau: dựng nháp trước, có giọng thì gắn thẳng vào bài và khớp lại')
     # ---- bài tập
     tat_ca=(chu+'\n'+kb).lower();co=[t for t,r,_ in DANG if re.search(r,tat_ca)];la=[t for t,r in CHUA if re.search(r,tat_ca)]
     if co:RO.append('có vẻ có bài tập dạng: '+', '.join(co)+'. Công cụ làm được các dạng này')

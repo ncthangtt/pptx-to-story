@@ -119,4 +119,5 @@ Ví dụ chạy được của mọi kiểu nằm ở `vi_du/hinh_ve/`. **Chép 
 
 - Hình phức tạp như giải phẫu cơ thể, máy móc nhiều chi tiết thì nhờ thiết kế.
 - Chữ trong hình nằm trong ảnh, không sửa được bằng Storyline. Sửa file mô tả rồi vẽ lại.
-- Máy không có Cambria nên chữ công thức trong hình dùng Caladea, một font cùng bề rộng và rất giống.
+- Chữ và số trong hình được đặt lên slide thành chữ thật của Storyline, đúng font của môn (công thức là Cambria Math), sửa được. Ảnh PNG chỉ còn nét. Máy dựng không có Cambria nên ảnh xem trước hiện Caladea, một font cùng bề rộng và rất giống.
+- Hình phải vẽ xong trước lần dựng đầu. Thay hình vẽ vào file `.story` đã có thì chữ nằm chết trong ảnh.

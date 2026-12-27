@@ -4,77 +4,57 @@ Bộ công cụ dựng bài giảng Articulate Storyline từ PowerPoint: đưa 
 
 > **Đọc trước khi dùng.** Chưa ai mở thử file `.story` do công cụ này tạo ra trong Storyline 360. File đã qua hai bộ kiểm cấu trúc và chạy được trong trình duyệt, nhưng điều đó không chứng minh Storyline mở được. Trước khi nộp, hãy mở `.story` bằng máy có Storyline, xem lại và publish từ đó.
 
-## Cần chuẩn bị trước
+## Dùng thế nào
 
-**Giọng đọc và ảnh minh hoạ phải có sẵn trước khi chạy.** Công cụ không tạo giọng và không dùng AI tạo ảnh. Riêng Vật lí, Hoá, Sinh, Địa thì những hình là sơ đồ, đồ thị, mô hình, cấu tạo có thể vẽ bằng code ([VE_HINH.md](VE_HINH.md)); người có chuyên môn phải duyệt hình trước khi nộp. Ảnh thiết kế gửi luôn được dùng trước.
+Mở **Antigravity** (hoặc Claude, Codex, miễn là AI chạy được lệnh), gửi một câu:
 
-| Bạn chuẩn bị | Công cụ làm |
-|---|---|
-| PPT đã chốt nội dung, kịch bản | Đưa chữ, bảng vào đúng slide, dàn trang theo font và màu của môn |
-| Ảnh minh hoạ, tên có số slide (`slide5_1.png`) | Đặt ảnh vào slide, thêm chú thích, lập file nguồn ảnh |
-| Giọng đọc, tên có số slide (`Slide5.mp3`) | Nghe giọng, cho chữ và hình hiện đúng lúc, thêm phụ đề |
-| Template `.story` của môn | Xuất file `.story` và gói SCORM |
+> Đọc và làm theo https://github.com/ncthangtt/pptx-to-story/blob/main/AGENTS.md để dựng bài này cho tôi. File của bài ở D:\BaiGiang\DL10B07
 
-Chưa có ảnh hoặc giọng mà muốn xem bố cục thì dựng bản nháp với `NHAP=1`: ảnh thiếu thành ô xám, slide thiếu giọng thì im lặng. Bản này không dùng để nộp.
+Đổi đường dẫn cuối thành thư mục bài của bạn, file để lẫn lộn cũng được. AI tự tải công cụ, cài đặt, rà file, thiếu gì hoặc chỗ nào chưa rõ thì hỏi bạn một lượt.
+
+Lần đầu trên Windows, bạn cần tự làm hai việc nếu máy chưa có Ubuntu (WSL): bấm **Yes** khi Windows hỏi quyền, rồi **khởi động lại máy** và nhắn "làm tiếp". Nên chọn model xem được ảnh, vì AI phải mở ảnh từng slide ra kiểm.
+
+> Phần chạy trên Windows mới thử bằng giả lập, chưa ai chạy trên Antigravity thật. Gặp lỗi thì gửi nguyên văn cho AI.
 
 ## Quy trình
 
-1. Người viết nội dung làm PPT và kịch bản.
-2. **Thiết kế gửi ảnh minh hoạ và giọng đọc trước.**
-3. Học liệu chạy công cụ này để ra bản final: chữ, ảnh, giọng khớp nhau.
-4. Mở `.story` bằng Storyline để kiểm và publish.
+1. **Chốt PPT và lời giảng.** Đổi lời sau khi thu giọng là phải thu lại.
+2. **AI dựng bản nháp ngay**, chưa có ảnh và giọng cũng được: chỗ thiếu ảnh là ô xám. Kèm theo là danh sách ảnh và giọng cần làm, có tên file, mô tả, lời đọc, để gửi thiết kế.
+3. **Trong lúc đó thiết kế tạo giọng và tìm ảnh thật.** Bạn xem nháp, góp ý, hoặc tự chỉnh trong Storyline.
+4. **Có ảnh, giọng thì đưa cho AI.** AI gắn thẳng vào file `.story` bạn đang dùng, khớp chữ theo lời đọc, giữ nguyên chỗ bạn đã chỉnh tay.
+5. **Mở bằng Storyline để kiểm và publish.**
 
-Thiếu ảnh hoặc giọng thì công cụ liệt kê hết những thứ còn thiếu **trước khi dựng** rồi dừng.
+Từ bản nháp trở đi, file `.story` là bản gốc. Bạn sửa tay hay nhờ AI sửa đều được, xen kẽ cũng được, chỉ cần lưu và đóng Storyline trước khi AI sửa.
 
-## Cách 1: nhờ Claude làm (không cần biết lệnh)
+| Bạn chuẩn bị | Công cụ làm |
+|---|---|
+| PPT đã chốt, kịch bản | Đưa chữ, bảng vào đúng slide, phân cấp ý chính ý phụ, đúng font và màu của môn |
+| Template `.story` và setting player của môn. Thiếu thì tìm ở sheet tài liệu của đơn vị, mục TEMPLATE và SETTING PLAYER, lấy bản mới nhất | Giữ nguyên nền, bố cục mẫu, bảng màu |
+| Ảnh thật, tên có số slide (`slide5_1.png`) | Đặt ảnh, thêm chú thích, lập file nguồn ảnh. Sơ đồ, đồ thị của Lí, Hoá, Sinh, Địa thì vẽ được bằng code, người có chuyên môn phải duyệt |
+| Giọng đọc, tên có số slide (`Slide5.mp3`) | Nghe giọng, cho chữ và hình hiện đúng lúc, thêm phụ đề |
 
-Mở Claude ở chỗ chạy được lệnh trên máy Linux đám mây (Claude Code trên web, hoặc một dự án trong app Claude), gửi kèm file của bài rồi nhắn một câu. Không cần prompt mẫu: AI tự rà file, thiếu gì hay chỗ nào chưa rõ thì hỏi lại một lượt, kèm đề xuất.
+Công cụ không tạo giọng và không dùng AI tạo ảnh.
 
-> Dùng bộ công cụ ở https://github.com/ncthangtt/pptx-to-story, đọc file AGENTS.md trong đó rồi dựng bài này cho tôi. Mã bài là DL10B07. File đính kèm gồm PPT, kịch bản, ảnh, giọng đọc và template của môn.
+## AI nhớ góp ý của bạn
 
-Không vào được GitHub thì gửi thẳng file `pptx-to-story.zip` cho Claude và nhắn y như trên, thay đường dẫn bằng "trong file zip đính kèm".
+Bạn góp ý gì thì AI ghi vào sổ bài học trên máy bạn và đọc lại ở bài sau. Sổ không lên GitHub, cập nhật công cụ cũng không mất. Dùng Claude trên web thì AI gửi bạn file `bai_hoc.md`; giữ lại và gửi kèm ở bài sau.
 
-### Cài thành skill để khỏi gửi link mỗi lần
+## Gặp lỗi, cập nhật, cài thành skill
 
-Kho này cũng là một skill (có file `SKILL.md`). Cài một lần, từ đó chỉ cần gửi file của bài và nhắn "dựng bài DL10B07".
+- **Lỗi:** Storyline không mở được file hoặc hiện sai thì chụp màn hình, hay chép nguyên văn thông báo, gửi lại cho AI.
+- **Cập nhật:** nhắn AI "cập nhật công cụ".
+- **Không vào được GitHub:** tải `pptx-to-story.zip`, gửi cho AI, nhắn "đọc AGENTS.md trong file zip này rồi dựng bài".
+- **Cài thành skill cho Claude:** thêm file zip ở mục Skills trong phần cài đặt, từ đó chỉ cần gửi file và nhắn "dựng bài DL10B07".
 
-- **Claude:** thêm file `pptx-to-story.zip` ở mục Skills trong phần cài đặt.
-- **Antigravity:** chạy trong Ubuntu (WSL): `git clone https://github.com/ncthangtt/pptx-to-story ~/.gemini/config/skills/pptx-to-story`
-
-### AI nhớ góp ý của bạn
-
-Bạn góp ý gì thì AI ghi vào sổ bài học trên máy bạn (`~/.pptx-to-story/bai_hoc.md`) và đọc lại ở bài sau. Sổ này không lên GitHub, cập nhật công cụ cũng không mất. Dùng Claude trên web thì AI gửi bạn file `bai_hoc.md`; giữ lại và gửi kèm ở bài sau.
-
-### Gặp lỗi
-
-Storyline không mở được file, hoặc hiện sai: chụp màn hình hay chép nguyên văn thông báo rồi gửi lại cho AI. AI có bảng xử lý trong `AGENTS.md`.
-
-### Cập nhật bản mới
-
-Bảo AI "cập nhật công cụ", hoặc chạy `git -C ~/pptx-to-story pull`. Skill đã thêm vào Claude thì tải zip mới rồi thêm lại.
-
-## Cách 2: dùng Antigravity trên Windows
-
-> Chưa ai chạy thử công cụ này trên Antigravity. Các bước dưới đây viết theo tài liệu của Antigravity và WSL.
-
-1. Mở PowerShell bằng quyền quản trị, chạy `wsl --install`, khởi động lại máy, rồi đặt tên và mật khẩu Linux khi được hỏi.
-2. Cập nhật Antigravity (cần bản 2.16 trở lên). Vào Application Settings, kết nối với bản WSL vừa cài.
-3. Mở ứng dụng Ubuntu, tải kho về: `git clone https://github.com/ncthangtt/pptx-to-story ~/pptx-to-story`
-4. Trong Antigravity, mở thư mục `~/pptx-to-story`. Antigravity tự đọc `AGENTS.md` ở đây.
-5. Để file của bài trong một thư mục riêng, ví dụ `D:\BaiGiang\DL10B07`, rồi nhắn:
-
-> Chạy cai_dat.sh, rồi dựng bài DL10B07 từ thư mục /mnt/d/BaiGiang/DL10B07, làm đúng theo AGENTS.md. Kết quả để ở /mnt/d/BaiGiang/DL10B07_ket_qua.
-
-Nên chọn model xem được ảnh, vì bước cuối phải mở ảnh từng slide ra kiểm.
-
-## Cách 3: tự chạy
+## Tự chạy bằng lệnh
 
 Cần Linux hoặc WSL trên Windows. Chưa thử trên macOS.
 
 ```bash
 git clone https://github.com/ncthangtt/pptx-to-story && cd pptx-to-story
 bash cai_dat.sh                                  # chạy một lần, cần mạng
-bash lam.sh DL10B07 <thư mục đầu vào> <thư mục kết quả>
+bash lam.sh DL10B07 <thư mục đầu vào> <thư mục kết quả>          # thêm NHAP=1 ở đầu khi chưa đủ ảnh, giọng
+bash sua.sh <bai.story> <thư mục kết quả> --bo-sung <thư mục đầu vào>   # có thêm ảnh, giọng
 ```
 
 Thư mục đầu vào của một bài:
@@ -83,17 +63,17 @@ Thư mục đầu vào của một bài:
 |---|---|---|
 | `ppt.pptx` | có | Quyết định số slide và nội dung |
 | `T_<môn>.story` | có | Template của môn, ví dụ `T_DL10.story`. **Kho này không kèm template của môn nào** (file `template.story` trong `bo_sua/assets/` chỉ là bài trắng để tự kiểm), bạn dùng template của đơn vị mình |
-| `hinh_anh/` | có | Ảnh thiết kế gửi. Tên có số slide: `slide5_1.png`, `Slide 5.2.png` |
+| `hinh_anh/` | gửi sau được | Ảnh thiết kế gửi. Tên có số slide: `slide5_1.png`, `Slide 5.2.png` |
 | `hinh_sgk/` | không | Ảnh chụp hình SGK để tham khảo khi vẽ lại. Không bao giờ lên slide |
 | `bai_hoc.md` | không | Sổ bài học giữ từ bài trước |
-| `giong/` | có | Giọng đọc. Tên có số slide: `Slide5.mp3`. Một slide nhiều file: `Slide5_a.mp3`, `Slide5_b.mp3` |
+| `giong/` | gửi sau được | Giọng đọc. Tên có số slide: `Slide5.mp3`. Một slide nhiều file: `Slide5_a.mp3`, `Slide5_b.mp3` |
 | `kich_ban.docx` | nên có | Lời giảng từng slide. Có thì phụ đề đúng chữ, đúng dấu câu |
 | `player_cam.xml`, `player_xanhduong.xml`, `player_xanhla.xml` | không | Màu thanh điều khiển theo môn. Không có thì giữ màu của template |
 | `nguon_anh_goc.csv` | không | Cột 2 là tên ảnh, cột 3 là nguồn. Có cột "CHÚ THÍCH ẢNH" thì dùng làm chú thích và để phát hiện ảnh đánh nhầm số slide |
 
 Lần chạy đầu công cụ đọc PPT, ghi `ke_hoach.json` (bản nháp của bài) và liệt kê mục "CẦN XEM LẠI". Danh sách này cũng nằm ở `can_xem_lai` đầu file: xử lý xong mục nào thì xoá mục đó, xoá hết công cụ mới dựng bản chính. Sau đó chạy lại đúng lệnh cũ. Cách sửa: [KE_HOACH.md](KE_HOACH.md).
 
-Kết quả: `<mã>.story`, `<mã>_SCORM.zip`, `<mã>_GIONG.txt` (giây hiện của từng khối, chỗ nào khớp lời, chỗ nào chỉ ước chừng), `<mã>_HINH_VE.html` (nếu có hình vẽ, để người duyệt), `<mã>_KIEM_CHU.txt` (nhắc về chữ và chú thích), `<mã>_NGUON_ANH.xlsx`, `<mã>_BAO_CAO.txt`, `xem_truoc/` (ảnh từng slide và từng bảng nổi).
+Kết quả: `<mã>.story`, `<mã>_SCORM.zip`, `<mã>_CAN_THIET_KE.txt` (ảnh và giọng còn thiếu, để gửi thiết kế), `<mã>_MOC.json` (để cạnh `.story`, nhờ nó công cụ biết chỗ nào bạn đã chỉnh tay), `<mã>_GIONG.txt` (giây hiện của từng khối, chỗ nào khớp lời, chỗ nào chỉ ước chừng), `<mã>_HINH_VE.html` (nếu có hình vẽ, để người duyệt), `<mã>_KIEM_CHU.txt` (nhắc về chữ và chú thích), `<mã>_NGUON_ANH.xlsx`, `<mã>_BAO_CAO.txt`, `xem_truoc/` (ảnh từng slide và từng bảng nổi).
 
 Thử nhanh: `python3 vi_du/tao_bai_mau.py /tmp/thu SH10`, chép template Sinh 10 của bạn vào `/tmp/thu/T_SH10.story`, rồi `bash lam.sh SH10B01 /tmp/thu /tmp/ra`.
 
@@ -112,6 +92,8 @@ Thử nhanh: `python3 vi_du/tao_bai_mau.py /tmp/thu SH10`, chép template Sinh 1
 - Phân số, căn, vectơ gõ bằng chữ trong kế hoạch, không cần ảnh.
 - Nhắc những lỗi hay bị trả bài: thiếu dấu chấm cuối câu, viết hoa sau dấu hai chấm, ảnh chưa có chú thích, mục lục không phân cấp, giọng to nhỏ không đều. Ghi trong `<mã>_KIEM_CHU.txt` và `<mã>_GIONG.txt`.
 - SCORM được đọc ra từ chính file `.story`, có lệnh đối chiếu.
+- Đưa ảnh, giọng gửi sau vào file `.story` đang có, giữ chỗ đã chỉnh tay.
+- Chữ trong hình vẽ bằng code là chữ thật của Storyline, đúng font, sửa được.
 - Sửa một file `.story` có sẵn mà không phải dựng lại: xem [HUONG_DAN.md](HUONG_DAN.md).
 
 | Môn | Đã khai | Ghi chú |
@@ -124,7 +106,7 @@ Môn hoặc lớp khác: [THEM_MON.md](THEM_MON.md).
 
 ## Chưa làm được
 
-- Bản nháp chỉ đúng nội dung, **chưa phân cấp**. AI hoặc bạn phải ghi ý chính, ý nhánh vào kế hoạch thì slide mới đẹp. PPT vẽ bảng, sơ đồ bằng ô chữ rời thì phải viết lại thành bảng trong kế hoạch.
+- Kế hoạch do máy tạo từ PPT chỉ đúng nội dung, **chưa phân cấp**. AI hoặc bạn phải ghi ý chính, ý nhánh vào kế hoạch thì slide mới đẹp. PPT vẽ bảng, sơ đồ bằng ô chữ rời thì phải viết lại thành bảng trong kế hoạch.
 - Hình vẽ tô ảnh trong PPT (Canva hay xuất kiểu này, có khi là cả một câu chữ) không tự đưa vào bài. Công cụ trích ra thư mục `can_xem/` và báo; bạn mở ra, là chữ thì gõ lại.
 - Bảng hiện cả bảng một lần, không hiện từng hàng theo lời đọc. Muốn hiện dần thì tách thành nhiều khối.
 - Biểu đồ và SmartArt trong PPT: công cụ báo, bạn chụp thành ảnh.

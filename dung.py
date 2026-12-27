@@ -90,8 +90,18 @@ class Slide:
         if w/h>a:w=h*a
         else:h=w/a
         if m['dv'] and w<.93*m['dv']:s.warn.append(('CHỮ TRONG HÌNH NHỎ HƠN CỠ CHÚ THÍCH',f'{ten} vẽ rộng {m["dv"]:.0f}px, lên slide chỉ còn {w:.0f}px. Giảm "rong" và "cao" trong hinh_ve còn khoảng {max(30,int(w/m["dv"]*85)):d}%, hoặc cho hình nhiều chỗ hơn bằng "hang"'))
-        l+=(w0-w)/2;t+=(h0-h)/2;e=reid(copy.deepcopy(KH['pic']));e.set('assetG',m['g']);setloc(e,l,t,l+w,t+h);e.set('name',ten);e.find('altTextGenerationData').set('originalText',alt)
-        s.B.dung_anh.append((s,ten,alt));return e
+        o_=[l,t,l+w0,t+h0];l+=(w0-w)/2;t+=(h0-h)/2;e=reid(copy.deepcopy(KH['pic']));s.B.o_anh[e.get('g').lower()]=dict(ten=os.path.basename(ten),o=o_,h=[l,t,l+w,t+h],as_=m['g']);e.set('assetG',m['g']);setloc(e,l,t,l+w,t+h);e.set('name',ten);e.find('altTextGenerationData').set('originalText',alt)
+        s.B.dung_anh.append((s,ten,alt))
+        if m['nhan']:s.kem[e.get('g')]=s._chu_hinh(m['nhan'],l,t,w)
+        return e
+    def _chu_hinh(s,N,l,t,w):
+        """chữ của hình vẽ bằng code: hộp chữ thật đặt đè lên ảnh nét, đúng font môn và font công thức, giữ đúng cỡ chú thích khi hình được phóng to"""
+        k=w/N['rong'];o=[]
+        for q in N['chu']:
+            kt=1 if k>=.93 and abs(q['co']-N['co'])<.1 and not q['vec'] else k;px=q['co']*kt;pt=px/PX;f=q['chu'][0][1];c=cong_thuc.chu(f,q['chu'][0][2]);wc=q['w']*kt;x=l+(q['l']+{'trai':0,'giua':.5,'phai':1}[q['canh']]*q['w'])*k-{'trai':0,'giua':.5,'phai':1}[q['canh']]*wc
+            cy=t+(q['yb']+(q['y']-q['yb'])*kt/k)*k-c.tam*px;h=c.cao*px/2
+            e=cong_thuc._hop(s,x-4,cy-h,x+wc+4,cy+h,[(c_,f_,pt,d_,n_,{0:'Normal',-1:'Subscript',1:'Superscript'}[m_],False) for c_,f_,d_,n_,m_ in q['chu']],q['mau']);e.set('name','Chu hinh');o.append(e)
+        return o
     def chu(s,l,t,w,x,h=None,va='t',align='Center',ls=20):return s.tb(l,t,w,x,h=h,va=va,font=s.M['chu'][0],pt=s.M['chu'][1],i=True,align=align,ls=ls)
     def ng(s,l,t,w,x,align='Right'):return s.tb(l,t,w,'Nguồn: '+x,font=s.M['chu'][0],pt=8,i=True,align=align)
     def bang(s,l,t,cot,hang,data,dau='A3CFF5',dau_chu=None,cot0=None,noibat=None,pad=4,ls=20,canh=None,va='Middle',vien=None,padx=10,dam0=True,va0='Middle',chua=()):
@@ -230,7 +240,7 @@ class Slide:
         K={}
         for k in s.khoi:
             if k['ms']>0:K.setdefault(k['ms'],[]).append(k)
-        ds=sorted(K);chu=[' '.join(x for k in K[m] for v in k['vat'] if v.tag!='group' for x in [s._chu(v)] if x) for m in ds];cum=[next((k['moc'] for k in K[m] if k['moc']),None) for m in ds];nhan=[next((k['nhan'] for k in K[m] if k.get('nhan')),None) for m in ds]
+        ds=sorted(K);chu=[' '.join(x for k in K[m] for v in k['vat'] if v.tag!='group' and v.get('name')!='Chu hinh' for x in [s._chu(v)] if x) for m in ds];cum=[next((k['moc'] for k in K[m] if k['moc']),None) for m in ds];nhan=[next((k['nhan'] for k in K[m] if k.get('nhan')),None) for m in ds]
         kq=s.giong.moc(list(zip(chu,cum,nhan))) if ds else [];doi=dict(zip(ds,kq))
         s.tl=[(e,doi[st][0] if st in doi else st) for e,st in s.tl];s.bao_giong=[(doi[m][0]/1000,doi[m][1],c or '[hình không có chữ]') for m,c in zip(ds,chu)]
         if s.loai=='bia':                      # nút Bắt đầu chỉ hiện khi đọc xong lời chào
@@ -315,7 +325,7 @@ class Bai:
     def __init__(B,ma,mon,ten,template,pptx,thu_muc_anh,nguon=None):
         B.ma,B.ten,B.pptx,B.dir,B.nguon=ma,ten,pptx,thu_muc_anh,dict(doc_nguon(os.path.join(os.path.dirname(pptx),'nguon_anh_goc.csv')),**(nguon or {}));B.mon=tim_mon(mon,ma);B.M=MON[B.mon]
         B.W=tam()+'/';z=zipfile.ZipFile(template);B.ZI=z.infolist();z.extractall(B.W);W=B.W
-        B.moi={};B.ve_={};B.dung_anh=[];B.SL=[];B.st=parse(W+'story/story.xml');B.th=parse(W+'story/theme/theme.xml');B.su=parse(W+'docProps/summary.xml');B.rel=parse(W+'story/_rels/story.xml.rels');B.ct=parse(W+'[Content_Types].xml')
+        B.moi={};B.ve_={};B.o_anh={};B.dung_anh=[];B.SL=[];B.st=parse(W+'story/story.xml');B.th=parse(W+'story/theme/theme.xml');B.su=parse(W+'docProps/summary.xml');B.rel=parse(W+'story/_rels/story.xml.rels');B.ct=parse(W+'[Content_Types].xml')
         B.ten_file=sorted(re.search(r'slides/slide(\w*)\.xml',e.get('Target')).group(1) for e in B.rel if 'slides/slide' in e.get('Target'))
         B.da_dung=set();B.toc={e.get('refG'):e for e in B.st.find('toc/entryLst').iter('tocSlideEntry')};B.sm={e.get('g'):e for e in B.su.find('scenes').iter('slide')};B.them=[]
         x0=b''.join(open(B.S(n),'rb').read() for n in B.ten_file);B.the_moi={t for t in('langText','langAltText','localizedPlainText') if b'<'+t.encode() in x0}
@@ -382,7 +392,7 @@ class Bai:
         k=(ten,cat)
         if k in B.moi:return B.moi[k]
         import hinh_can
-        p=hinh_can.tim_anh(os.path.dirname(os.path.abspath(B.pptx)),ten) or os.path.join(B.dir,ten)
+        dv=0;p=hinh_can.tim_anh(os.path.dirname(os.path.abspath(B.pptx)),ten) or os.path.join(B.dir,ten)
         if not os.path.exists(p):p=ten
         if not os.path.exists(p) and os.environ.get('NHAP')=='1':        # bản nháp: ô xám ghi tên ảnh còn thiếu
             from PIL import ImageDraw,ImageFont
@@ -390,12 +400,17 @@ class Bai:
             d.text((400,260),'THIẾU ẢNH\n'+os.path.basename(ten),fill='#3A4652',anchor='mm',align='center',font=ImageFont.truetype(HERE+'/font/Mulish-Bold.ttf',46));q.save(p)
         im=Image.open(p);im=im.convert('RGBA') if 'A' in im.getbands() or im.mode=='P' else im.convert('RGB')
         if cat:W_,H_=im.size;im=im.crop([round(v*q) for v,q in zip(cat,(W_,H_,W_,H_))])
-        if im.mode=='RGBA':im=im.crop(im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox())
-        if im.width>1800:im=im.resize((1800,round(im.height*1800/im.width)),Image.LANCZOS)
-        dv=0
+        nh=None
+        if hinh_can.la_ve(p) and not cat:
+            import ve_hinh;q=ve_hinh.tt(os.path.dirname(os.path.dirname(os.path.dirname(p))),hinh_can.goc(p)) or {}
+            if 'nhan' in q and os.path.exists(p[:-4]+'.net.png'):
+                z=im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox();im=Image.open(p[:-4]+'.net.png').convert('RGBA').crop(z);P_=ve_hinh.PHONG      # ảnh chỉ có nét, chữ đặt đè bằng hộp chữ thật
+                nh=dict(rong=im.width/P_,co=q['chu'],chu=[dict(c,l=c['l']-z[0]/P_,y=c['y']-z[1]/P_,yb=c['yb']-z[1]/P_) for c in q['nhan']])
+        if im.mode=='RGBA' and not nh:im=im.crop(im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox())
         if hinh_can.la_ve(p):import ve_hinh;dv=im.width/ve_hinh.PHONG;B.ve_[os.path.basename(ten)]=p
+        if im.width>1800:im=im.resize((1800,round(im.height*1800/im.width)),Image.LANCZOS)
         g=G();fn='R'+b62(g)+'.png';q=B.W+'story/media/'+fn;im.save(q,compress_level=6);d=open(q,'rb').read()
-        B.moi[k]=dict(g=g,verG=G(),fn=fn,md5=hashlib.md5(d).hexdigest(),bytes=len(d),dv=dv,w=im.width,h=im.height,name=os.path.basename(ten));return B.moi[k]
+        B.moi[k]=dict(g=g,verG=G(),fn=fn,md5=hashlib.md5(d).hexdigest(),bytes=len(d),dv=dv,nhan=nh,w=im.width,h=im.height,name=os.path.basename(ten));return B.moi[k]
     def nap_giong(B,loi=None,khai=None,bo=(),vt=None,du=()):
         """đọc giọng trong thư mục đầu vào (giong/). Gọi trước ghi(); bài không có giọng thì bỏ qua."""
         import giong
@@ -522,7 +537,17 @@ class Bai:
                 if q and min(q)>8:print(f'  CẦN XEM slide {i}: {min(q):.0f} giây đầu chỉ có tiêu đề, chưa có gì hiện ra')
                 for c in s.giong.cb if s.giong else []:
                     if c.startswith('không tìm thấy'):print(f'  CẦN XEM slide {i}: {c}')
-        shutil.rmtree(W);B.nguon_anh(out[:-6]+'_NGUON_ANH.xlsx');print(out,os.path.getsize(out)//1024,'KB');can_sua(B)
+        B.ghi_moc(out[:-6]+'_MOC.json');shutil.rmtree(W);B.nguon_anh(out[:-6]+'_NGUON_ANH.xlsx');print(out,os.path.getsize(out)//1024,'KB');can_sua(B)
+    def ghi_moc(B,p):
+        """ghi lại lúc hiện, khung ảnh, file giọng của bản vừa dựng. bo_sung.py dựa vào đây để biết chỗ nào người dùng đã tự chỉnh"""
+        import hinh_can
+        L=[];V=os.path.dirname(os.path.abspath(B.pptx))
+        for x in B.o_anh.values():f=hinh_can.tim_anh(V,x['ten']);x['ma']=hashlib.md5(open(f,'rb').read()).hexdigest() if f else None
+        for s in B.SL:
+            m={e.get('g').lower():round(st) for e,st in s.tl if e.get('g')};K=[dict(vat=[v.get('g').lower() for v in k['vat']],ten=[v.get('name') or '' for v in k['vat']],chu=' '.join(x for v in k['vat'] if v.tag!='group' and v.get('name')!='Chu hinh' for x in [s._chu(v)] if x),moc=k['moc'],nhan=k.get('nhan')) for k in s.khoi if k['ms']>0]
+            G=[v for q in [s,*s.lops] for x in q.L for v in [x.get('g','').lower()] if v in B.o_anh]
+            L.append(dict(g=s.r.get('g').lower(),ten=s.ten,bia=s.loai=='bia',moc=m,khoi=K,vat=[[e.get('g').lower(),e.get('name') or '',s._chu(e) if e.tag!='group' else ''] for q in [s,*s.lops] for e in q.L if e.get('g')],anh={v:B.o_anh[v] for v in G},giong=[hashlib.md5(open(f,'rb').read()).hexdigest() for f in s.giong.files] if s.giong else []))
+        json.dump(dict(slide=L),open(p,'w',encoding='utf-8'),ensure_ascii=False)
     def the_doi_moi(B):
         """Storyline bản mới ghi thêm langText, langAltText, localizedPlainText cho mọi vật. Template có thì vật mình thêm cũng phải có; template cũ không có thì bỏ."""
         def moi_vat(s):return [e for L in s.r.iter('shapeLst') for e in L]

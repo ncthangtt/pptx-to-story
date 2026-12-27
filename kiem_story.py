@@ -5,10 +5,10 @@ from lxml import etree
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from hoc_mau import loai,di
 from lib import b62
-z=zipfile.ZipFile(sys.argv[1]);M=json.load(open(sys.argv[2]));N=set(z.namelist());L=[]
+z=zipfile.ZipFile(sys.argv[1]);M=json.load(open(sys.argv[2]));N={n for n in z.namelist() if n[-1]!="/"};L=[]
 def loi(*a):L.append(' '.join(map(str,a)))
 if z.testzip():loi('CRC hỏng',z.testzip())
-if len(N)!=len(z.namelist()):loi('tên file trùng trong gói')
+if len(N)!=sum(n[-1]!="/" for n in z.namelist()):loi('tên file trùng trong gói')
 X={}
 for n in N:
     if n.endswith(('.xml','.rels','.psmdcp')):

@@ -3,7 +3,7 @@ Dùng: python3 kiem_template.py <bai.story> <template.story>. Thoát 1 nếu tem
 import sys,re,zipfile
 def so(a,b):
     A,B=zipfile.ZipFile(a),zipfile.ZipFile(b);co=set(A.namelist());L=[];n={'slideMasters':0,'slideLayouts':0}
-    for f in B.namelist():
+    for f in (f for f in B.namelist() if f[-1]!='/'):
         m=re.match(r'story/(slideMasters|slideLayouts)/',f)
         if not m:continue
         if f.endswith('.xml'):n[m[1]]+=1

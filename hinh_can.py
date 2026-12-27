@@ -48,7 +48,17 @@ def moi_anh(s):
 def goc(f):return os.path.splitext(os.path.basename(f))[0]
 def tim_anh(V,f):
     """đường dẫn ảnh: hinh_anh/ (thiết kế gửi) trước, rồi thư mục đầu vào, sau cùng là hình vẽ bằng code. Không có thì None."""
-    return next((p for p in(os.path.join(V,'hinh_anh',f),os.path.join(V,f),os.path.join(V,'hinh_ve','ra',goc(f)+'.png')) if os.path.isfile(p)),None)
+    p=next((p for p in(os.path.join(V,'hinh_anh',f),os.path.join(V,f)) if os.path.isfile(p)),None)
+    if p:return p
+    D=os.path.join(V,'hinh_anh');k=_khoa(ten_xin(f))          # Slide5_1.jpg vẫn là slide5_1.png mà kế hoạch cần
+    if os.path.isdir(D):
+        p=[x for x in sorted(os.listdir(D)) if x.lower().endswith(('.png','.jpg','.jpeg','.webp','.gif','.bmp')) and _khoa(x)==k]
+        if len(p)==1:return os.path.join(D,p[0])
+    p=os.path.join(V,'hinh_ve','ra',goc(f)+'.png');return p if os.path.isfile(p) else None
+def _khoa(f):return re.sub(r'\d+',lambda m:str(int(m[0])),re.sub(r'[ .-]+','_',unicodedata.normalize('NFC',goc(f)).lower()))
+def ten_xin(f):
+    """tên file để xin thiết kế: chỗ trống THIEU_slide05_1.png thì xin slide05_thieu1.png"""
+    return re.sub(r'^THIEU_(.*)_(\d+)(\.\w+)$',r'\1_thieu\2\3',f)
 def la_ve(p):return bool(p) and os.sep+os.path.join('hinh_ve','ra')+os.sep in p
 def hinh_sgk(V,i):
     """ảnh chụp hình SGK của slide i, để trong hinh_sgk/ (tên có số slide)"""

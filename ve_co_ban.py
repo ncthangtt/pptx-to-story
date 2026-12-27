@@ -54,11 +54,11 @@ def tach(s):
 _DV=r'\b(?:sin|cos|tan|cot|log|ln|max|min|km|cm|mm|nm|dm|kg|mg|mA|mV|kV|kW|kPa|Pa|Hz|kHz|MHz|rad|mol|ml|kJ|eV|Wb|lx|dp)\b'
 def ki_hieu(s):
     """chuỗi chỉ gồm kí hiệu đại lượng, số, đơn vị: v, t_A_, Δv, v (m/s), a = 2. Môn có font công thức thì in bằng font đó"""
-    s=re.sub(_DV,'',re.sub(r'[_^]([^_^]*)[_^]',r' ',s.replace('*','').replace('vec{',' ').replace('}',' ')));return bool(s.strip()) and not re.search(r'[^\W\d_]{2,}',re.sub('Δ',' ',s))
+    s=re.sub(r'vec\{([^}_^]*)[^}]*\}',r' \1 ',s);s=re.sub(_DV,'',re.sub(r'[_^]([^_^]*)[_^]',r' ',s.replace('*','').replace('vec{',' ').replace('}',' ')));return bool(s.strip()) and not re.search(r'[^\W\d_]{2,}',re.sub('Δ',' ',s))
 def tron(s):return ''.join(x[0] for x in tach(s))
 class Hinh:
     def __init__(h,M):
-        h.M=M;h.font,h.pt=M['chu'];h.co=h.pt*PX;h.vat=[];h.chu_=[];h.net_=[];h.T=(1,0,0,1,0,0);h.B=[1e9,1e9,-1e9,-1e9];h.moc={};h.loi=[];h.nhac=[];h.ff={};h.grad={};h.ct=M.get('cong_thuc')=='Cambria Math';h.kh=False
+        h.M=M;h.font,h.pt=M['chu'];h.co=h.pt*PX;h.vat=[];h.chu_=[];h.nhan_=[];h.net_=[];h.T=(1,0,0,1,0,0);h.B=[1e9,1e9,-1e9,-1e9];h.moc={};h.loi=[];h.nhac=[];h.ff={};h.grad={};h.ct=M.get('cong_thuc')=='Cambria Math';h.kh=False
         g=lambda k,d:'#'+M[k].lstrip('#') if re.fullmatch(r'#?[0-9A-Fa-f]{6}',M.get(k) or '') else d
         h.dam=g('nhan','#2468C8');h.vien=g('vien','#A9C9F2');h.nhat=g('nhat','#DCEBFF');h.nhan_manh=g('nhan_manh','#C62828')
     # ---- vị trí
@@ -174,8 +174,10 @@ class Hinh:
         co=co or h.co
         if co<h.co-.01:h.loi.append(f'chữ "{tron(str(s))[:30]}" cỡ {co/PX:.0f}pt, nhỏ hơn cỡ chú thích {h.pt}pt của môn')
         D=h.do(s,co,dam,rong);cao=co*1.28;x,y=h.d(x,y);t=y-{'giua':.5,'tren':0,'duoi':1}[doc]*cao*len(D)
+        yb=t+cao*len(D)/2
         for k,(w,dg) in enumerate(D):
             l=x-{'trai':0,'giua':.5,'phai':1}[canh]*w;g=t+k*cao+co*.98
+            if dg:h.nhan_.append(dict(l=l,w=w,y=g,yb=yb,co=co,canh=canh,mau=mau,vec=any(q[6] for q in dg),chu=_doan(dg)))
             for dx,c,p,r,cc,m,v in dg:
                 f=h.ff.setdefault(p,f'f{len(h.ff)}');yy=g+(.2*co if m<0 else -.36*co if m>0 else 0)
                 h.chu_.append(('t',f'<text x="{so(l+dx)}" y="{so(yy)}" font-family="{f}" font-size="{so(cc)}" fill="{mau}" xml:space="preserve">{html.escape(c)}</text>'))
@@ -188,9 +190,9 @@ class Hinh:
     def chu_tranh(h,x,y,s,cho,**k):
         """thử lần lượt các độ lệch [(dx, dy, canh)], lấy chỗ đầu tiên không bị nét cắt và không đè chữ khác"""
         for dx,dy,canh in cho:
-            n=len(h.chu_);B=h.B[:];h.chu(x+dx,y+dy,s,canh=canh,**k);M=[c for c in h.chu_[n:] if c[0]=='b'];C=[c[1] for c in h.chu_[:n] if c[0]=='b']
+            n=len(h.chu_);n_=len(h.nhan_);B=h.B[:];h.chu(x+dx,y+dy,s,canh=canh,**k);M=[c for c in h.chu_[n:] if c[0]=='b'];C=[c[1] for c in h.chu_[:n] if c[0]=='b']
             if not any(any(_cat((b[0]-2,b[1]-1,b[2]+2,b[3]+1),p,q) for p,q in h.net_) or any(min(b[2],c[2])>max(b[0],c[0]) and min(b[3],c[3])>max(b[1],c[1]) for c in C) for _,b,_,_ in M):return
-            del h.chu_[n:];h.B=B
+            del h.chu_[n:],h.nhan_[n_:];h.B=B
         h.chu(x+cho[0][0],y+cho[0][1],s,canh=cho[0][2],**k)
     def nhan(h,x,y,s,**k):
         """chữ có khung nền"""
@@ -206,12 +208,29 @@ class Hinh:
             q=(a[0]+1,a[1]+.1*(a[3]-a[1]),a[2]-1,a[3]-(.02 if a[3]-a[1]>1.06*h.co else .18)*(a[3]-a[1]))
             if any(_cat(q,p,r) for p,r in h.net_):L.append(f'có nét vẽ cắt qua chữ "{s[:40]}"')
         return list(dict.fromkeys(L))
-    def svg(h,le=8):
+    def svg(h,le=3,co_chu=True):
+        """co_chu=False: chỉ nét, còn chữ lấy ở nhan() để đặt thành chữ thật trên slide"""
         l,t,r,b=h.B
         if r<l:raise LoiVe('hình trống')
         l-=le;t-=le;w,c=r+le-l,b+le-t;h.goc=(l,t);h.rong,h.cao=math.ceil(w),math.ceil(c)
         F=''.join(f'@font-face{{font-family:{n};src:url("file://{os.path.abspath(p)}")}}' for p,n in h.ff.items())
-        return f'<svg xmlns="http://www.w3.org/2000/svg" width="{h.rong}" height="{h.cao}" viewBox="{so(l)} {so(t)} {h.rong} {h.cao}"><style>{F}</style><defs>{"".join(h.grad.values())}</defs>'+'\n'.join(h.vat+[x[1] for x in h.chu_ if x[0]=='t'])+'</svg>'
+        return f'<svg xmlns="http://www.w3.org/2000/svg" width="{h.rong}" height="{h.cao}" viewBox="{so(l)} {so(t)} {h.rong} {h.cao}"><style>{F}</style><defs>{"".join(h.grad.values())}</defs>'+'\n'.join(h.vat+[x[1] for x in h.chu_ if x[0]=='t' and (co_chu or not x[1].startswith('<text'))])+'</svg>'
+    def chu_that(h):
+        """từng dòng chữ trong hình, toạ độ tính từ góc trên trái của ảnh. Gọi sau svg()"""
+        return [dict(q,l=round(q['l']-h.goc[0],2),w=round(q['w'],2),y=round(q['y']-h.goc[1],2),yb=round(q['yb']-h.goc[1],2)) for q in h.nhan_]
+_TEN={os.path.basename(p):k for k,p in FILES.items()}
+def _doan(dg):
+    """một dòng đã xếp -> [[chữ, font, đậm, nghiêng, mức]], ghép lại dấu cách giữa các từ"""
+    o=[];x=None
+    for dx,c,p,r,cc,m,v in dg:
+        b=os.path.basename(p);f,k=_TEN.get(b,('Cambria Math',1 if 'Bold' in b else 0));q=[f,bool(k&1),bool(k&2),m]
+        if x is not None and dx-x>.5:
+            if o[-1][4]==0:o[-1][0]+=' '
+            else:o.append([' ',f,bool(k&1),bool(k&2),0])
+        if o and o[-1][1:]==q:o[-1][0]+=c
+        else:o.append([c,*q])
+        x=dx+r
+    return o
 def _lui(a,b,d):
     L=math.hypot(a[0]-b[0],a[1]-b[1]) or 1;d=min(d,L*.9);return a[0]+(b[0]-a[0])*d/L,a[1]+(b[1]-a[1])*d/L
 def _cat(q,a,b):

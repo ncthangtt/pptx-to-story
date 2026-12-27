@@ -63,9 +63,13 @@ for i,(r,ps) in enumerate([(r,None if k in THEM else next(PS,None)) for k,r in e
     for x in r.iter():
         if not isinstance(x.tag,str) or x.find('loc') is None:continue
         if x.tag=='table':D+=[(x,c.get('text')) for c in x.find('table').iter() if c.get('text')]
+        elif x.get('name')=='Chu hinh':                     # chữ trong hình vẽ bằng code
+            for q in etree.fromstring(x.findtext('text').replace('\r','')).iter('Span'):
+                y=q.find('Style');pt=round(float(y.get('FontSize'))/K,1);f=y.get('FontFamily')
+                if f not in(Q['chu'][0],Q['cthuc'],'Arial') or pt<.8*Q['chu'][1]:L.append(f'slide {i}: chữ trong hình {f} {pt} không đúng quy định: "{q.get("Text")[:40]}"')
         elif x.findtext('text'):D.append((x,x.findtext('text')))
     o_trong=any(x.tag=='textEntry' or re.fullmatch(r'O \d+',x.get('name') or '') for x in r.iter() if isinstance(x.tag,str))      # bài điền, kéo thả: câu bị tách quanh ô trống
-    NH=[];CT_={x.get('parentG') for x in r.iter() if isinstance(x.tag,str) and x.get('parentG') and (x.get('name')=='Net' or 'FontFamily="Cambria Math"' in (x.findtext('text') or ''))}   # nhóm có công thức: câu bị tách thành nhiều mảnh
+    NH=[];CT_={x.get('parentG') for x in r.iter() if isinstance(x.tag,str) and x.get('parentG') and x.get('name')!='Chu hinh' and (x.get('name')=='Net' or 'FontFamily="Cambria Math"' in (x.findtext('text') or ''))}   # nhóm có công thức: câu bị tách thành nhiều mảnh
     chu=[]
     for x,d in D:
         for b in etree.fromstring(d.replace('\r','')).iter('Block'):
