@@ -120,7 +120,7 @@ def ghi_nguon(D,f,nguon,chu=False):
     if r is None:r=[str(len(R)),goc(f)]+['']*(len(R[0])-2);R.append(r)
     r[2]=nguon;r[c]='có' if chu else 'không'
     with open(p,'w',encoding='utf-8-sig',newline='') as h:csv.writer(h).writerows(R)
-def la_ve(p):return bool(p) and os.sep+os.path.join('hinh_ve','ra')+os.sep in p
+def la_ve(p):return bool(p) and '/hinh_ve/ra/' in p.replace(os.sep,'/')
 def hinh_sgk(V,i):
     """ảnh chụp hình SGK của slide i, để trong hinh_sgk/ (tên có số slide)"""
     D=os.path.join(V,'hinh_sgk')

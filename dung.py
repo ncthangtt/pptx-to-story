@@ -568,7 +568,7 @@ class Bai:
                 if i==0:o=Image.open(W+'docProps/thumbnail.jpg').size;im.resize(o).save(W+'docProps/thumbnail.jpg',quality=88)
             q.append(e)
         write(W+'docProps/summary.xml',B.su,False)
-        have={os.path.relpath(os.path.join(d,f),W) for d,_,fs in os.walk(W) for f in fs};N=[(i.filename,i.compress_type) for i in B.ZI if i.filename in have];N+=[(x,8) for x in sorted(have-{a for a,_ in N})];dt=datetime.datetime.now().timetuple()[:6]
+        have={os.path.relpath(os.path.join(d,f),W).replace(os.sep,'/') for d,_,fs in os.walk(W) for f in fs};N=[(i.filename,i.compress_type) for i in B.ZI if i.filename in have];N+=[(x,8) for x in sorted(have-{a for a,_ in N})];dt=datetime.datetime.now().timetuple()[:6]
         with zipfile.ZipFile(out,'w') as z:
             for x,ct in N:zi=zipfile.ZipInfo(x,dt);zi.compress_type=ct;z.writestr(zi,open(W+x,'rb').read())
         for q in sorted(set(lib.RONG)):print('  từ rộng hơn ô:',*q);B.phai_sua.append(f'từ "{q[0]}" rộng {q[1]}px, ô chỉ có {q[2]}px')

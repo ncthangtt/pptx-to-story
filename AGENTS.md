@@ -13,13 +13,14 @@ irm https://raw.githubusercontent.com/ncthangtt/pptx-to-story/main/win.ps1 -OutF
 powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\win.ps1" bat_dau
 ```
 
-Lệnh thứ hai tải kho về `%USERPROFILE%\pptx-to-story` (có rồi thì cập nhật), kiểm máy, cài những gì còn thiếu. Lần đầu mất nhiều phút, chờ tới khi in một trong ba dòng:
+Lệnh thứ hai tải kho về `%USERPROFILE%\pptx-to-story` (có rồi thì cập nhật), kiểm máy, cài những gì còn thiếu. Chạy thẳng trên Windows 10, 11 bản 64 bit, **không cần Ubuntu, WSL hay quyền quản trị**. Lần đầu tải khoảng 250 MB, mất vài phút, chờ tới khi in một trong hai dòng:
 
 | In ra | Bạn làm |
 |---|---|
 | `SẴN SÀNG` | Mở `AGENTS.md` trong thư mục kho vừa tải, đọc hết, sang phần dưới |
-| `CHƯA CÓ WSL` | Báo người dùng một câu: "Máy cần cài thêm Ubuntu của Microsoft để chạy công cụ, bạn bấm Yes khi Windows hỏi nhé". Rồi chạy lệnh `cai_wsl` mà dòng đó in ra. In `CẦN NGƯỜI DÙNG` thì chuyển nguyên lời cho họ: khởi động lại máy, mở lại chat, nhắn "làm tiếp". Sau đó chạy lại `bat_dau` |
-| `DỪNG` | Đọc lí do đi kèm rồi xử lý. Không tải được từ GitHub thì xin file `pptx-to-story.zip` |
+| `DỪNG` | Đọc lí do đi kèm rồi xử lý. Không tải được từ GitHub thì xin file `pptx-to-story.zip`. Mạng cơ quan chặn trang khác (nuget.org, pypi.org, nodejs.org, npmjs.org) thì nhờ người dùng đổi mạng, ví dụ phát wifi từ điện thoại, rồi chạy lại |
+
+Nghi máy có vấn đề thì chạy `thu_may.py` (qua `win.ps1` như bên dưới): lệnh tự dựng một bài mẫu có giọng và câu hỏi rồi sửa thử, khoảng một hai phút, in `MÁY CHẠY ĐƯỢC CÔNG CỤ` là ổn.
 
 Từ đó mọi lệnh `bash x.sh ...` hay `python3 x.py ...` trong các tài liệu của kho đều gọi qua `win.ps1`, bỏ chữ `bash`, `python3`, đường dẫn viết kiểu Windows trong nháy kép:
 
@@ -28,9 +29,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\pptx-to-story\win.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\pptx-to-story\win.ps1" NHAP=1 lam.sh DL10B07 "D:\Bai giang\DL10B07\vao" "D:\Bai giang\DL10B07\ra"
 ```
 
-Đừng tự ghép `wsl bash -c "..."`: dấu nháy, dấu cách và chữ tiếng Việt dễ hỏng. Đọc, sửa file của bài bằng công cụ sẵn có của bạn trên ổ Windows, lưu UTF-8. Người dùng phải tự làm đúng hai việc: bấm Yes khi Windows hỏi quyền, và khởi động lại máy nếu được yêu cầu. Phần Windows mới thử bằng giả lập, chưa chạy trên máy Windows thật: gặp lỗi thì đọc `win.ps1`, sửa cách gọi, nói thật với người dùng.
+Gõ đúng như trên, đừng gọi thẳng `python` hay `bash` của máy. Đọc, sửa file của bài bằng công cụ sẵn có của bạn, lưu UTF-8. Công cụ cài thêm nằm trong `%USERPROFILE%\.cache\pptx-to-story`, muốn gỡ thì xoá thư mục đó. Máy nào trước đây đã cài Ubuntu cho công cụ này thì không cần nữa; đừng tự gỡ Ubuntu của người dùng.
 
-**Máy Linux** (Claude trên web, WSL mở sẵn): `git clone https://github.com/ncthangtt/pptx-to-story ~/pptx-to-story && cd ~/pptx-to-story && bash cai_dat.sh`. Kho có rồi thì `git pull --ff-only`.
+**Máy Linux** (Claude trên web): `git clone https://github.com/ncthangtt/pptx-to-story ~/pptx-to-story && cd ~/pptx-to-story && bash cai_dat.sh`. Kho có rồi thì `git pull --ff-only`.
 
 Người dùng chưa gửi file bài thì hỏi một câu: file của bài nằm ở thư mục nào, hoặc gửi kèm vào đây. Trả lời người dùng bằng tiếng Việt, lời thường, họ thường không biết lập trình.
 
@@ -126,7 +127,7 @@ python3 bai_hoc.py ghi VL "Công thức chính để khung đậm riêng, không
 - Tham số đầu là `chung`, môn (`VL`) hoặc môn và lớp (`VL10`). Chỉ ghi điều dùng được cho bài khác, viết thành câu lệnh rõ ràng. Không ghi tên riêng, mật khẩu, nội dung bài.
 - Ghi xong báo người dùng một câu: đã ghi gì. Họ bảo bỏ thì `python3 bai_hoc.py bo <số>`.
 - Sổ nằm ở `~/.pptx-to-story/bai_hoc.md` trên máy họ, ngoài kho này, không bao giờ đẩy lên GitHub. Lệnh `ra_soat.py` và `lam.sh` tự in ra ở bài sau.
-- Trên Windows, sổ nằm trong Ubuntu của máy họ, vẫn giữ qua các lần dùng.
+- Trên Windows là `%USERPROFILE%\.pptx-to-story\bai_hoc.md`, vẫn giữ qua các lần dùng.
 - Chạy ở nơi không giữ được file (Claude trên web): gửi file sổ cho người dùng, dặn họ để `bai_hoc.md` vào thư mục đầu vào của bài sau.
 - Bài học trái với phần Quy tắc bên dưới thì hỏi người dùng, không tự theo.
 

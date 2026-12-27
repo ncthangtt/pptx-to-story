@@ -2,7 +2,7 @@
   python3 soat_noi_dung.py xem <đầu vào>            in từng slide: chữ, lời giảng, chỗ máy nghi; trích hình ra soat/ để mở xem
   python3 soat_noi_dung.py ghi <đầu vào> [mã bài]    đọc soat/ket_qua.json do AI viết sau khi xem, ghi <mã>_CAN_CHOT.docx gửi người soạn
 Cách viết ket_qua.json: xem SOAT_NOI_DUNG.md. Lời lấy ở phần Ghi chú của PPT, trống thì lấy kich_ban.docx."""
-import os,re,sys,json,shutil,subprocess,tempfile,collections,unicodedata
+import os,re,sys,pathlib,json,shutil,subprocess,tempfile,collections,unicodedata
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import giong,hinh_can
 N=lambda s:unicodedata.normalize('NFC',s or '')
@@ -93,7 +93,7 @@ def chup(V):
     if not x or not shutil.which('pdftoppm'):return False
     with tempfile.TemporaryDirectory() as T:
         try:
-            shutil.copy(V+'/ppt.pptx',T);subprocess.run([x,f'-env:UserInstallation=file://{T}/lo','--headless','--convert-to','pdf','--outdir',T,T+'/ppt.pptx'],capture_output=True,timeout=240,check=True);subprocess.run(['pdftoppm','-r','80','-png',T+'/ppt.pdf',T+'/s'],capture_output=True,timeout=120,check=True)
+            shutil.copy(V+'/ppt.pptx',T);subprocess.run([x,f'-env:UserInstallation={pathlib.Path(T).resolve().as_uri()}/lo','--headless','--convert-to','pdf','--outdir',T,T+'/ppt.pptx'],capture_output=True,timeout=240,check=True);subprocess.run(['pdftoppm','-r','80','-png',T+'/ppt.pdf',T+'/s'],capture_output=True,timeout=120,check=True)
         except (subprocess.SubprocessError,OSError):return False
         F=sorted(f for f in os.listdir(T) if re.fullmatch(r's-\d+\.png',f))
         for f in F:shutil.copy(f'{T}/{f}',f'{V}/soat/slide{int(f[2:-4]):02d}.png')

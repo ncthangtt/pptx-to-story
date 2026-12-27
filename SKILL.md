@@ -15,7 +15,7 @@ Lấy nơi đầu tiên có file `lam.sh`:
 2. `~/pptx-to-story`. Chạy `git -C ~/pptx-to-story pull --ff-only` để lấy bản mới; không được thì dùng bản đang có và nói với người dùng.
 3. Chưa có ở đâu thì chạy `git clone https://github.com/ncthangtt/pptx-to-story ~/pptx-to-story`. Mạng chặn GitHub thì xin người dùng gửi file `pptx-to-story.zip`.
 
-Trên Windows thì đừng gọi thẳng `bash`: làm theo phần đầu của `AGENTS.md`, mọi lệnh đi qua `win.ps1`, nó tự cài và gọi WSL.
+Trên Windows thì đừng gọi thẳng `bash`: làm theo phần đầu của `AGENTS.md`, mọi lệnh đi qua `win.ps1`, nó tự cài những gì thiếu, không cần Ubuntu.
 
 ## 2. Hỏi vị trí, rồi đọc hướng dẫn
 

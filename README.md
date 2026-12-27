@@ -31,9 +31,9 @@ Mở **Antigravity** (hoặc Claude, Codex, miễn là AI chạy được lệnh
 
 > Đọc https://github.com/ncthangtt/pptx-to-story rồi làm theo AGENTS.md. Tôi làm thiết kế, giúp tôi làm ảnh cho bài này. File ở D:\BaiGiang\DL10B07
 
-AI tự tải công cụ, cài đặt, rà file, thiếu gì hoặc chỗ nào chưa rõ thì hỏi bạn một lượt. Lần đầu trên Windows, bạn cần tự làm hai việc nếu máy chưa có Ubuntu (WSL): bấm **Yes** khi Windows hỏi quyền, rồi **khởi động lại máy** và nhắn "làm tiếp". Nên chọn model xem được ảnh, vì AI phải mở ảnh ra kiểm.
+AI tự tải công cụ, cài đặt, rà file, thiếu gì hoặc chỗ nào chưa rõ thì hỏi bạn một lượt. Chạy thẳng trên Windows 10, 11 bản 64 bit, không cần cài Ubuntu, không cần quyền quản trị; lần đầu tải khoảng 250 MB nên chờ vài phút. Nên chọn model xem được ảnh, vì AI phải mở ảnh ra kiểm.
 
-> Phần chạy trên Windows mới thử bằng giả lập, chưa ai chạy trên Antigravity thật. Gặp lỗi thì gửi nguyên văn cho AI.
+> Phần chạy trên Windows đã thử trên máy Windows của GitHub: cài từ đầu, dựng bài mẫu, gắn giọng, sửa file, xuất SCORM, vẽ hình đều xong. Chưa thử trên máy cá nhân và chưa ai chạy qua Antigravity. Gặp lỗi thì gửi nguyên văn cho AI.
 
 ## Học liệu làm theo thứ tự nào
 
@@ -66,7 +66,15 @@ Bạn góp ý gì thì AI ghi vào sổ bài học trên máy bạn và đọc l
 
 ## Tự chạy bằng lệnh
 
-Cần Linux hoặc WSL trên Windows. Chưa thử trên macOS.
+Trên Windows, trong PowerShell (tên lệnh giống phần Linux bên dưới, bỏ chữ `bash`, `python3`):
+
+```powershell
+irm https://raw.githubusercontent.com/ncthangtt/pptx-to-story/main/win.ps1 -OutFile "$HOME\win.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\win.ps1" bat_dau
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\pptx-to-story\win.ps1" lam.sh DL10B07 "D:\Bai giang\vao" "D:\Bai giang\ra"
+```
+
+Trên Linux (chưa thử trên macOS):
 
 ```bash
 git clone https://github.com/ncthangtt/pptx-to-story && cd pptx-to-story

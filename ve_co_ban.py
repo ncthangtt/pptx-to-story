@@ -1,6 +1,6 @@
 """Nét, hình, chữ dùng chung cho phần vẽ hình bằng code. Toạ độ tính bằng px của slide, trục y hướng xuống.
 Mọi nét và mọi chữ đều được ghi lại vị trí, nên máy kiểm được chữ đè chữ và nét cắt qua chữ."""
-import os,re,math,html,unicodedata
+import os,re,math,html,pathlib,unicodedata
 from fontTools.svgLib.path import parse_path
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.ttLib import TTFont
@@ -213,7 +213,7 @@ class Hinh:
         l,t,r,b=h.B
         if r<l:raise LoiVe('hình trống')
         l-=le;t-=le;w,c=r+le-l,b+le-t;h.goc=(l,t);h.rong,h.cao=math.ceil(w),math.ceil(c)
-        F=''.join(f'@font-face{{font-family:{n};src:url("file://{os.path.abspath(p)}")}}' for p,n in h.ff.items())
+        F=''.join(f'@font-face{{font-family:{n};src:url("{pathlib.Path(p).resolve().as_uri()}")}}' for p,n in h.ff.items())
         return f'<svg xmlns="http://www.w3.org/2000/svg" width="{h.rong}" height="{h.cao}" viewBox="{so(l)} {so(t)} {h.rong} {h.cao}"><style>{F}</style><defs>{"".join(h.grad.values())}</defs>'+'\n'.join(h.vat+[x[1] for x in h.chu_ if x[0]=='t' and (co_chu or not x[1].startswith('<text'))])+'</svg>'
     def chu_that(h):
         """từng dòng chữ trong hình, toạ độ tính từ góc trên trái của ảnh. Gọi sau svg()"""

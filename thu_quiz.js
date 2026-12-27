@@ -2,7 +2,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT||'playwright');const [,,D,KH]=process.argv;
 const K0=JSON.parse(require('fs').readFileSync(KH,'utf8').replace(/^\uFEFF/,'')),K=K0.slide;
 (async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required'],executablePath:process.env.CHROME||undefined});const p=await b.newPage({viewport:{width:1112,height:724}});const E=[];let n=0;
-p.on('pageerror',e=>E.push('JS '+e.message));await p.goto('file://'+D+'/index.html');await p.waitForTimeout(300);
+p.on('pageerror',e=>E.push('JS '+e.message));await p.goto(require('url').pathToFileURL(D+'/index.html').href);await p.waitForTimeout(300);
 const vao=async i=>{await p.evaluate(i=>{XEM.di(i,true);XEM.cuoi()},i);await p.waitForTimeout(40)};
 const lop=()=>p.evaluate(()=>XEM.lop());
 const bam=async c=>{const o=p.locator('.o.bam').filter({hasText:c}).last();await o.locator(':scope>*').first().click({timeout:3000});await p.waitForTimeout(40)};

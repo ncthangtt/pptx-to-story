@@ -3,7 +3,7 @@ const {chromium}=require(process.env.PLAYWRIGHT||'playwright');const [,,D,O]=pro
 (async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required'],executablePath:process.env.CHROME||undefined});
 const p=await b.newPage({viewport:{width:1112,height:724}});const E=[];p.on('pageerror',e=>E.push('JS '+e.message));p.on('requestfailed',r=>{if(!/ABORTED/.test(r.failure()?.errorText||''))E.push('HỎNG '+r.url().slice(-60))});
 await p.addInitScript(()=>{window.LOG={};window.API={LMSInitialize:()=>'true',LMSGetValue:k=>LOG[k]||'',LMSSetValue:(k,v)=>{LOG[k]=v;return'true'},LMSCommit:()=>'true',LMSFinish:()=>'true',LMSGetLastError:()=>'0'}});
-await p.goto('file://'+D+'/index.html');await p.waitForTimeout(500);fs.mkdirSync(O,{recursive:true});const n=await p.evaluate(()=>BAI.slides.length);
+await p.goto(require('url').pathToFileURL(D+'/index.html').href);await p.waitForTimeout(500);fs.mkdirSync(O,{recursive:true});const n=await p.evaluate(()=>BAI.slides.length);
 for(let i=0;i<n;i++){await p.evaluate(i=>{XEM.di(i);XEM.cuoi()},i);await p.waitForTimeout(250);await p.locator('#san').screenshot({path:`${O}/${String(i+1).padStart(2,'0')}.png`})}
 const of=await p.evaluate(()=>{const o=[];BAI.slides.forEach((s,i)=>{XEM.di(i);XEM.cuoi();document.querySelectorAll('#san .t').forEach(e=>{if(e.scrollHeight>e.clientHeight+3||e.scrollWidth>e.clientWidth+2)o.push([i+1,e.scrollHeight-e.clientHeight,e.textContent.slice(0,50)])})});return o});
 // đi hết bài bằng nút bấm
