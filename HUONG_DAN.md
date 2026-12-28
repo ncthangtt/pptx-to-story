@@ -121,6 +121,7 @@ B.ghi(sys.argv[1],sys.argv[3] if len(sys.argv)>3 else None)
 | `loi_doc.py`, `mon/cach_doc.json` | Soạn lời đọc cho AI giọng nói; bảng cách đọc kí hiệu (LOI_DOC.md) |
 | `tim_hinh.py`, `tim_anh.py` | Tìm ảnh thật giấy phép mở, tải bản đã chọn, ghi dòng nguồn ở góc trái dưới ảnh (TIM_ANH.md) |
 | `soat_noi_dung.py` | Soát PPT với lời giảng trước khi thu giọng (SOAT_NOI_DUNG.md) |
+| `nhan_xet.py` | Đọc nhận xét (comment) của người duyệt trên PPT, ghi sổ từng cái đã xử lý thế nào |
 | `ra_soat.py` | Rà file đầu vào, liệt kê điều cần hỏi |
 | `tai_sgk.py` | Lấy vài trang SGK của bài để đối chiếu |
 | `bai_hoc.py` | Sổ bài học trên máy người dùng |

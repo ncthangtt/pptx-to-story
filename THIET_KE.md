@@ -6,7 +6,7 @@ Dành cho người dùng ở vị trí **thiết kế**: làm ảnh cho bài r�
 
 1. `python3 ra_soat.py <thư mục người dùng gửi> thiet_ke`.
 2. Xếp file vào một thư mục mới **ngoài kho này**: `ppt.pptx`, `kich_ban.docx` nếu có. Chép ra rồi đổi tên bản chép, không sửa file gốc.
-3. `python3 thiet_ke.py xem <đầu vào> <mã bài>`. Lệnh in từng ảnh cần làm theo đúng số slide của PPT, và ghi `<mã>_CAN_THIET_KE.docx`.
+3. `python3 thiet_ke.py xem <đầu vào> <mã bài>`. Lệnh in từng ảnh cần làm theo đúng số slide của PPT, và ghi `<mã>_CAN_THIET_KE.docx`. Lệnh cũng in **nhận xét (comment) của người duyệt trên PPT**: cái nào nói về hình thì phải làm theo, kể cả khi PPT đã có sẵn hình đó. Xong cái nào thì điền `cach_xu_ly` trong `nhan_xet.json`; giao ảnh khi các nhận xét về hình đã xong.
 4. **Mở từng slide PPT ra so.** Máy không nhận ra hình ghép từ nét vẽ rời, và báo "AI MỞ XEM". Slide nào thật sự cần làm lại hình thì thêm khối `{"anh": "THIEU_slide09_1.png"}` vào slide đó trong `ke_hoach.json` (số slide hai chữ số, số sau là thứ tự ảnh), ghi nội dung vào `"mo_ta_anh": {"THIEU_slide09_1.png": "..."}` ở đầu file, rồi chạy lại lệnh.
 5. Soát nội dung theo SOAT_NOI_DUNG.md: hình trên PPT có khi không khớp số liệu trên slide, vẽ theo là sai.
 6. Gửi người dùng **một tin nhắn**: danh sách ảnh chia hai nhóm "vẽ bằng code" và "tìm ảnh thật", chỗ chưa rõ kèm đề xuất, chỗ nội dung cần người soạn chốt.

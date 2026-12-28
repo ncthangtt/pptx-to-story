@@ -99,9 +99,11 @@ def chup(V):
         for f in F:shutil.copy(f'{T}/{f}',f'{V}/soat/slide{int(f[2:-4]):02d}.png')
         return bool(F)
 def xem(V):
-    L=doc(V);G=nghi(L,V);co=chup(V);o=[]
+    import nhan_xet
+    L=doc(V);G=nghi(L,V);co=chup(V);o=[];NX=nhan_xet.doc(V+'/ppt.pptx')
     for s in L:
         o+=[f'=== SLIDE {s["so"]}','CHỮ TRÊN SLIDE:']+['  '+t.replace('\n','\n  ') for t in s['chu']]+[f'LỜI GIẢNG ({s["tu"] or "không có"}):','  '+s['loi'].replace('\n','\n  ')]
+        if any(a['slide']==s['so'] for a in NX):o+=['NHẬN XÉT CỦA NGƯỜI DUYỆT:']+['  - '+nhan_xet.dong(a)+(' (đã đánh dấu xong)' if a['da_xong'] else '') for a in NX if a['slide']==s['so']]
         if s['minh_hoa']:o+=['KỊCH BẢN TẢ HÌNH:','  '+s['minh_hoa'].replace('\n','\n  ')]
         if s['hinh']:o.append('HÌNH: '+', '.join('soat/'+f for f in s['hinh']))
         if G[s['so']]:o+=['MÁY NGHI, phải tự đọc lại mới kết luận:']+['  - '+x for x in dict.fromkeys(G[s['so']])]

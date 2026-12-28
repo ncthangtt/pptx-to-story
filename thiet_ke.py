@@ -12,8 +12,8 @@ def xem(V,ma=None):
         if not ma:sys.exit('DỪNG: lần đầu phải ghi mã bài, ví dụ VL10B09')
         r=subprocess.run([sys.executable,HERE+'/nhap.py',V,ma.upper()],capture_output=True,text=True)
         if r.returncode:sys.exit(r.stdout+r.stderr)
-    import can_thiet_ke
-    K=doc(V);L=hinh_can.ds_can(V,K);print(hinh_can.in_ds(L) if L else 'PPT không còn chỗ nào thiếu ảnh.');os.makedirs(V+'/hinh_ve',exist_ok=True);print();can_thiet_ke.main(V,f'{V}/{K["ma"]}_CAN_THIET_KE.docx');return 0
+    import can_thiet_ke,nhan_xet
+    nhan_xet.bao(V);K=doc(V);L=hinh_can.ds_can(V,K);print(hinh_can.in_ds(L) if L else 'PPT không còn chỗ nào thiếu ảnh.');os.makedirs(V+'/hinh_ve',exist_ok=True);print();can_thiet_ke.main(V,f'{V}/{K["ma"]}_CAN_THIET_KE.docx');return 0
 def giao(V,R):
     if os.path.realpath(R)==os.path.realpath(V):sys.exit('DỪNG: thư mục ra phải khác thư mục đầu vào')
     K=doc(V) if os.path.exists(V+'/ke_hoach.json') else None;D=os.path.join(R,'hinh_anh');A=os.path.join(V,'hinh_anh');os.makedirs(D,exist_ok=True);giu=[];cho=[]

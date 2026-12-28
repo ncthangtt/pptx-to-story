@@ -11,7 +11,7 @@ Công cụ giúp nhóm làm bài giảng Storyline từ PowerPoint. Bạn gửi 
 | Có ảnh và giọng thì gửi lại, công cụ gắn vào, cho chữ và hình hiện đúng lúc giọng đọc nhắc tới, thêm phụ đề | Tìm ảnh thật có giấy phép mở, đưa vài ảnh để bạn chọn, tải bản gốc và ghi nguồn |
 | Xuất gói SCORM, chụp ảnh từng slide để xem trước | Soạn lời đọc đã chuẩn hoá cho AI giọng nói |
 
-Cả hai đều dùng được: **soát PPT với lời giảng trước khi thu giọng**, tìm số liệu lệch, công thức trỏ sai, lỗi gõ, để người soạn chốt sớm.
+Cả hai đều dùng được: **đọc nhận xét (comment) người duyệt gắn trên PPT**, nhắc AI làm theo từng cái trước khi giao; **soát PPT với lời giảng trước khi thu giọng**, tìm số liệu lệch, công thức trỏ sai, lỗi gõ, để người soạn chốt sớm.
 
 **Công cụ không làm:** không tạo giọng, không dùng AI vẽ ảnh, không tự sửa nội dung bài.
 

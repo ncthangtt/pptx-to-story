@@ -3,7 +3,7 @@ Dùng: python3 can_thiet_ke.py <thư mục đầu vào> [file ghi ra .docx]     
 Chữ trong danh sách chép nguyên văn từ PPT, kịch bản, Ghi chú. Không có thì ghi là không có, không tự soạn."""
 import os,re,io,sys,json,unicodedata
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import hinh_can,giong
+import hinh_can,giong,nhan_xet
 HERE=os.path.dirname(os.path.abspath(__file__));CAU_HOI=('trac_nghiem','dien','chon','keo_tha','phan_loai','dung_sai')
 LOAI={'that':'ảnh thật','ve':'sơ đồ, đồ thị, cấu tạo (vẽ được bằng code)','hoi':'chưa rõ cần ảnh thật hay hình vẽ, hỏi người viết nội dung'}
 def cho_nao(o):
@@ -21,7 +21,7 @@ def lay(V):
         if not x['da_ve']:A.setdefault(x['slide'],{}).setdefault(x['ten'],x)
     F,_=giong.tim(V,len(S),None,vt)
     KB=giong.loi_goc(V);LD=os.path.exists(f'{V}/{K["ma"]}_LOI_DOC.docx')
-    MT=hinh_can.doc_mo_ta(V);L=[];ngoai=[]
+    NX=[a for a in nhan_xet.so(V) if not a['da_xong'] and not a['cach_xu_ly']];MT=hinh_can.doc_mo_ta(V);L=[];ngoai=[]
     for i,s in enumerate(S,1):
         n=so.get(i);a=list(A.get(i,{}).values());g=None
         if K.get('giong') is not False and n and i not in F and not s.get('giong') and s.get('giong') is not False:
@@ -31,7 +31,7 @@ def lay(V):
         vat=nhap.vat(PS[n-1],W,H);ch=[v for v in vat if v.loai=='chu'];td=next((v for v in ch if v.ph),None) or min(ch,key=lambda v:(v.t,v.l),default=None)
         for x in a:x['vt']=(K.get('vi_tri_anh') or {}).get(x['ten']) or {};x['o']=x['vt'].get('o')
         co=sum(1 for v in vat if v.loai=='anh')
-        L.append(dict(net=not a and net_roi(PS[n-1]),so=n,i=i,tieu_de=re.sub(r'\s*[\n\x0b]\s*',' ',td.tho).strip() if td else '',anh=[x for x in a if not x['tam']],tam=[x for x in a if x['tam']],giong=g,vat=vat,ti=H/W,minh_hoa=MT.get(n,''),khong_cho=bool(MT.get(n)) and not co and not hinh_can.moi_anh(s) and not re.fullmatch(r'\W*(không( có)?|k)?\W*',MT[n],re.I)))
+        L.append(dict(nx=[a for a in NX if a['slide']==n],net=not a and net_roi(PS[n-1]),so=n,i=i,tieu_de=re.sub(r'\s*[\n\x0b]\s*',' ',td.tho).strip() if td else '',anh=[x for x in a if not x['tam']],tam=[x for x in a if x['tam']],giong=g,vat=vat,ti=H/W,minh_hoa=MT.get(n,''),khong_cho=bool(MT.get(n)) and not co and not hinh_can.moi_anh(s) and not re.fullmatch(r'\W*(không( có)?|k)?\W*',MT[n],re.I)))
     K['co_loi_doc']=LD;return K,L,ngoai
 def so_do(s,rong=1100):
     """vẽ lại vị trí các khối của slide PPT, chỗ cần ảnh viền đỏ kèm tên file. Trả về PNG"""
@@ -106,15 +106,16 @@ def viet_docx(K,L,ngoai,ra):
         if nh:p.add_run(nh+': ').bold=True
         p.add_run(XML(t));return p
     na=sum(len(s['anh']) for s in L)+len(ngoai);G=[s for s in L if s['giong']];nt=sum(len(s['tam']) for s in L);D.core_properties.title=f'{K["ma"]}: ảnh và giọng cần làm';D.core_properties.author=''
-    D.add_paragraph(f'{K["ma"]}: ảnh và giọng cần làm',style='Title');dong('',f'{K["ten"]}. Còn thiếu {na} ảnh và {len(G)} giọng.')
+    D.add_paragraph(f'{K["ma"]}: ảnh và giọng cần làm',style='Title');dong('',f'{K["ten"]}. Còn thiếu {na} ảnh và {len(G)} giọng.'+(' PowerPoint có nhận xét của người duyệt, chép ở từng slide: cái nào nói về hình thì làm theo.' if any(s['nx'] for s in L) else ''))
     dong('Số slide','là số slide trên PowerPoint. Ảnh đánh số từ trái sang phải, từ trên xuống dưới. Chữ sau "PPT ghi", "Kịch bản ghi", "Lời gốc" chép nguyên văn.')
     if G:dong('Tạo giọng',f'đừng chép "Lời gốc" vào AI giọng nói, vì kí hiệu, số, từ tiếng Anh dễ bị đọc sai. '+(f'Dùng lời đã chuẩn hoá trong {K["ma"]}_LOI_DOC.docx.' if K.get('co_loi_doc') else f'Nhờ AI soạn file {K["ma"]}_LOI_DOC.docx trước: gửi link công cụ, nói bạn làm thiết kế và cần lời đọc cho bài này.'))
     dong('Đặt tên file','đúng như dưới đây. Làm thẳng theo PowerPoint cũng được, miễn tên có số slide: slide5_1, slide5_2 cho ảnh, Slide5 cho giọng. Ảnh dùng đuôi .png hoặc .jpg, rộng từ 1200 điểm.')
     dong('Gửi lại','ảnh để trong thư mục hinh_anh, giọng để trong thư mục giong, nén zip hoặc gửi dạng tệp. Đừng gửi dạng ảnh qua Zalo vì ảnh bị nén.')
     for s in L:
-        if not(s['anh'] or s['giong'] or s['khong_cho']):continue
+        if not(s['anh'] or s['giong'] or s['khong_cho'] or s['nx']):continue
         D.add_heading(XML(f'Slide {s["so"]}'+(f': {s["tieu_de"]}' if s['tieu_de'] else '')),1)
         if s['i']!=s['so']:dong('Lưu ý',f'trong bài Storyline đây là slide {s["i"]}, vì bài có thêm slide ngoài PowerPoint. Tên file vẫn theo số {s["so"]}.')
+        for a in s['nx']:dong('Nhận xét của người duyệt trên PowerPoint',(f'(gắn vào {a["gan_vao"]}) ' if a['gan_vao'] else '')+a['nhan_xet']+''.join('\nTrả lời: '+t for t in a['tra_loi']))
         if s['anh']:
             D.add_picture(so_do(s),width=Cm(12.5));p=D.paragraphs[-1];p.paragraph_format.keep_with_next=True;p.paragraph_format.space_after=Pt(2);r=D.add_paragraph().add_run('Sơ đồ vị trí do máy vẽ lại từ PowerPoint, ô đỏ là chỗ cần ảnh. Muốn xem đúng hình thức thì mở PowerPoint.');r.italic=True;r.font.size=Pt(9)
         for x in s['anh']:
