@@ -37,6 +37,7 @@ Mỗi môn bày một kiểu, đừng chép kiểu của môn khác sang. Trư�
 | Khoá | Ý nghĩa |
 |---|---|
 | `dau_muc.kieu` | `chu`: chỉ có chữ. `gach`: có gạch dọc trước chữ. `so_gach`: số 01, gạch dọc, chữ. `the`: chữ nằm trong thẻ màu, `so` là `tron` hoặc `o` nếu số đứng riêng |
+| `dau_muc.hoa_so` | `false`: đầu mục đánh số 1, 2, 3 giữ kiểu chữ của PPT, chỉ mục La Mã in hoa. Bỏ trống: đầu mục nào cũng in hoa |
 | `tong_ket` | `giua`: chữ "Tổng kết" căn giữa. `san`: chữ có sẵn trong nền |
 | `muc_tieu`, `noi_dung_bai` | `tieu_de`: ảnh chữ (`anh`, `o`), chữ có sẵn trong nền (`san`), băng màu (`bang`) hoặc vị trí chữ (`giua`). `khung`: khung chung. `hang`: khung từng dòng, `hang.dau` là ô đầu dòng: `anh`, `so` hoặc `nhan`. `cot` và `the_cot`: tới bao nhiêu mục thì xếp thành cột |
 | `phan` | `khung`, `nhan` (viên nền sau chữ PHẦN) hoặc `so_tron`, cỡ và màu hai dòng chữ, `muc`: các mục nhỏ bên dưới |

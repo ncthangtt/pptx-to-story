@@ -48,6 +48,6 @@ File `.story` là bản gốc, người dùng chỉnh tay trong Storyline lúc n
 
 ## 5. Giao bài
 
-Mở xem từng ảnh trong `xem_truoc/` trước khi giao, nói rõ slide nào còn xấu. Người dùng góp ý thì sửa xong ghi lại bằng `bai_hoc.py` để bài sau không lặp.
+Mở xem từng ảnh trong `xem_truoc/` trước khi giao, đặt cạnh slide cùng loại trong template của đúng môn và lớp, nói rõ slide nào còn xấu. Nhận xét (comment) của người duyệt trên PPT phải làm xong hoặc hỏi lại từng cái. Người dùng góp ý thì sửa xong ghi lại bằng `bai_hoc.py` để bài sau không lặp.
 
 Đưa file `.story`, gói SCORM và các chỗ cần người xem lại. Nhắc người dùng mở thử `.story` bằng Storyline trước khi nộp: mới có một bài Vật lí 10 được mở thử, câu hỏi, kéo thả, lớp và publish thì chưa.

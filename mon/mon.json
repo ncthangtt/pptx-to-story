@@ -45,7 +45,7 @@
   "bong": "6C8FC0",
   "vo_ten": {"muctieu": "mục tiêu|kiến thức cần nhớ", "noidungbai": "nội dung bài học", "phan": "phần\\b", "noidung": "nội dung$"},
   "mau": {
-   "dau_muc": {"kieu": "chu", "x": 74},
+   "dau_muc": {"kieu": "chu", "x": 74, "hoa_so": false},
    "muc_tieu": {"tieu_de": {"anh": "f7bf174a", "o": [293, 26, 787, 116]}, "hang_t": 30, "hang": {"l": 125, "r": 955, "nen": "FFFFFF", "bo": 12, "cao": 76, "dau": {"kieu": "anh", "anh": "6edd1403", "co": 48, "l": 132, "r": 196}, "chu": [208, 935]}},
    "noi_dung_bai": {"tieu_de": {"anh": "c055299b", "o": [284, 18, 796, 126]}, "hang_t": 24, "hang": {"l": 92, "r": 988, "nen_l": 182, "nen": "FFFDF2", "hinh": "muiten_trai", "cao": 76, "dau": {"kieu": "so", "hinh": "tron", "l": 92, "r": 168, "nen": "FFFDF2", "mau_chu": "dk1,00"}, "chu": [222, 960]}},
    "phan": {"khung": {"o": [190, 890], "t": 141, "cao": 326, "nen": "EDFEFF", "vien": "77BBF2", "net": 8, "bo": 32}, "pt": [34, 30], "mau1": "#1D5F9A", "mau2": "dk1,00", "muc": {"w": 552, "nen": "FFFFFF", "vien": "77BBF2", "net": 2, "mau": "#1D5F9A", "bong": false}}
@@ -100,7 +100,7 @@
   "bongden": ["4", "6fe117"],
   "vo_ten": {"muctieu": "mục tiêu|kiến thức cần nhớ", "noidungbai": "nội dung bài học", "phan": "phần\\b", "noidung": "nội dung$"},
   "mau": {
-   "dau_muc": {"kieu": "chu", "x": 74},
+   "dau_muc": {"kieu": "chu", "x": 74, "hoa_so": false},
    "muc_tieu": {"tieu_de": {"anh": "49bc40a7", "o": [316, 39, 764, 118]}, "hang_t": 30, "hang": {"l": 158, "r": 922, "nen": "FFFFFF", "vien": "9FB4BC", "bo": 2, "cao": 75, "dau": {"kieu": "anh", "anh": "d7142126", "co": 55, "l": 170, "r": 225}, "chu": [242, 905]}},
    "noi_dung_bai": {"tieu_de": {"anh": "e56c2a7f", "o": [314, 39, 766, 114]}, "hang_t": 24, "hang": {"l": 174, "r": 906, "nen_l": 252, "nen": "FFFFFF", "hinh": "muiten", "cao": 60, "ho": 28, "dau": {"kieu": "so", "hinh": "goc_cheo", "l": 174, "r": 242, "nen": "1572A1", "mau_chu": "lt1,00"}, "chu": [272, 880]}},
    "phan": {"khung": {"o": [190, 890], "t": 141, "cao": 326, "nen": "EDFEFF", "vien": "56E3F0", "net": 8, "bo": 32}, "pt": [34, 30], "mau1": "#03838F", "mau2": "dk1,00", "muc": {"w": 552, "nen": "FFFFFF", "vien": "56E3F0", "net": 2, "mau": "#006770", "bong": true}}

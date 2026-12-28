@@ -56,7 +56,7 @@ Trường dùng được cho mọi slide:
 | `loi_thoai` | Lời giảng của slide, thắng kịch bản |
 | `ngoai_ppt` | `true`: slide không có trên PPT. Số slide PPT vẫn được so đúng, và số trong tên file giọng vẫn tính theo PPT |
 
-Tiêu đề tự in hoa. Kí hiệu như `(v – t)` được giữ nguyên chữ thường. Muốn giữ nguyên phần khác thì đặt giữa hai dấu `` ` ``: ``Độ `pH` của dung dịch``.
+Tiêu đề tự in hoa. Riêng Vật lí chỉ mục La Mã in hoa ("I. TỐC ĐỘ"), mục số giữ như PPT ("1. Tốc độ trung bình"). Kí hiệu như `(v – t)` được giữ nguyên chữ thường. Muốn giữ nguyên phần khác thì đặt giữa hai dấu `` ` ``: ``Độ `pH` của dung dịch``.
 
 `y` là danh sách ý: `["Ý một", "Ý hai"]`, hoặc có nhãn: `[["Phần I", "Mở đầu"], ["Phần II", "Nội lực"]]`.
 

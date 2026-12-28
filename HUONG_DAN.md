@@ -114,7 +114,7 @@ s=B.slide('noidungbai','Nội dung bài học');kieu_mon.danh_sach(s,'Nội dung
 s=B.slide('phan','Phần I. Tên phần');kieu_mon.phan(s,'Phần I. Tên phần',[['1','Mục một'],['2','Mục hai']])
 ```
 
-Lề trái phải của nội dung là `s.LE` và `1080-s.LE`: 60 px, riêng môn có mũi tên ở mép slide (Lí, Toán 4, 5) là 74 px.
+Cả hai lệnh nhận thêm `moc=['cụm từ', None, ...]` để ép từng mục hiện đúng lúc lời đọc nhắc tới. Lề trái phải của nội dung là `s.LE` và `1080-s.LE`: 60 px, riêng môn có mũi tên ở mép slide (Lí, Toán 4, 5) là 74 px.
 
 `nhom(giây, vật...)` và `mot(giây, vật)` là một khối hiện cùng lúc; có giọng thì giây được thay bằng lúc lời đọc nhắc tới, ép bằng `moc='cụm từ'`. Các lệnh vẽ và tham số có chú thích trong `dung.py`: `tb`, `the`, `nhan`, `anh`, `chu`, `bang`, `nut`, `lop`, `bam`, `trang_thai`.
 

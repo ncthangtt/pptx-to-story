@@ -156,7 +156,7 @@ class Slide:
         if s.kem.get(x.get('g')):return s.nhom(giay,x,mo=mo,moc=moc)
         s.khoi.append(dict(ms=giay*1000,vat=[x],moc=moc));x.attrib.pop('parentG',None);x.set('zOrder',str(s.z));s.z+=1;anim(x,mo);s.L.append(x);s.tl.append((x,giay*1000));return x
     def tieude(s,chu,phu=None,so=None,t=30):
-        """tiêu đề slide (font đầu mục, in hoa) và dòng đề mục con đậm; trả về toạ độ y dưới cùng"""
+        """tiêu đề slide (font đầu mục, in hoa; môn khai hoa_so false thì mục "1." giữ kiểu chữ của PPT) và dòng đề mục con đậm; trả về toạ độ y dưới cùng"""
         if s.vo=='tongket' and (kieu_mon.M(s).get('tong_ket')=='san'):return 128          # tiêu đề có sẵn trong nền của template
         it,b,x=kieu_mon.dau_muc(s,chu,so,t);s.nhom(0,*it,mo=False) if len(it)>1 else s.mot(0,it[0],False)
         if phu:q=s.mot(0,s.tb(x,b+6,1020-x,phu,b=True,mau=s.M['mau_phu'],align='Center' if x==60 and it[-1].find('loc').get('l')=='60' and kieu_mon.la(chu,'tổng kết') and kieu_mon.M(s).get('tong_ket')=='giua' else 'Left'),False);b=float(q.find('loc').get('b'))

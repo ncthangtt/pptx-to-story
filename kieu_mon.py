@@ -44,7 +44,7 @@ def dau_muc(s,chu,so=None,t=30):
     if so and kieu=='so_gach' and so.isdigit():so=so.zfill(2)
     if so and kieu not in('so_gach','the'):chu=f'{so}. {chu}'
     if so and D.get('x_so'):x=D['x_so']
-    k=dict(font=f,pt=pt,b=True,mau=mau);C=vh(chu);w=R-x;dong=lambda w:len(layout(s.tb(x,t,w,C,**k).find('text').text,w)[1][0])
+    k=dict(font=f,pt=pt,b=True,mau=mau);C=re.sub(r'`([^`]*)`',r'\1',chu) if D.get('hoa_so') is False and re.match(r'\s*\d',chu) and (so or SO.match(chu)) else vh(chu);w=R-x;dong=lambda w:len(layout(s.tb(x,t,w,C,**k).find('text').text,w)[1][0])
     if kieu=='giua':k['align']='Center';x,w=60,960;k['mau']=D.get('mau_giua') or k['mau']
     n=dong(w)
     if n>1:k['ls']=26                         # chữ hoa có dấu ở dòng dưới không chạm dòng trên
@@ -82,11 +82,11 @@ def tach_nhan(y,i):
     if isinstance(y,list) and len(y)==2 and isinstance(y[0],(str,int)):return str(y[0]),y[1],True
     c=y if isinstance(y,str) else None;m=c and re.match(r'^\**\s*((?:PHẦN|Phần|Mục)\s+(?:[IVX]+|\d+)|[IVX]{1,5}|\d{1,2})\s*[.:]\s*\**\s*(\S.*)$',c,re.S)
     return (m[1],m[2],True) if m else (str(i+1),y,False)
-def danh_sach(s,chu,Y,phu=None,loai='muc_tieu',gach=None):
-    """Y: các mục, mỗi mục là chữ hoặc [nhãn, chữ]"""
+def danh_sach(s,chu,Y,phu=None,loai='muc_tieu',gach=None,moc=()):
+    """Y: các mục, mỗi mục là chữ hoặc [nhãn, chữ]. moc: cụm từ trong lời đọc ứng với từng mục (mục nào không cần thì None)"""
     doan=gach or (lambda x:x if isinstance(x,list) else [x]);K=M(s).get(loai) or {};H=K.get('hang') or {};n=len(Y);f,pt=s.M['dau'];den=s.den[1]-8 if s.den else 0
     D=[tach_nhan(y,i) for i,y in enumerate(Y)];co_nhan=any(d[2] for d in D);D=[(a,doan(x)) for a,x,_ in D];tr=tieu_de_trang(s,chu,K);P=K.get('khung')
-    if n<=K.get('cot',0):return _cot(s,D,tr,phu,K,doan)
+    if n<=K.get('cot',0):return _cot(s,D,tr,phu,K,doan,moc)
     d=H.get('dau') or {'kieu':'so','l':110,'r':174,'nen':s.M['nhan'],'mau_chu':'lt1,00'};L,R=H.get('l',110),H.get('r',970);tl,tr_=H.get('chu') or (d['r']+22,R-22);le=H.get('dem',22)
     dam=H.get('dam',False)
     if d['kieu']=='anh' and co_nhan:D=[(a,[f'{gon(a)}. {x[0]}' if dam else f'**{gon(a)}.** {x[0]}',*x[1:]]) if q[2] and isinstance(x[0],str) else (a,x) for (a,x),q in zip(D,[tach_nhan(y,0) for y in Y])]
@@ -122,8 +122,9 @@ def danh_sach(s,chu,Y,phu=None,loai='muc_tieu',gach=None):
         elif d['kieu']=='so':
             tr=d.get('hinh')=='tron';q=min(d['r']-d['l'],c) if tr else c;x0=dr-q if tr else dl;it+=[khung(s,x0,cy-q/2,dr,cy+q/2,d),chu_dau(s,x0,cy-q/2,dr-x0,nhan_so(a),q,d)]
         elif d['kieu']=='nhan':it.append(chu_dau(s,dl,t,dr-dl,gon(a),c,d))
-        it.append(s.tb(tl-them+rn,t,w,x,h=c,va='m',b=dam,mau=H.get('mau_chu','dk1,00')));s.nhom(.5+i,*it);t+=c+ho
-def _cot(s,D,tr,phu,K,doan):
+        it.append(s.tb(tl-them+rn,t,w,x,h=c,va='m',b=dam,mau=H.get('mau_chu','dk1,00')));s.nhom(.5+i,*it,moc=_lay(moc,i));t+=c+ho
+def _lay(moc,i):return moc[i] if moc and i<len(moc) else None
+def _cot(s,D,tr,phu,K,doan,moc=()):
     """các mục nằm thành cột như template"""
     C=K['the_cot'];n=len(D);f,pt=s.M['dau'];ho=22;w=min(301,(946-ho*(n-1))/n);x=540-(w*n+ho*(n-1))/2;mau=C.get('mau') or [C.get('vien')]
     if phu:s.mot(0,s.tb(90,tr+2,900,doan(phu),align='Center'),False);tr+=s.cao(doan(phu),900)+4
@@ -133,10 +134,10 @@ def _cot(s,D,tr,phu,K,doan):
         m=mau[i%len(mau)];cx=x+w/2;it=[s.the(x,t,x+w,t+cao,C.get('nen','FFFFFF'),m if C.get('mau') else C.get('vien'),C.get('net',1),bo=C.get('bo',18),mo=C.get('duc'))]
         if C.get('nhan'):r=min(w-40,228);it+=[s.the(cx-r/2,t+26,cx+r/2,t+26+d,m,'FFFFFF',3,bo=d/2),s.tb(cx-r/2,t+26,r,vh(gon(a)) if not gon(a).isdigit() else gon(a),h=d,va='m',font=f,pt=pt,b=True,mau='lt1,00',align='Center')]
         else:it+=[s.the(cx-d/2,t+26,cx+d/2,t+26+d,C['nen_so'],C.get('vien_so'),2,bo=d/2),s.tb(cx-d/2,t+26,d,nhan_so(a),h=d,va='m',font=f,pt=pt,b=True,mau='lt1,00',align='Center')]
-        it.append(s.tb(x+18,t+tren,w-36,c,h=cao-tren-20,va='t' if C.get('trai') else 'm',b=dam,align=al));s.nhom(.5+i,*it);x+=w+ho
+        it.append(s.tb(x+18,t+tren,w-36,c,h=cao-tren-20,va='t' if C.get('trai') else 'm',b=dam,align=al));s.nhom(.5+i,*it,moc=_lay(moc,i));x+=w+ho
 # ------------------------------------------------ slide Phần
-def phan(s,td,Y=(),phu=None,gach=None):
-    """Y: các mục của phần, chữ hoặc [số, chữ]"""
+def phan(s,td,Y=(),phu=None,gach=None,moc=()):
+    """Y: các mục của phần, chữ hoặc [số, chữ]. moc như danh_sach"""
     doan=gach or (lambda x:x if isinstance(x,list) else [x]);K=M(s).get('phan') or {};f,pt=s.M['dau'];m=re.match(r'^\s*((?:PHẦN|CHƯƠNG|CHỦ ĐỀ)\s+(?:[IVX]+|\d+))\s*[.:\-–]?\s*(.*)$',gon(td),re.I|re.S) or (re.match(r'^\s*([IVX]{1,5}|\d{1,2})\s*[.)]\s*(\S.*)$',gon(td),re.S) if K.get('so_tron') else None)
     a,b=(m[1],m[2]) if m else (None,gon(td));C=K.get('khung');kg=s.M.get('phan_khung');l,r=(C['o'][0],C['o'][1]) if C else (kg[0],kg[2]) if kg else (150,930);W=r-l-80
     p1,p2=K.get('pt',[34,30]);k2=dict(font=f,b=True,mau=K.get('mau2') or s.M['mau_dau'],align='Center',ls=27);B=(vh(b) if K.get('hoa',True) else b) if b else ''
@@ -166,5 +167,5 @@ def phan(s,td,Y=(),phu=None,gach=None):
         x=540-wi/2 if cot==1 else 540-wi-10+(i%2)*(wi+20);it=[];lc=x+16
         if I.get('nen'):it.append(s.the(x,y,x+wi,y+h,I['nen'],I.get('vien'),I.get('net',1),bo=8,bong=I.get('bong',False)))
         if q and I.get('tron'):it+=[khung(s,x,y+h/2-23,x+46,y+h/2+23,dict(I['tron'],hinh='tron')),s.tb(x,y+h/2-23,46,q+I.get('cham',''),h=46,va='m',font=f,pt=pt,b=True,mau=I['tron'].get('mau_chu',mi),align='Center')];lc=x+60
-        c=doan(c);c=[f'**{q}.** {c[0]}',*c[1:]] if q and not I.get('tron') and isinstance(c[0],str) else c;it.append(s.tb(lc,y,x+wi-lc-12,c,h=h,va='m',mau=mi));s.nhom(1+i,*it) if len(it)>1 else s.mot(1+i,it[0])
+        c=doan(c);c=[f'**{q}.** {c[0]}',*c[1:]] if q and not I.get('tron') and isinstance(c[0],str) else c;it.append(s.tb(lc,y,x+wi-lc-12,c,h=h,va='m',mau=mi));s.nhom(1+i,*it,moc=_lay(moc,i)) if len(it)>1 else s.mot(1+i,it[0],moc=_lay(moc,i))
         if i%cot==cot-1 or i==len(Z)-1:y+=h+10

@@ -40,7 +40,7 @@ def main(A):
         MON=mon_cua(M)
         if MON:chay('kiem_noi_dung.py',f'{T}/{M}.story',PPT,MON,ngoai_ppt(os.path.dirname(PPT)+'/ke_hoach.json'))
         else:print('Không so chữ với PPT: tên file không bắt đầu bằng mã môn và lớp đã khai')
-    print('[4] Xuất SCORM từ .story mới, chạy thử');s.goi_anh(f'{T}/{M}');s.doi_chieu(f'{T}/{M}')
+    print('[4] Xuất SCORM từ .story mới, chạy thử');s.goi_anh(f'{T}/{M}');s.doi_chieu(f'{T}/{M}',du=False)
     CU_=sha(GOC);gio=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7)));SL=f'{R}/_sao_luu/{gio:%Y%m%d-%H%M%S}';BC=f'{R}/{M}_BAO_CAO.txt'
     q=re.search('^'+DAU_SUA+'.*',doc(BC),re.M|re.S) if os.path.isfile(BC) else None;CU=q[0].rstrip('\n') if q else ''      # giữ nhật ký các lần sửa trước
     for f in(M+'.story',M+'_SCORM.zip',M+'_BAO_CAO.txt',M+'_MOC.json'):

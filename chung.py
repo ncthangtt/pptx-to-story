@@ -76,9 +76,13 @@ class Bai:
         if ma:print(chu,end='');raise Dung('bộ soát thứ hai thấy lỗi')
         for x in chu.splitlines():
             if re.search(r'^(CẢNH BÁO|LỖI CŨ)|LỖI, ',x) and 'chưa cài font' not in x:print(x)
-    def doi_chieu(s,p):
+    def doi_chieu(s,p,du=True):
+        """du: bài do công cụ dựng nên phải bấm Tiếp tục đi được hết mọi slide"""
         if not re.search('^KHỚP',chay('xuat_scorm.py','--doi-chieu',p+'.story',p+'_SCORM.zip')[1],re.M):raise Dung('gói SCORM không khớp file .story')
-        q=json.loads(doc(s.T+'/kq.json').strip().splitlines()[-1]);st=q['scorm'].get('cmi.core.lesson_status');print('Đi hết',len(q['di']),'slide, trạng thái SCORM:',st)
+        q=json.loads(doc(s.T+'/kq.json').strip().splitlines()[-1]);st=q['scorm'].get('cmi.core.lesson_status');print(f"Bấm chuyển trang đi được {len(q['di'])}/{q['n']} slide, trạng thái SCORM:",st)
+        if len(q['di'])<q['n']:
+            if du:raise Dung('bấm chuyển trang không đi hết được bài')
+            print('  CẦN XEM: bấm chuyển trang không đi hết bài, mở gói SCORM bấm thử tay')
         for i,d,t in q['tran']:
             if d>8:print(f'  CẦN XEM slide {i}: chữ tràn {d}px: {t}')
         if q['loi'] or st!='completed':raise Dung(f"lỗi khi chạy thử SCORM: {q['loi']} {st}")
