@@ -11,7 +11,7 @@ Cần `ppt.pptx` và thư mục `giong/`. `lam.sh` và `sua.sh --bo-sung` tự c
 ## Kết quả
 
 - Dòng tóm tắt: bao nhiêu lượt từ, máy cho qua bao nhiêu, còn mấy chỗ cần nghe.
-- `<mã>_PHAT_AM.html`: mỗi từ đáng nghi có số slide, giây, nút nghe đúng đoạn đó, link nghe mẫu UK ở Cambridge, và đoạn lời cần đưa lại vào công cụ tạo giọng.
+- `<mã>_PHAT_AM.html`: mỗi từ đáng nghi có số slide, giây, máy nghe ra âm gì, nút nghe đúng đoạn đó, link nghe mẫu UK ở Cambridge, và đoạn lời cần đưa lại vào công cụ tạo giọng.
 - Giọng của cả bài là Anh-Anh hay Anh-Mỹ. Ra **Anh-Mỹ** thì chọn lại giọng rồi tạo lại cả bài, đừng sửa từng từ.
 
 ## Việc của AI
@@ -29,8 +29,9 @@ Cần `ppt.pptx` và thư mục `giong/`. `lam.sh` và `sua.sh --bo-sung` tự c
 | Trường hợp | Máy báo |
 |---|---|
 | Đọc hẳn theo kiểu tiếng Việt ("ô xi gien") | 34/34 lượt |
-| Chỉ sai một hai âm (oxygen đọc "g" cứng, laser đọc "la-zơ") | 4/32 lượt |
-| Đọc đúng mà bị báo nhầm | 26/410 lượt, khoảng 6% |
+| Chỉ sai một hai âm (oxygen đọc "g" cứng, laser đọc "la-zơ") | 20/32 lượt |
+| Đọc đúng mà bị báo nhầm, giọng rõ (Kokoro) | 5/136 lượt, khoảng 4% |
+| Đọc đúng mà bị báo nhầm, giọng kém rõ (Piper) | 38/170 lượt, khoảng 22% |
 | Cả bài giọng Anh hay giọng Mỹ | đúng cả 11 giọng thử (6 Anh, 5 Mỹ) |
 
 - **"Đạt" không có nghĩa là chuẩn từng âm.** Từ quan trọng, từ xuất hiện ở tiêu đề vẫn nên có người nghe.
@@ -39,4 +40,4 @@ Cần `ppt.pptx` và thư mục `giong/`. `lam.sh` và `sua.sh --bo-sung` tự c
 
 ## Máy tải gì
 
-Lần đầu gặp bài có tiếng Anh: mô hình nghe âm 33 MB. Gặp từ chưa có trong `mon/phat_am.json`: thêm giọng mẫu 132 MB để tự tạo mẫu cho từ đó, giữ lại cho bài sau. Tất cả nằm trong `~/.cache/pptx-to-story/phat-am`, chạy trên máy, không gửi giọng đi đâu. Thử trên máy: `python3 phat_am.py thu`.
+Lần đầu gặp bài có tiếng Anh: mô hình nghe âm 33 MB (GitHub) và mô hình nghe kĩ 318 MB (huggingface.co). Mạng chặn huggingface.co thì lệnh vẫn chạy, nhưng chỉ bắt được khoảng 1/8 số từ sai một hai âm; báo người dùng đổi mạng rồi chạy lại. Gặp từ chưa có trong `mon/phat_am.json`: thêm giọng mẫu 132 MB để tự tạo mẫu cho từ đó, giữ lại cho bài sau. Tất cả nằm trong `~/.cache/pptx-to-story/phat-am`, chạy trên máy, không gửi giọng đi đâu. Thử trên máy: `python3 phat_am.py thu`.

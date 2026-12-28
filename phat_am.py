@@ -2,13 +2,15 @@
   python3 phat_am.py <thư mục đầu vào> [mã bài] [thư mục kết quả]
 Từ tiếng Anh lấy ở loi_doc.json nếu có, không thì ở Ghi chú của PPT hoặc kịch bản. Kết quả: <mã>_PHAT_AM.html, chỉ có các chỗ cần nghe lại, bấm là nghe.
 Cách đọc kết quả, giới hạn: PHAT_AM.md"""
-import sys,os,re,json,glob,html,base64,subprocess
+import sys,os,re,json,glob,html,base64,shutil,subprocess
 import numpy as np
 from chung import *
 sys.path.insert(0,C+'/bo_sua/scripts')
 NHA=KHO+'/phat-am';AM='sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20';DOC='kokoro-int8-multi-lang-v1_0'
 MAU=(('GB','gb',21),('GB','gb',20),('GB','gb',26),('US','us',3),('US','us',2),('US','us',16))      # giọng mẫu: ba Anh-Anh, ba Anh-Mỹ
-NGHI,XA=2.8,.73            # điểm sai từ NGHI thì nghe lại; khoảng cách tới mọi giọng mẫu từ XA thì gần như chắc là sai. Số đo để chọn hai mức này: PHAT_AM.md
+XA=.73                     # khoảng cách tới mọi giọng mẫu từ mức này thì gần như chắc là sai. Số đo để chọn các mức: PHAT_AM.md
+LECH,LECH_CHAT,NHIEU=-4.5,-6,.2   # có một âm lệch từ LECH thì nghe lại; giọng khó nghe làm quá NHIEU số từ bị nghi thì chỉ giữ từ lệch tới LECH_CHAT
+NGHI=2.8                   # dùng thay cho LECH khi không có mô hình nghe kĩ
 MY,MO=-.045,-.025          # độ nghiêng trung bình cả bài: dưới MY là Anh-Mỹ, trên MO là Anh-Anh, ở giữa thì chưa kết luận
 # ---------- tải mô hình khi cần ----------
 def tai(ten,loai,mb):
@@ -62,6 +64,37 @@ class May:
         r=[];k=0
         for y in tu:r.append((sum(D[k:k+len(y)])/len(y),G[k],G[k+len(y)-1]));k+=len(y)
         return r
+# ---------- máy nghe kĩ: mô hình lớn, nghe ra được từ chỉ sai một hai âm ----------
+KI='https://huggingface.co/onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX/resolve/@/';KI_BAN='c69750f5043e5e1f8a71ab95dd3b98338c280c92';KI_MA='3d1479b5c70836645a4310902479f7f7e8bbc8c16c58745d918804f4f6f9d120'
+# âm trong từ điển ứng với những kí hiệu nào của mô hình; gộp các cặp Anh, Mỹ và các âm máy hay lẫn mà tai không coi là sai
+LAN={'A':'eɪ','I':'aɪ','O':'oʊ əʊ','Q':'oʊ əʊ','W':'aʊ','Y':'ɔɪ','ʤ':'dʒ','ʧ':'tʃ','a':'æ a','æ':'æ a','ᵊ':'ə ɐ ʌ ɚ ᵻ ɪ','ə':'ə ɐ ʌ ɚ ᵻ ɪ','ɒ':'ɑː ɒ ɔ ɑ ɔː ʌ','ɑː':'ɑː ɑ ɑːɹ','ɑ':'ɑː ɑ ɑːɹ','ɔː':'ɔː ɔ oː ɔːɹ oːɹ ɑ','ɔ':'ɔː ɔ oː ɑ','iː':'iː i','i':'i iː ɪ','uː':'uː u ʉ','u':'uː u','ɜː':'ɜː ɚ','ɾ':'ɾ t','ʌ':'ʌ ə ɐ','ʊ':'ʊ u','t':'t ɾ','l':'l əl','ɪ':'ɪ ᵻ i'}
+class MayKi:
+    def __init__(s):
+        import onnxruntime as ort
+        d=NHA+'/nghe-ki';f=d+'/model.onnx'
+        if not os.path.isfile(f):
+            from cai_dat_win import tai as t
+            print('  Tải mô hình nghe kĩ (318 MB, chỉ một lần)',flush=True);T=tam();u=KI.replace('@',KI_BAN);t(u+'vocab.json',T+'/vocab.json');t(u+'onnx/model_quantized.onnx',T+'/model.onnx')
+            if sha(T+'/model.onnx')!=KI_MA:raise Dung('mô hình nghe kĩ tải về bị hỏng')
+            os.makedirs(d,exist_ok=True);shutil.move(T+'/vocab.json',d+'/vocab.json');shutil.move(T+'/model.onnx',f)
+        o=ort.SessionOptions();o.log_severity_level=3;s.m=ort.InferenceSession(f,o,providers=['CPUExecutionProvider']);s.V=json.loads(doc(d+'/vocab.json'));s.N={v:k for k,v in s.V.items()};s.K=s.V['<pad>']
+    def am(s,p):
+        p=re.sub('[ˈˌ]','',p);return [k for c in re.findall('.ː?',p) for k in [[s.V[x] for x in LAN.get(c,LAN.get(c[0],c[0])).split() if x in s.V]] if k]
+    def soi(s,x,P):
+        """x: đoạn âm thanh quanh một từ; P: các cách đọc chấp nhận được. (điểm trung bình, điểm của âm tệ nhất, máy nghe ra gì). 0 là đúng hệt, càng âm càng lệch"""
+        x=(x-x.mean())/(x.std()+1e-7);L=s.m.run(None,{s.m.get_inputs()[0].name:x[None].astype(np.float32)})[0][0];L=L-np.logaddexp.reduce(L,1,keepdims=True);return max((s.canh(L,s.am(p)) for p in P),key=lambda z:z[0])
+    def canh(s,L,y):
+        T,U=len(L),len(y);n=2*U+1;m=L.max(1);C=np.zeros((T,n));C[:,2:-1:2]=(L[:,s.K]-m)[:,None]
+        for i,k in enumerate(y):C[:,2*i+1]=L[:,k].max(1)-m
+        S=np.full(n,-1e9);S[0]=0;S[1]=C[0,1];lui=np.zeros((T,n),int);J=np.arange(n);nhay=np.array([j>1 and j%2==1 and y[j//2]!=y[j//2-1] for j in J])
+        for t in range(1,T):
+            Q=np.stack([S,np.r_[-1e9,S[:-1]],np.where(nhay,np.r_[-1e9,-1e9,S[:-2]],-1e9)]);b=Q.argmax(0);lui[t]=b;S=Q[b,J]+C[t]
+        j=n-1 if S[-1]>=S[-2] else n-2;tong=S[j];D=np.zeros(U);dau=cuoi=None
+        for t in range(T-1,-1,-1):
+            D[min(U-1,j//2)]+=C[t,j]
+            if j%2:cuoi=t if cuoi is None else cuoi;dau=t
+            j-=lui[t,j]
+        a=L.argmax(1)[dau:cuoi+1] if dau is not None else [];return float(tong/U),float(D.min()),''.join(s.N[k] for i,k in enumerate(a) if k!=s.K and (not i or a[i-1]!=k))
 # ---------- cách đọc và giọng mẫu ----------
 AR=dict(zip('A I O Q W Y ɑ ɒ ɔ æ a ɛ ɜ ɪ i ʊ u ʌ ə ᵊ ʧ ʤ ŋ θ ð ʃ ʒ ɹ j ɡ h ɾ b d f k l m n p s t v w z'.split(),'EY AY OW OW AW OY AA AA AO AE AE EH ER IH IY UH UW AH AH AH CH JH NG TH DH SH ZH R Y G HH T B D F K L M N P S T V W Z'.split()))
 NGUYEN_AM=set('EY AY OW AW OY AA AO AE EH ER IH IY UH UW AH'.split())
@@ -135,7 +168,7 @@ def xa(M,E):
             if c[j-1]<x:x,y=c[j-1],l[j-1]
             c[j]=x+d[j];l[j]=y+1
     return float((c/l).min())
-def cham(may,mau,x,a,b,tu):
+def cham(may,mau,x,a,b,tu,ki=None):
     """chấm các từ liền nhau `tu` nằm trong khoảng a..b giây của âm thanh x. [(từ, giây đầu, giây cuối, điểm sai, độ nghiêng Anh-Anh)]"""
     a=max(0,a);E=may.ma(x[int(a*16000):int(b*16000)]);E=E[:int((b-a)/.04)+4];ds=[day_am(mau.P[w][0]) for w in tu]
     if len(E)<sum(map(len,ds)):return [(w,a,b,None,0) for w in tu]
@@ -146,11 +179,13 @@ def cham(may,mau,x,a,b,tu):
             y=day_am(c)
             if hi-lo>=len(y):h=max(h,may.canh(E[lo:hi],[y])[0][0])
         K=[(g,xa(m,N[lo:hi])) for g,m in mau.lay(w)];gan=lambda g:np.mean(sorted(d for q_,d in K if q_==g)[:2])
-        o.append((w,a+lo*.04+.08,a+hi*.04,(min(d for _,d in K),h),float(gan('US')-gan('GB'))))
+        o.append((w,a+lo*.04+.08,a+hi*.04,(min(d for _,d in K),h,*(ki.soi(x[max(0,int((a+lo*.04-.02)*16000)):int((a+hi*.04+.12)*16000)],mau.P[w]) if ki else ())),float(gan('US')-gan('GB'))))
     return o
-def muc(d):
-    """d: (khoảng cách tới giọng mẫu gần nhất, điểm hụt của dãy âm)"""
-    return 'không kiểm được' if d is None else 'đọc sai' if d[0]>=XA else 'nghi đọc sai' if (d[0]-.45)/.1-d[1]-1>=NGHI else 'đạt'
+def muc(d,lech=None):
+    """d: (khoảng cách tới giọng mẫu gần nhất, điểm hụt của dãy âm[, điểm trung bình, điểm âm tệ nhất, máy nghe ra gì của mô hình nghe kĩ])"""
+    if d is None:return 'không kiểm được'
+    if d[0]>=XA:return 'đọc sai'
+    return 'nghi đọc sai' if (d[3]<=(LECH if lech is None else lech) if len(d)>2 else (d[0]-.45)/.1-d[1]-1>=NGHI) else 'đạt'
 # ---------- tìm từ tiếng Anh trong lời đọc ----------
 def loi_chuan(V,ma):
     """{slide: [(đoạn đưa cho AI đọc, câu mồi)]}, từ tiếng Anh nằm trong dấu nháy đơn"""
@@ -181,15 +216,19 @@ def kiem(G,LOI,may=None):
     T={i:tach(LOI[i]) for i in G if LOI.get(i)};W={w for A in T.values() for w,e,_ in A if e}
     if not W:return [],[]
     may=may or May();mau=Mau(may);khong=mau.du(W);o=[]
+    try:ki=MayKi()
+    except (Dung,OSError) as e:ki=None;print(f'  Không có mô hình nghe kĩ ({e}). Vẫn kiểm được, nhưng phần lớn từ chỉ sai một hai âm sẽ bị bỏ sót.')
     for i,A in sorted(T.items()):
         if not any(e for _,e,_ in A):continue
         g=G[i];x=moc_audio.giai_ma(g.mp3);dai=len(x)/16000
         B=[(t,a,b) for w,a,b in g.may for t in moc_audio.tach_tu(w)]
         for a,b,L in cho(A,B,dai):
             co=L=[q for q in L if A[q][0] not in khong]
-            K=cham(may,mau,x,a,b,[A[q][0] for q in co]) if co and b-a>.15 else [(A[q][0],a,b,None,0) for q in co]
+            K=cham(may,mau,x,a,b,[A[q][0] for q in co],ki) if co and b-a>.15 else [(A[q][0],a,b,None,0) for q in co]
             for q,(w,s,e,d,ng) in zip(co,K):
                 o.append(dict(slide=i,tu=w,giay=round(s,2),het=round(e,2),diem=d,nghieng=ng,muc=muc(d),doan=A[q][2]))
+    if ki and sum(k['muc']=='nghi đọc sai' for k in o)>max(3,NHIEU*len(o)):
+        for k in o:k['muc']=muc(k['diem'],LECH_CHAT)
     return o,khong
 def giong_nao(K):
     """giọng của cả bài: 'Anh-Mỹ', 'Anh-Anh' hoặc 'chưa rõ'"""
@@ -221,19 +260,19 @@ def bao(K,khong,G,LOI,f,ma=''):
         ch=[]
         for k in Q:
             n,t=ten_file(G[k['slide']],k['giay']);a=max(0,k['giay']-.35);r=subprocess.run(['ffmpeg','-v','error','-ss','%.2f'%a,'-t','%.2f'%min(6,k['het']-k['giay']+.7),'-i',G[k['slide']].mp3,'-ac','1','-b:a','64k','-f','mp3','-'],capture_output=True).stdout
-            d,moi=LOI[k['slide']][k['doan']];ch.append(f'<div class=c><b>Slide {k["slide"]}</b> {e(n)}, giây {t:.1f}<audio controls preload=none src="data:audio/mpeg;base64,{base64.b64encode(r).decode()}"></audio><details><summary>Đoạn lời cần tạo lại</summary>{"<p>"+e(moi)+"</p>" if moi else ""}<p>{e(d)}</p></details></div>')
+            d,moi=LOI[k['slide']][k['doan']];ch.append(f'<div class=c><b>Slide {k["slide"]}</b> {e(n)}, giây {t:.1f}{"" if not k["diem"] or len(k["diem"])<3 or not k["diem"][4] else ". Máy nghe ra: /"+e(re.sub("[0-9]","",k["diem"][4]))+"/"}<audio controls preload=none src="data:audio/mpeg;base64,{base64.b64encode(r).decode()}"></audio><details><summary>Đoạn lời cần tạo lại</summary>{"<p>"+e(moi)+"</p>" if moi else ""}<p>{e(d)}</p></details></div>')
         L.append(f'  {NOI[m]}: {w} ('+', '.join(f'slide {k["slide"]} giây {k["giay"]:.1f}' for k in Q)+')')
         H.append(f'<section class="{"do" if m=="đọc sai" else ""}"><h2>{e(w)} <i>{"/"+e(ipa(P[w][0]))+"/" if w in P else ""}</i></h2><p>{NOI[m]}. <a href="https://dictionary.cambridge.org/pronunciation/english/{w}" target=_blank rel=noopener>Nghe mẫu UK ở Cambridge</a></p>{"".join(ch)}</section>')
     ghi(f,f'''<!DOCTYPE html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Phát âm {e(ma)}</title><style>body{{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#222;background:#fff}}h1{{font-size:24px}}h2{{font-size:20px;margin:0}}h2 i{{font-weight:400;font-style:normal;color:#555}}section{{border:1px solid #ccc;border-left:6px solid #d99a00;border-radius:6px;padding:12px 16px;margin:14px 0}}section.do{{border-left-color:#c62828}}section p{{margin:4px 0 8px}}.c{{margin:8px 0}}audio{{display:block;height:36px;width:100%;max-width:360px;margin:4px 0}}details{{color:#444}}</style><h1>Từ tiếng Anh cần nghe lại {e(ma)}</h1><p>{e(L[0])}<br>{'<br>'.join(e(x) for x in L[1:1+(2 if khong else 1)])}</p>{"".join(H) or "<p>Không có chỗ nào phải nghe lại.</p>"}</html>''')
     return L
 def thu():
     """thử trên máy này: tạo giọng mẫu cho một từ mới, rồi chấm một bản đọc đúng và một bản đọc nhầm từ khác"""
-    may=May();mau=Mau(may);w='helicopter'
+    may=May();ki=MayKi();mau=Mau(may);w='helicopter'
     if mau.du([w,'oxygen']):raise Dung('không tạo được giọng mẫu')
     import sherpa_onnx as so
     d=NHA+'/'+DOC;t=so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(kokoro=so.OfflineTtsKokoroModelConfig(model=d+'/model.int8.onnx',voices=d+'/voices.bin',tokens=d+'/tokens.txt',lexicon=d+'/lexicon-gb-en.txt'),num_threads=2)))
     g=t.generate(w+'.',sid=24,speed=1.);a=np.array(g.samples,np.float32);k=len(a)*16000//g.sample_rate;x=np.interp(np.arange(k)*g.sample_rate/16000,np.arange(len(a)),a).astype(np.float32)
-    A,B=(muc(cham(may,mau,x,0,k/16000,[q])[0][3]) for q in(w,'oxygen'))
+    A,B=(muc(cham(may,mau,x,0,k/16000,[q],ki)[0][3]) for q in(w,'oxygen'))
     if (A,B)!=('đạt','đọc sai'):raise Dung(f'chấm chưa đúng: bản đọc đúng ra "{A}", bản đọc nhầm ra "{B}"')
     print('KIỂM PHÁT ÂM CHẠY ĐƯỢC TRÊN MÁY NÀY')
 def main(A):
