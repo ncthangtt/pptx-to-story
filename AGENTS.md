@@ -95,7 +95,7 @@ Cả hai vị trí đều nên soát PPT với lời giảng trước khi thu gi
    7. Đặt cạnh slide cùng loại trong template (mục tiêu, nội dung bài học, phần, nội dung, tổng kết): đầu mục, khung, biểu tượng, màu, mũi tên có giống không? Có thứ gì template không có không?
 
    Chỗ nào chưa đạt thì sửa kế hoạch và chạy lại. Không sửa được thì nói rõ slide nào còn xấu, xấu chỗ nào. **Không gửi bài với câu "đã kiểm" khi chưa mở ảnh.**
-9. Đọc `_KIEM_CHU.txt` và sửa các chỗ nhắc cho đúng. Đọc `_GIONG.txt`: dòng "đoán", "ước" và "XEM LẠI" cần người nghe lại. Muốn ép một khối hiện đúng cụm từ thì thêm `"moc"`.
+9. Đọc `_KIEM_CHU.txt` và sửa các chỗ nhắc cho đúng. Đọc `_GIONG.txt`: dòng "đoán", "ước" và "XEM LẠI" cần người nghe lại. Muốn ép một khối hiện đúng cụm từ thì thêm `"moc"`. Giọng có từ tiếng Anh thì lệnh dựng tự kiểm phát âm và ghi `<mã>_PHAT_AM.html`: báo người dùng các từ cần nghe lại, gửi kèm file đó (PHAT_AM.md).
 10. **Đối chiếu từng nhận xét của người duyệt trước khi giao.** Cuối lệnh dựng có mục "NHẬN XÉT CỦA NGƯỜI DUYỆT". Với từng cái, mở ảnh slide đó ra xem đã đúng yêu cầu chưa rồi điền `cach_xu_ly` trong `nhan_xet.json` ở thư mục đầu vào, ví dụ "đã bỏ nét đứt ở đồ thị 2" hoặc "chuyển thiết kế vẽ lại". Chưa làm thì không điền. `python3 nhan_xet.py <đầu vào>` in lại sổ. Còn `[CHƯA]` thì chưa giao bản chính; bản nháp thì nói rõ cái nào chưa xong, ai làm.
 11. Giao `.story`, gói SCORM, danh sách chỗ cần người xem. Bản nháp thì giao kèm `_CAN_THIET_KE.docx` để họ gửi thiết kế. Nhắc họ mở thử `.story` bằng Storyline, và chỉnh tay lúc nào cũng được.
 

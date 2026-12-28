@@ -1,6 +1,6 @@
 # Soạn lời đọc cho thiết kế tạo giọng
 
-Đầu ra là một file văn bản hai phần: **lời gốc** (lấy từ Ghi chú PPT, trống thì lấy `kich_ban.docx`) và **lời cho AI đọc** (đã viết ký hiệu, số, công thức thành chữ, chia đoạn, kèm câu mồi tiếng Anh). Công cụ không tạo giọng: người tự tạo và tự nghe.
+Đầu ra là một file văn bản hai phần: **lời gốc** (lấy từ Ghi chú PPT, trống thì lấy `kich_ban.docx`) và **lời cho AI đọc** (đã viết ký hiệu, số, công thức thành chữ, chia đoạn, kèm câu mồi tiếng Anh). Công cụ không tạo giọng: người tự tạo và tự nghe. **Bài có tiếng Anh thì thiết kế phải tạo giọng thủ công**, nghe kĩ từng từ tiếng Anh và chỉnh tới khi đúng; AI đừng nhận làm thay cả bài.
 
 ## Các bước
 
@@ -35,7 +35,16 @@ Từ tên riêng tiếng Việt bị báo nhầm là tiếng nước ngoài thì
 
 ## Dặn thiết kế
 
-- Chọn giọng Anh-Anh nếu công cụ có. Câu mồi chỉ nhắc AI chuyển sang tiếng Anh, không bảo đảm đúng giọng Anh-Anh, nên vẫn phải nghe các từ ở dòng "Nghe kỹ".
+- Giữ đúng giọng nhóm đã chốt, không tự đổi giọng. Câu mồi nhắc AI chuyển sang tiếng Anh, không bảo đảm từ nào cũng đúng.
+- **Tự nghe hết các từ ở dòng "Nghe kỹ".** Sau đó chạy `phat_am.py` (PHAT_AM.md) để máy chỉ thêm từ đáng nghi. Máy hỗ trợ, không thay việc nghe.
+- Từ đọc sai thì thử lần lượt:
+  1. Giữ câu mồi, tạo lại đoạn đó vài lần. AI tạo sinh nên mỗi lần đọc một khác, chọn lần đúng.
+  2. Viết từ đó theo âm trong ô tạo giọng, ví dụ `dioxide` viết "đaióksize". Đây là gợi ý để thử, chưa kiểm cách viết nào ăn với giọng nào: thử vài cách rồi nghe.
+- **Cách viết theo âm chỉ nằm trong ô tạo giọng.** Không sửa Ghi chú PPT hay kịch bản, vì phụ đề lấy từ đó. Muốn ghi lại để file Word có sẵn thì thêm `viet_am` vào đoạn trong `loi_doc.json`, còn `doc` giữ nguyên từ gốc:
+
+  ```json
+  {"moi": "Plants take in 'carbon dioxide'.", "doc": "Cây xanh hấp thụ 'carbon dioxide'.", "viet_am": {"dioxide": "đaióksize"}}
+  ```
 - **Cắt bỏ câu mồi trước khi giao file.** Còn sót thì học sinh nghe thấy, và công cụ dựng bài khớp sai lúc hiện chữ.
 - Lưu đúng tên ghi trên mỗi khung: `Slide5.mp3`, hoặc `Slide5_a.mp3`, `Slide5_b.mp3`. Không cần ghép các đoạn, công cụ dựng bài tự nối theo thứ tự chữ cái.
 

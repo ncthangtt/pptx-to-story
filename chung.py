@@ -52,6 +52,11 @@ def mon_cua(ma):
     return tim_mon(ma[:2],ma) or ''
 def ngoai_ppt(KH):
     return ' '.join(str(i) for i,s in enumerate(json.loads(doc(KH))['slide'],1) if s.get('ngoai_ppt')) if os.path.isfile(KH) else ''
+def kiem_phat_am(V,M,R):
+    """nghe các từ tiếng Anh trong giọng của bài. Chỉ báo, không bao giờ chặn việc dựng"""
+    if not any(os.path.isdir(f'{V}/{d}') for d in('giong','voice','audio','Giong','Voice','Audio')):return
+    print('[Phát âm] Kiểm từ tiếng Anh trong giọng đọc')
+    if chay('phat_am.py',V,M,R,loi=False)[0]:print('  CHƯA KIỂM ĐƯỢC PHÁT ÂM, bài vẫn dựng xong. Đọc lí do ở trên rồi chạy riêng phat_am.py')
 def kiem_goi(f):
     """mở file bằng thư viện đóng gói của .NET, thứ Storyline dùng"""
     ps=shutil.which('powershell') if WIN else next((x for x in(os.path.expanduser('~/.pwsh/pwsh'),shutil.which('pwsh')) if x and os.path.exists(x)),None)
