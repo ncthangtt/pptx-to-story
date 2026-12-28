@@ -54,7 +54,7 @@ def loi_giai(s,S,day,ve=None):
     if P and not vua:
         b=lop('Giai thich');b.r.set('modal','true')
         if h>480:s.warn.append(('CHẬT TRONG KHUNG GIẢI THÍCH',f'thiếu {h-480:.0f}px'))
-        b.mot(0,b.mo_nen(),False);khung(b,max(40,540-h));n=b.nut(470,552,610,592,'ĐÓNG');b.bam(n,'dong_lop',b);b.mot(0,n,False)
+        b.mot(0,b.mo_nen(),False);khung(b,max(40,540-h));n=b.nut(440,544,640,592,'ĐÓNG');b.bam(n,'dong_lop',b);b.mot(0,n,False)
     return a,b
 def o_dung(y,l,t,r,b,chu,bo=8):
     """ô đáp án đúng nền xanh, đè lên đúng chỗ học sinh làm"""
