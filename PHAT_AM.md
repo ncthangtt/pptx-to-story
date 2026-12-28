@@ -1,0 +1,42 @@
+# Kiểm phát âm tiếng Anh trong file giọng
+
+Máy nghe mọi từ tiếng Anh trong giọng đọc của bài, chỉ đưa ra chỗ đáng nghi. Người không phải nghe cả bài.
+
+```bash
+python3 phat_am.py <thư mục đầu vào> <mã bài>
+```
+
+Cần `ppt.pptx` và thư mục `giong/`. `lam.sh` và `sua.sh --bo-sung` tự chạy bước này khi bài có giọng. Bài không có từ tiếng Anh thì không tải gì, không báo gì.
+
+## Kết quả
+
+- Dòng tóm tắt: bao nhiêu lượt từ, máy cho qua bao nhiêu, còn mấy chỗ cần nghe.
+- `<mã>_PHAT_AM.html`: mỗi từ đáng nghi có số slide, giây, nút nghe đúng đoạn đó, link nghe mẫu UK ở Cambridge, và đoạn lời cần đưa lại vào công cụ tạo giọng.
+- Giọng của cả bài là Anh-Anh hay Anh-Mỹ. Ra **Anh-Mỹ** thì chọn lại giọng rồi tạo lại cả bài, đừng sửa từng từ.
+
+## Việc của AI
+
+1. Chạy lệnh, báo người dùng dòng tóm tắt và các từ cần nghe, gửi kèm file HTML.
+2. "Gần như chắc đọc sai": đề nghị thu lại luôn. "Có thể đọc sai": người dùng bấm nghe rồi quyết. **Đừng tự kết luận thay họ.**
+3. Từ thu lại thì thay file trong `giong/`, chạy lại lệnh.
+4. "Chữ lạ không có trong từ điển": thường là lỗi gõ trong lời, soát lại lời.
+5. Từ nào từ điển ghi khác Cambridge UK thì sửa trong `mon/phat_am.json` (cột đầu là Anh-Anh, sau là Anh-Mỹ và các cách đọc khác cũng chấp nhận).
+
+## Giới hạn, phải nói thật với người dùng
+
+Đo trên bài ghép thử: giọng máy đọc từ khoa học, đặt giữa câu tiếng Việt. **Chưa đo trên giọng thật của một bài thật**, và ngưỡng được chọn trên chính bộ thử này nên thực tế có thể kém hơn.
+
+| Trường hợp | Máy báo |
+|---|---|
+| Đọc hẳn theo kiểu tiếng Việt ("ô xi gien") | 34/34 lượt |
+| Chỉ sai một hai âm (oxygen đọc "g" cứng, laser đọc "la-zơ") | 4/32 lượt |
+| Đọc đúng mà bị báo nhầm | 26/410 lượt, khoảng 6% |
+| Cả bài giọng Anh hay giọng Mỹ | đúng cả 11 giọng thử (6 Anh, 5 Mỹ) |
+
+- **"Đạt" không có nghĩa là chuẩn từng âm.** Từ quan trọng, từ xuất hiện ở tiêu đề vẫn nên có người nghe.
+- Giọng Mỹ chỉ kết luận cho cả bài, cần ít nhất 8 lượt từ đạt. Một từ lẻ đọc kiểu Mỹ trong bài giọng Anh thì máy không báo.
+- Trọng âm sai không được kiểm riêng.
+
+## Máy tải gì
+
+Lần đầu gặp bài có tiếng Anh: mô hình nghe âm 33 MB. Gặp từ chưa có trong `mon/phat_am.json`: thêm giọng mẫu 132 MB để tự tạo mẫu cho từ đó, giữ lại cho bài sau. Tất cả nằm trong `~/.cache/pptx-to-story/phat-am`, chạy trên máy, không gửi giọng đi đâu. Thử trên máy: `python3 phat_am.py thu`.

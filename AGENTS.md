@@ -92,7 +92,7 @@ Cả hai vị trí đều nên soát PPT với lời giảng trước khi thu gi
    6. Bố cục có nói đúng quan hệ của các ý không? Chữ đậm, chữ màu có đúng từ khoá và cùng màu với các slide khác không?
 
    Chỗ nào chưa đạt thì sửa kế hoạch và chạy lại. Không sửa được thì nói rõ slide nào còn xấu, xấu chỗ nào. **Không gửi bài với câu "đã kiểm" khi chưa mở ảnh.**
-9. Đọc `_KIEM_CHU.txt` và sửa các chỗ nhắc cho đúng. Đọc `_GIONG.txt`: dòng "đoán", "ước" và "XEM LẠI" cần người nghe lại. Muốn ép một khối hiện đúng cụm từ thì thêm `"moc"`.
+9. Đọc `_KIEM_CHU.txt` và sửa các chỗ nhắc cho đúng. Đọc `_GIONG.txt`: dòng "đoán", "ước" và "XEM LẠI" cần người nghe lại. Muốn ép một khối hiện đúng cụm từ thì thêm `"moc"`. Giọng có từ tiếng Anh thì lệnh dựng tự kiểm phát âm và ghi `<mã>_PHAT_AM.html`: báo người dùng các từ cần nghe lại, gửi kèm file đó (PHAT_AM.md).
 10. Giao `.story`, gói SCORM, danh sách chỗ cần người xem. Bản nháp thì giao kèm `_CAN_THIET_KE.docx` để họ gửi thiết kế. Nhắc họ mở thử `.story` bằng Storyline, và chỉnh tay lúc nào cũng được.
 
 ## Đợt 2: thiết kế đã gửi ảnh và giọng

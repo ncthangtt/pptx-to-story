@@ -6,3 +6,4 @@ openpyxl
 fonttools
 numpy
 sherpa-onnx
+onnxruntime

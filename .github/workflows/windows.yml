@@ -45,6 +45,7 @@ jobs:
           Goi soat_noi_dung.py xem $vao
           Goi thiet_ke.py xem $vao SH10B01
           Goi MON=VL10 ve_hinh.py ve $ve
+          Goi phat_am.py thu
           Goi bat_dau
       - uses: actions/upload-artifact@v4
         if: always()

@@ -35,7 +35,7 @@ Từ tên riêng tiếng Việt bị báo nhầm là tiếng nước ngoài thì
 
 ## Dặn thiết kế
 
-- Chọn giọng Anh-Anh nếu công cụ có. Câu mồi chỉ nhắc AI chuyển sang tiếng Anh, không bảo đảm đúng giọng Anh-Anh, nên vẫn phải nghe các từ ở dòng "Nghe kỹ".
+- Chọn giọng Anh-Anh nếu công cụ có. Câu mồi chỉ nhắc AI chuyển sang tiếng Anh, không bảo đảm đúng giọng Anh-Anh, nên tạo giọng xong thì chạy `phat_am.py` (PHAT_AM.md) để máy lọc ra từ đáng nghi.
 - **Cắt bỏ câu mồi trước khi giao file.** Còn sót thì học sinh nghe thấy, và công cụ dựng bài khớp sai lúc hiện chữ.
 - Lưu đúng tên ghi trên mỗi khung: `Slide5.mp3`, hoặc `Slide5_a.mp3`, `Slide5_b.mp3`. Không cần ghép các đoạn, công cụ dựng bài tự nối theo thứ tự chữ cái.
 

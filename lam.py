@@ -44,6 +44,7 @@ def main(A):
         if os.path.isfile(a):chep(a,f'{R}/{M}{b}')
         elif os.path.isfile(f'{R}/{M}{b}'):os.remove(f'{R}/{M}{b}')
     ghi(f'{R}/{M}_KIEM_CHU.txt',CHU+''.join(x+'\n' for x in lan1.splitlines() if 'chưa có chú thích' in x))
+    kiem_phat_am(V,M,R)
     if NHAP:x='BẢN NHÁP (NHAP=1): có thể còn thiếu ảnh hoặc giọng, không dùng để nộp.';print(x);ghi(R+'/BAN_NHAP.txt',x+'\n')
     elif os.path.isfile(R+'/BAN_NHAP.txt'):os.remove(R+'/BAN_NHAP.txt')
     if os.path.isfile(KH):chay('can_thiet_ke.py',V,f'{R}/{M}_CAN_THIET_KE.docx',loi=False)

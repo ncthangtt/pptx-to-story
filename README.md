@@ -151,6 +151,7 @@ Môn hoặc lớp khác: [THEM_MON.md](THEM_MON.md).
 - Font Cambria Math của Microsoft không được kèm. Gói SCORM và ảnh xem trước hiện công thức bằng Cong Thuc, máy nào cũng giống nhau. File `.story` ghi Cambria Math, Storyline trên Windows có sẵn font này.
 - Tiếng đúng, sai trong `am/` do công cụ tự tạo, dùng tự do.
 - `cai_dat.sh` tải mô hình nghe tiếng Việt của dự án [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (zipformer-vi-int8-2025-04-20). Trang phát hành không ghi rõ giấy phép của mô hình; kho này không chép lại mô hình. Dùng cho việc kinh doanh thì nên hỏi lại.
+- `mon/phat_am.json` lấy phiên âm từ từ điển đi kèm Kokoro-82M (Apache 2.0), có sửa và thêm vài từ; `mon/phat_am.npz` là đặc trưng tính từ giọng đọc của Kokoro, không phải âm thanh. Mô hình nghe từng âm và Kokoro tải từ trang phát hành của sherpa-onnx (Apache 2.0) khi cần, không nằm trong kho.
 - Giọng trong `vi_du/bai_mau/giong/` là giọng máy, tạo bằng Piper với giọng vais1000 (dữ liệu VAIS-1000, CC BY 4.0).
 - Kho này chưa đặt giấy phép chung cho phần mã. Muốn dùng lại ngoài nhóm, hãy hỏi chủ kho.
 
