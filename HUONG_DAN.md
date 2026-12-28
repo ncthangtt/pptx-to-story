@@ -105,6 +105,17 @@ s.nhom(1.5,s.the(660,118,1020,400),s.anh('slide2_1.png',672,130,336,220,alt='Mô
 B.ghi(sys.argv[1],sys.argv[3] if len(sys.argv)>3 else None)
 ```
 
+Ba loại slide sau phải lấy đúng mẫu của môn, đừng tự vẽ bằng slide `noidung`:
+
+```python
+import kieu_mon
+s=B.slide('muctieu','Mục tiêu bài học');kieu_mon.danh_sach(s,'Mục tiêu bài học',['Ý một.','Ý hai.'],loai='muc_tieu')
+s=B.slide('noidungbai','Nội dung bài học');kieu_mon.danh_sach(s,'Nội dung bài học',['Mục một','Mục hai'],loai='noi_dung_bai')
+s=B.slide('phan','Phần I. Tên phần');kieu_mon.phan(s,'Phần I. Tên phần',[['1','Mục một'],['2','Mục hai']])
+```
+
+Lề trái phải của nội dung là `s.LE` và `1080-s.LE`: 60 px, riêng môn có mũi tên ở mép slide (Lí, Toán 4, 5) là 74 px.
+
 `nhom(giây, vật...)` và `mot(giây, vật)` là một khối hiện cùng lúc; có giọng thì giây được thay bằng lúc lời đọc nhắc tới, ép bằng `moc='cụm từ'`. Các lệnh vẽ và tham số có chú thích trong `dung.py`: `tb`, `the`, `nhan`, `anh`, `chu`, `bang`, `nut`, `lop`, `bam`, `trang_thai`.
 
 ## Các file

@@ -33,7 +33,7 @@ Trường `kieu` là một trong các loại:
 |---|---|---|
 | `bia` | Bìa | không cần gì thêm |
 | `muc_tieu` | Mục tiêu bài học | `tieu_de`, `y` |
-| `noi_dung_bai` | Nội dung bài học | `tieu_de`, `y` |
+| `noi_dung_bai` | Nội dung bài học | `tieu_de`, `y`: mỗi mục là chữ, hoặc `["Phần I", "tên phần"]` nếu PPT ghi rõ phần |
 | `phan` | Trang mở phần | `tieu_de`, `phu`, `y` (các mục con, thành thẻ nhỏ) |
 | `noi_dung` | Slide nội dung | `tieu_de`, `phu`, `bo_cuc`, `khoi`, `hang`, `tam`, `lop` |
 | `trac_nghiem` | Câu hỏi | `tieu_de`, `cau_hoi`, `dap_an`, `dung` |

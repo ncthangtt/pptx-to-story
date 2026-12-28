@@ -23,10 +23,25 @@ python3 bo_sua/scripts/doc_story.py T_SH11.story
 | `vo` | Slide lấy nền cho từng loại: `bia`, `muctieu`, `noidung`, `phan`. Giá trị là phần đuôi tên file: `slide5.xml` ghi `"5"`, `slide.xml` ghi `""`. Không có trang mở phần thì bỏ `phan` |
 | `bia` | Vị trí các ô chữ trên bìa, mỗi ô `[trái, trên, rộng, cao, cỡ chữ, giãn dòng]`. Hai ô là tên chương rồi tên bài; một ô thì công cụ dồn cả hai vào đó |
 | `bongden` | `[đuôi tên slide, đầu mã ảnh]` của nhân vật ở góc, lấy ở slide nội dung mà nhân vật đứng đúng chỗ thường thấy nhất trong template. Công cụ đặt nhân vật đúng chỗ, đúng cỡ đó, slide nào nội dung bị che thì bỏ. Không có nhân vật thì bỏ |
-| `logo` | `[loại vỏ, đầu mã ảnh, [trái, trên, phải, dưới]]` nếu logo là ảnh nằm trên slide chứ không nằm trong layout |
+| `vo_ten` | Tên slide trong template (biểu thức tìm kiếm, chữ thường) cho từng loại: `muctieu`, `noidungbai`, `phan`, `noidung`, `tongket`. Công cụ tìm theo tên trước vì mỗi bản template đánh số slide một khác, không thấy mới dùng số trong `vo` |
+| `mui_ten` | `true` nếu template chuyển trang bằng hai mũi tên đặt ngay trên slide |
+| `mau` | Kiểu đầu mục và cách bày slide Mục tiêu, Nội dung bài học, Phần của môn, xem mục dưới |
 | `player` | Tên file màu thanh điều khiển |
 
 Khung slide là 1080 x 608. Công cụ hiện chỉ dựng cho cỡ này.
+
+### Khai `mau` cho đúng template
+
+Mỗi môn bày một kiểu, đừng chép kiểu của môn khác sang. Trước khi khai, mở ảnh nhỏ `R....jpg` của từng slide trong template (nằm trong `story/media`, tên ghi ở `story/slides/_rels`): đó là ảnh do chính Storyline chụp, màu đáng tin nhất. Template không có thứ gì thì **không tự vẽ thêm**.
+
+| Khoá | Ý nghĩa |
+|---|---|
+| `dau_muc.kieu` | `chu`: chỉ có chữ. `gach`: có gạch dọc trước chữ. `so_gach`: số 01, gạch dọc, chữ. `the`: chữ nằm trong thẻ màu, `so` là `tron` hoặc `o` nếu số đứng riêng |
+| `tong_ket` | `giua`: chữ "Tổng kết" căn giữa. `san`: chữ có sẵn trong nền |
+| `muc_tieu`, `noi_dung_bai` | `tieu_de`: ảnh chữ (`anh`, `o`), chữ có sẵn trong nền (`san`), băng màu (`bang`) hoặc vị trí chữ (`giua`). `khung`: khung chung. `hang`: khung từng dòng, `hang.dau` là ô đầu dòng: `anh`, `so` hoặc `nhan`. `cot` và `the_cot`: tới bao nhiêu mục thì xếp thành cột |
+| `phan` | `khung`, `nhan` (viên nền sau chữ PHẦN) hoặc `so_tron`, cỡ và màu hai dòng chữ, `muc`: các mục nhỏ bên dưới |
+
+Môn không khai `mau` thì đầu mục chỉ có chữ, danh sách và trang Phần dùng khung chung.
 
 3. Dựng thử bằng bài mẫu rồi xem ảnh:
 

@@ -32,7 +32,7 @@ class Story:
         for n in s.z.namelist():
             if re.fullmatch(r'story/slideLayouts/[^/]+\.xml',n):
                 r=s.x(n);s.lay[r.get('internalG')]=r
-        s.sch=dict(dk1='000000',lt1='FFFFFF',dk2='1F497D',lt2='EEECE1',accent1='4F81BD',accent2='C0504D',accent3='9BBB59',accent4='8064A2',accent5='4BACC6',accent6='F79646')
+        s.sch=dict(dk1='000000',lt1='FFFFFF',dk2='1F497D',lt2='EEECE1',accent1='4F81BD',accent2='C0504D',accent3='9BBB59',accent4='8064A2',accent5='4BACC6',accent6='F79646',custom1='277FCD',custom2='00E4EE',incorrect='800000')          # ba màu cuối đo từ ảnh nhỏ do Storyline chụp, dùng khi template không khai
         s.goc=dict(s.sch)
     def x(s,n):return etree.fromstring(s.z.read(n).lstrip(b'\xef\xbb\xbf'),etree.XMLParser(huge_tree=True))
     def dem(s,w,ok=True):(s.tk if ok else s.cb)[w]+=1
@@ -361,7 +361,7 @@ class Story:
             LP.append(dict(id=s.ma(l.get('g')),n=l.get('name'),o=lo,snd=ls_,dur=round(max(e,float(l.find('tmProps').get('min') or 0),250)),modal=l.get('modal')=='true',mot=l.get('stop')=='true',tat=l.get('hideEnd')=='true',dung=l.get('pause')=='true',moi=l.get('resetMode')!='n',t=[t for t in T if t],**({'nen':b} if b else {})))
         tr=r.find('trans')
         if tr is not None and [c for c in tr if c.tag!='none']:s.dem('hiệu ứng chuyển slide',False)
-        T=[s.trig(t,i) for t in r.findall('trigLst/trig')];T=[t for t in T if t];nv=r.find('navData')
+        T=[s.trig(t,i) for t in r.findall('trigLst/trig')];T=[t for t in T if t];nv=r.find('navData');nv={} if nv is None else nv
         g={k:next((t['to'] for t in T if t['a']=='jumpToSlide' and (t.get('nav')==v or t['ev']==w)),None) for k,v,w in(('prev','Previous','OnPreviousButtonClick'),('next','Next','OnNextButtonClick'))}
         S=dict(n=r.get('name'),nen=nen or '#fff',o=O,snd=sounds,dur=round(max(end,1000)),prev=g['prev'] if nv.get('prev')=='true' else None,next=g['next'] if nv.get('next')=='true' else None,menu=nv.get('menu')=='true',seek=nv.get('seek')=='true',t=[t for t in T if t['ev'] in('OnStart','OnEnd','OnTimelineEvent','OnStateChange') and t.get('nav') not in('Previous','Next')])
         if LP:S['lop']=LP
