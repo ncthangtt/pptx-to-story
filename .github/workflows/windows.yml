@@ -37,7 +37,7 @@ jobs:
             $ma = $LASTEXITCODE; $cuoi = ($d | Select-Object -Last 45) -join '%0A'
             if ($ma) { Write-Output "::error title=$($args -join " ") mã ${ma}::$cuoi"; exit 1 } else { Write-Output "::notice title=$($args -join " ") xong::$(($d | Select-Object -Last 6) -join '%0A')" } }
           Goi bat_dau
-          Goi thu_may.py "$ra\"
+          Goi thu_may.py "$ra\" bo_cuc
           Goi sua.sh "$ra\SH99B01.story" $ra2 --khop
           $vao = "$env:RUNNER_TEMP\Bài giảng\đầu vào"; $ve = "$env:RUNNER_TEMP\Bài giảng\vẽ"; Copy-Item "$kho\vi_du\hinh_ve\VL10" $ve -Recurse
           Goi vi_du/tao_bai_mau.py $vao SH10

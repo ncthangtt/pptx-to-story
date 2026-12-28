@@ -17,6 +17,8 @@ python3 bo_sua/scripts/doc_story.py T_SH11.story
 | `cong_thuc` | Font công thức, nếu môn có quy định |
 | `mau_dau`, `mau_phu` | Màu tiêu đề, màu đề mục con (có dấu `#`) |
 | `nhan`, `vien`, `nhat`, `bong`, `the` | Màu nhãn, viền, nền nhạt, bóng, nền thẻ (không có `#`) |
+| `nhan2` | Màu nhấn thứ hai, cho vế đối lập khi so sánh. Phải đủ tối để chữ trắng đọc được. Không ghi thì là cam đậm |
+| `phan_khung` | `[trái, trên, phải, dưới]`: khung có sẵn trong nền của trang mở phần, chữ đặt vào đó. Nền không có khung thì bỏ qua |
 | `nhan_manh` | Màu chữ nhấn `~...~` |
 | `vo` | Slide lấy nền cho từng loại: `bia`, `muctieu`, `noidung`, `phan`. Giá trị là phần đuôi tên file: `slide5.xml` ghi `"5"`, `slide.xml` ghi `""`. Không có trang mở phần thì bỏ `phan` |
 | `bia` | Vị trí các ô chữ trên bìa, mỗi ô `[trái, trên, rộng, cao, cỡ chữ, giãn dòng]`. Hai ô là tên chương rồi tên bài; một ô thì công cụ dồn cả hai vào đó |

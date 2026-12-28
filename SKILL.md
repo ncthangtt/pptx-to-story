@@ -21,7 +21,7 @@ Trên Windows thì đừng gọi thẳng `bash`: làm theo phần đầu của `
 
 Người dùng chưa nói rõ thì câu đầu tiên là: "Bạn làm học liệu hay thiết kế?"
 
-- **Học liệu** (dàn file `.story`): đọc hết `AGENTS.md`, làm đúng từng bước. Sửa kế hoạch và phân cấp slide thì đọc `KE_HOACH.md`. Sửa một file `.story` có sẵn thì đọc `HUONG_DAN.md`. Đừng đề nghị vẽ ảnh hộ, đó là việc của thiết kế.
+- **Học liệu** (dàn file `.story`): đọc hết `AGENTS.md`, làm đúng từng bước. Sửa kế hoạch thì đọc `KE_HOACH.md`, chọn bố cục từng slide và màu chữ thì đọc `BO_CUC.md`. Sửa một file `.story` có sẵn thì đọc `HUONG_DAN.md`. Đừng đề nghị vẽ ảnh hộ, đó là việc của thiết kế.
 - **Thiết kế** (vẽ hình bằng code, tìm ảnh thật, lời đọc): đọc `THIET_KE.md`, vẽ thì đọc `VE_HINH.md`. Không cần template, không dựng `.story`.
 - Cả hai: soát PPT với lời giảng trước khi thu giọng, theo `SOAT_NOI_DUNG.md`.
 

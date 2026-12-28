@@ -111,6 +111,7 @@ Thử nhanh: `python3 vi_du/tao_bai_mau.py /tmp/thu SH10`, chép template Sinh 1
 - Tạo nháp từ PPT: chữ, ảnh, bảng về đúng slide; ghép ảnh thiết kế gửi vào chỗ của nó; sửa lỗi gõ thường gặp.
 - Tự rà file đầu vào, liệt kê điều cần hỏi trước khi dựng.
 - Lấy đúng vài trang SGK Kết nối tri thức của bài để đối chiếu kiến thức, hình và chú thích.
+- 14 bố cục mẫu chọn theo nội dung (so sánh, ma trận, các bước, trước và sau, dòng thời gian, ảnh chính, ví dụ có lời giải...), xem [BO_CUC.md](BO_CUC.md). Khái niệm xuyên suốt cùng một màu trong cả bài.
 - Phân cấp slide: ý chính, ý nhánh có đường nối, khung công thức chính, kết luận, sơ đồ tổng kết.
 - Vẽ bằng code đồ thị, mạch điện, thấu kính, phân tử, biểu đồ, sơ đồ, hình ghép (Lí, Hoá, Sinh, Địa), kèm trang để người duyệt so với hình SGK.
 - So nền, bố cục mẫu, bảng màu với template, khác là dừng.
@@ -135,7 +136,7 @@ Môn hoặc lớp khác: [THEM_MON.md](THEM_MON.md).
 
 ## Chưa làm được
 
-- Kế hoạch do máy tạo từ PPT chỉ đúng nội dung, **chưa phân cấp**. AI hoặc bạn phải ghi ý chính, ý nhánh vào kế hoạch thì slide mới đẹp. PPT vẽ bảng, sơ đồ bằng ô chữ rời thì phải viết lại thành bảng trong kế hoạch.
+- Kế hoạch do máy tạo từ PPT chỉ đúng nội dung; bố cục mẫu máy chỉ đoán được ở một số slide, **còn lại chưa phân cấp**. AI hoặc bạn phải ghi ý chính, ý nhánh vào kế hoạch thì slide mới đẹp. PPT vẽ bảng, sơ đồ bằng ô chữ rời thì phải viết lại thành bảng trong kế hoạch.
 - Hình vẽ tô ảnh trong PPT (Canva hay xuất kiểu này, có khi là cả một câu chữ) không tự đưa vào bài. Công cụ trích ra thư mục `can_xem/` và báo; bạn mở ra, là chữ thì gõ lại.
 - Bảng hiện cả bảng một lần, không hiện từng hàng theo lời đọc. Muốn hiện dần thì tách thành nhiều khối.
 - Biểu đồ và SmartArt trong PPT: công cụ báo, bạn chụp thành ảnh.

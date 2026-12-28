@@ -94,7 +94,7 @@ def _hop(s,l,t,r,b,spans,mau,align='Center'):
     e=reid(copy.deepcopy(s.KH['textBox']));d=etree.fromstring(doc(['x'],fam=spans[0][1],pt=spans[0][2],color=mau,align=align,ls=20));B=next(d.iter('Block'));g=next(d.iter('Span'));B.remove(g)
     for t_,f,pt,dam,ng,el,nh in spans:
         q=copy.deepcopy(g);q.set('Text',t_);z=q.find('Style')
-        for k,v in dict(FontFamily=f,FontSize=f'{pt*K:.6f}',FontIsBold=str(bool(dam)),FontIsItalic=str(bool(ng)),Elevation=el,ForegroundColor=NHAN if nh else mau,LinkColor=NHAN if nh else mau).items():
+        for k,v in dict(FontFamily=f,FontSize=f'{pt*K:.6f}',FontIsBold=str(bool(dam)),FontIsItalic=str(bool(ng)),Elevation=el,ForegroundColor=mau_chu(nh,mau),LinkColor=mau_chu(nh,mau)).items():
             if k in z.attrib:z.set(k,v)
         B.append(q)
     if align=='Center':du=max(4,.05*(r-l));l-=du;r+=du          # chừa thêm hai bên: Storyline đo rộng hơn chút là tự ngắt dòng. Hộp trong suốt, chữ canh giữa nên không xê dịch
