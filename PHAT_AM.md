@@ -24,7 +24,7 @@ Cần `ppt.pptx` và thư mục `giong/`. `lam.sh` và `sua.sh --bo-sung` tự c
 
 ## Giới hạn, phải nói thật với người dùng
 
-Đo trên bài ghép thử: giọng máy đọc từ khoa học, đặt giữa câu tiếng Việt. **Chưa đo trên giọng thật của một bài thật**, và ngưỡng được chọn trên chính bộ thử này nên thực tế có thể kém hơn.
+Đo trên bài ghép thử: giọng máy đọc từ khoa học, đặt giữa câu tiếng Việt. Ngưỡng được chọn trên chính bộ thử này nên thực tế có thể kém hơn.
 
 | Trường hợp | Máy báo |
 |---|---|
@@ -33,6 +33,12 @@ Cần `ppt.pptx` và thư mục `giong/`. `lam.sh` và `sua.sh --bo-sung` tự c
 | Đọc đúng mà bị báo nhầm, giọng rõ (Kokoro) | 5/136 lượt, khoảng 4% |
 | Đọc đúng mà bị báo nhầm, giọng kém rõ (Piper) | 38/170 lượt, khoảng 22% |
 | Cả bài giọng Anh hay giọng Mỹ | đúng cả 11 giọng thử (6 Anh, 5 Mỹ) |
+
+Thử thêm một đoạn Hoá ngắn bằng giọng ElevenLabs đọc tiếng Việt (28/12/2026, ngưỡng giữ nguyên):
+
+- 27 lượt từ viết đúng tiếng Anh, có câu mồi: máy cho qua 22, đưa ra 5 từ để nghe lại. Chưa có người nghe để biết 5 từ này sai thật hay báo nhầm.
+- 12 lượt từ cố ý viết kiểu Việt ("ô xi gien"): máy báo 11, lọt "clo rin".
+- Kết luận cả đoạn là giọng Anh-Mỹ. Câu mồi và nhãn `[British accent]` đều không đổi được, nên phải chọn giọng Anh-Anh ngay từ đầu.
 
 - **"Đạt" không có nghĩa là chuẩn từng âm.** Từ quan trọng, từ xuất hiện ở tiêu đề vẫn nên có người nghe.
 - Giọng Mỹ chỉ kết luận cho cả bài, cần ít nhất 8 lượt từ đạt. Một từ lẻ đọc kiểu Mỹ trong bài giọng Anh thì máy không báo.
