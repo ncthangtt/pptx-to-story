@@ -85,7 +85,7 @@ def dap_an(S):
 def bai_tap(s,S,t,phan_hoi):
     """phan_hoi(tên lớp, tiêu đề, chữ, màu, chữ nút, âm) tạo lớp phản hồi, dùng chung với trắc nghiệm"""
     M=s.M;k=S['kieu'];s.giu_bai=True;f,pt=M['than'];px=pt*PX;so=len(s.B.SL)+1 if s not in s.B.SL else s.B.SL.index(s)+1;ma=f'B{so}'
-    CH=S['cau_hoi'] if isinstance(S['cau_hoi'],list) else [S['cau_hoi']];hq=max(s.cao(CH,912)+22,54);s.nhom(.5,s.the(60,t,1020,t+hq,M['nhat']),s.tb(84,t,912,CH,h=hq,va='m'));y0=t+hq+14;day=536;tren=s.den[1]-8-y0 if s.den else 0;MEP=(min(1020,s.den[0]-12),1020) if s.den else (1020,)      # tren: chỗ phía trên nhân vật; MEP: các mép phải thử lần lượt, mép trái lùi vào đúng bấy nhiêu để bài nằm giữa. Chật quá thì trải hết bề ngang, nhân vật bị che sẽ tự bỏ
+    CH=S['cau_hoi'] if isinstance(S['cau_hoi'],list) else [S['cau_hoi']];LE=s.LE;RE=1080-LE;W_=RE-LE-48;hq=max(s.cao(CH,W_)+22,54);s.nhom(.5,s.the(LE,t,RE,t+hq,M['nhat']),s.tb(LE+24,t,W_,CH,h=hq,va='m'));y0=t+hq+14;day=536;tren=s.den[1]-8-y0 if s.den else 0;MEP=(min(RE,s.den[0]-12),RE) if s.den else (RE,)      # tren: chỗ phía trên nhân vật; MEP: các mép phải thử lần lượt, mép trái lùi vào đúng bấy nhiêu để bài nằm giữa. Chật quá thì trải hết bề ngang, nhân vật bị che sẽ tự bỏ
     X=[];giay=1.5                       # X: mỗi phần tử một việc phải làm: dict(o=ô đổi màu, bien, dung=[giá trị đúng], trong=giá trị khi chưa làm)
     MAU=dict(Dung=('E3F8E0','2E9E44',2.5),Sai=('FFE3E1','D64545',2.5));V0=dict(nen='FFFFFF',vien=M['nhan'],net=1.5,bo=8,bong=False)
     b=s.nut(540-100,548,540+100,592,'Kiểm tra');v=(M['nhan'],M['nhan'],0);s.trang_thai(b,Lan2=v,Rong=v,Rong2=v,Xong=('C9CED6','C9CED6',0));cho=[]
@@ -100,9 +100,9 @@ def bai_tap(s,S,t,phan_hoi):
         for R in MEP:
             day=536
             if kho:cot=max(1,min(len(kho),int((2*R-1080-32+14)//(w-8+14))));hang=-(-len(kho)//cot);hk=hang*38+(hang-1)*10+24;day-=hk+12
-            co=day-y0;R_=1020;cao,ve,bao=cong_thuc.dan(s,P,912,f,pt,cho=cho,gian=12)
+            co=day-y0;R_=RE;cao,ve,bao=cong_thuc.dan(s,P,W_,f,pt,cho=cho,gian=12)
             if cao+30<=min(co,tren):co=min(co,tren)                  # đủ chỗ phía trên nhân vật thì khung trải hết bề ngang
-            elif R<1020:R_=R;cao,ve,bao=cong_thuc.dan(s,P,2*R-1128,f,pt,cho=cho,gian=12)
+            elif R<RE:R_=R;cao,ve,bao=cong_thuc.dan(s,P,2*R-1128,f,pt,cho=cho,gian=12)
             if cao+24<=co:break
         L=1080-R;L_=1080-R_
         s.warn+=bao
@@ -145,7 +145,7 @@ def bai_tap(s,S,t,phan_hoi):
         s.keo([(e,Z[nh[x]-1]) for e,x in zip(KT,kho)],'free',False)
     else:
         Y=S['y']
-        for R,d_ in([(1020,min(day,y0+tren))] if s.den else [])+[(r,day) for r in MEP]:
+        for R,d_ in([(RE,min(day,y0+tren))] if s.den else [])+[(r,day) for r in MEP]:
             L=1080-R;w=R-L-2*84-24;H=[max(s.cao(f'{i}. {a}',w-40)+20,48) for i,(a,_) in enumerate(Y,1)]
             if sum(H)+8*len(Y)<=d_-y0:day=d_;break
         ho=min(16,(day-y0-sum(H))/max(1,len(Y)));y=y0

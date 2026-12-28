@@ -55,7 +55,7 @@ Cả hai vị trí đều nên soát PPT với lời giảng trước khi thu gi
 - **Dựng nháp trước, không ngồi chờ.** Thiếu ảnh hoặc giọng vẫn dựng ngay bản nháp. Trong lúc đó thiết kế làm ảnh và giọng.
 - **Học liệu không làm ảnh.** Đừng đề nghị vẽ hộ. Ảnh thiếu để ô xám và ghi vào danh sách cho thiết kế. Chỉ vẽ (VE_HINH.md) khi chính họ yêu cầu.
 - **Sau lần dựng đầu, file `.story` là bản gốc.** Mọi lần sửa sau làm thẳng trên file `.story` đang có, vì người dùng có thể đã chỉnh tay trong Storyline. Không dựng lại từ kế hoạch, trừ khi họ yêu cầu làm lại cả bài và biết là mất phần chỉnh tay.
-- **Thiếu template hoặc setting player** thì nói đúng tên file đang thiếu, ví dụ "Template Sinh học 10" và "Setting Player Xanh lá", nhờ người dùng tải ở sheet tài liệu của đơn vị, mục TEMPLATE và SETTING PLAYER, chọn bản có ngày cập nhật mới nhất.
+- **Thiếu template hoặc setting player** thì nói đúng tên file đang thiếu, ví dụ "Template Sinh học 10" và "Setting Player Xanh lá", nhờ người dùng tải ở sheet tài liệu của đơn vị, mục TEMPLATE và SETTING PLAYER, chọn bản có ngày cập nhật mới nhất. Lệnh dựng in `TEMPLATE KHÁC BẢN CHÍNH THỨC` thì file đang dùng có thể là bản cũ, báo người dùng tải lại.
 - **Công cụ không tạo giọng, không dùng AI tạo ảnh.**
 - **Bước 8 cần xem được ảnh.** Model không mở được ảnh thì nói thẳng với người dùng và nhờ họ xem `xem_truoc/`, đừng báo là đã kiểm.
 - Trên Linux, `cai_dat.sh` có thể hỏi mật khẩu Linux. Để người dùng tự gõ trong terminal, đừng hỏi mật khẩu trong khung chat.
@@ -84,13 +84,15 @@ Cả hai vị trí đều nên soát PPT với lời giảng trước khi thu gi
    - Lời lấy ở phần Ghi chú của PPT, trống thì lấy kịch bản. Ghi chú viết kiểu phiên âm ("đen ta v", "v tê") thì phụ đề hiện đúng như vậy: chép lời slide đó sang `loi_thoai`, viết lại kí hiệu cho đúng (Δv, vt), giữ nguyên câu chữ khác.
    - **Đối chiếu SGK**: lấy đúng vài trang của bài bằng `python3 tai_sgk.py <môn lớp> <trang> <đầu vào>` (VE_HINH.md, mục Lấy SGK), không vào được trang thì nhờ người dùng tải hoặc chụp. Mở từng trang ra đọc, so kiến thức, thuật ngữ, kí hiệu, công thức, số liệu; so từng ảnh minh hoạ và chú thích trên slide với hình tương ứng trong sách; học cách sách dẫn dắt và nhấn ý chính. Chỗ lệch thì ghi lại và báo người dùng, không tự sửa nội dung PPT. Không chép nguyên hình, nguyên đoạn.
 7. **Dựng.** Đủ ảnh và giọng thì chạy lại lệnh ở bước 5. Còn thiếu thì thêm `NHAP=1` trước lệnh: ảnh thiếu thành ô xám, slide thiếu giọng thì im lặng. Bản nháp vẫn phải sửa hết các chỗ công cụ báo chữ tràn, slide chật, vì sau này không dựng lại nữa. Kết quả có `<mã>_CAN_THIET_KE.docx`: từng ảnh, từng giọng còn thiếu theo đúng số slide của PPT, vị trí trên slide, lời đọc chép nguyên văn. **Mở ra so với PPT** trước khi gửi; sai chỗ nào thì sửa kế hoạch, đừng sửa tay trong danh sách.
-8. **Mở từng ảnh trong `xem_truoc/` ra xem**, cả `lop_*.png`. Bộ kiểm không thấy được bố cục xấu. Với mỗi slide, trả lời sáu câu:
+8. **Mở từng ảnh trong `xem_truoc/` ra xem**, cả `lop_*.png`. Bộ kiểm không thấy được bố cục xấu. Với mỗi slide, trả lời bảy câu:
    1. Liếc hai giây có thấy ngay ý chính không?
    2. Có khối nào trống hoác, hoặc chữ dồn cục, dính nhau không?
    3. Ảnh có rõ, đúng nội dung, che chữ không?
    4. Chữ có đủ và đúng như PPT không?
    5. Công thức đúng font, đúng chỉ số trên dưới không?
    6. Bố cục có nói đúng quan hệ của các ý không? Chữ đậm, chữ màu có đúng từ khoá và cùng màu với các slide khác không?
+
+   7. Đặt cạnh slide cùng loại trong template (mục tiêu, nội dung bài học, phần, nội dung, tổng kết): đầu mục, khung, biểu tượng, màu, mũi tên có giống không? Có thứ gì template không có không?
 
    Chỗ nào chưa đạt thì sửa kế hoạch và chạy lại. Không sửa được thì nói rõ slide nào còn xấu, xấu chỗ nào. **Không gửi bài với câu "đã kiểm" khi chưa mở ảnh.**
 9. Đọc `_KIEM_CHU.txt` và sửa các chỗ nhắc cho đúng. Đọc `_GIONG.txt`: dòng "đoán", "ước" và "XEM LẠI" cần người nghe lại. Muốn ép một khối hiện đúng cụm từ thì thêm `"moc"`. Giọng có từ tiếng Anh thì lệnh dựng tự kiểm phát âm và ghi `<mã>_PHAT_AM.html`: báo người dùng các từ cần nghe lại, gửi kèm file đó (PHAT_AM.md).
@@ -146,7 +148,7 @@ python3 bai_hoc.py ghi VL "Công thức chính để khung đậm riêng, không
 
 - Số slide và nội dung theo PPT, **giữ nguyên chữ, không rút gọn**, chỉ đổi cách bày. Kịch bản lệch PPT thì theo PPT và báo lại. Người duyệt ghi nhận xét (comment) trên PPT bảo sửa chữ thì sửa theo nhận xét và báo lại. Không tự thêm slide; câu trắc nghiệm ngoài PPT chỉ thêm khi người dùng đồng ý, và phải ghi `"ngoai_ppt": true`.
 - Đúng font và cỡ chữ đã khai cho môn trong `mon/mon.json`, kể cả font công thức. Không tự thu nhỏ. Chật thì tách khối, rút ảnh, hoặc hỏi.
-- Không đổi nền, màu, bố cục của template.
+- Không đổi nền, màu, bố cục của template. Đầu mục, Mục tiêu, Nội dung bài học, Phần của mỗi môn một kiểu, công cụ tự lấy đúng kiểu; đừng tự vẽ thêm gạch, khung, số mà template môn đó không có.
 - Không tự thêm dòng nguồn ảnh lên slide, không cắt mất dòng nguồn có sẵn trong ảnh.
 - Không tự đoán đáp án đúng khi kịch bản không ghi. Hỏi.
 - PPT có bài điền, nối, kéo thả, phân loại, đúng sai thì đổi `kieu` cho đúng dạng (KE_HOACH.md), đừng để thành ảnh hay chữ thường. Dạng nào công cụ chưa có thì báo người dùng, đừng tự chế cấu trúc `.story`.

@@ -1,70 +1,35 @@
 {
  "HH10": {
   "ten": "Hoá học 10",
-  "dau": [
-   "League Spartan",
-   24
-  ],
-  "than": [
-   "Arial",
-   20
-  ],
-  "chu": [
-   "Arial",
-   16
-  ],
+  "dau": ["League Spartan", 24],
+  "than": ["Arial", 20],
+  "chu": ["Arial", 16],
   "player": "player_xanhduong.xml",
-  "mau_dau": "custom2,0a",
+  "mau_dau": "custom2,09",
   "mau_phu": "#006F79",
   "nhan": "0B8C93",
   "nhan2": "B4530A",
   "vien": "8FD9C9",
-  "vo": {
-   "bia": "",
-   "muctieu": "2",
-   "noidung": "5",
-   "phan": "4"
-  },
-  "bia": [
-   [
-    242,
-    224,
-    593,
-    48,
-    24,
-    20
-   ],
-   [
-    318,
-    276,
-    441,
-    97,
-    24,
-    25
-   ]
-  ],
-  "bongden": [
-   "5",
-   "6fe117a6"
-  ],
+  "vo": {"bia": "", "muctieu": "2", "noidung": "5", "phan": "4"},
+  "bia": [[242, 224, 593, 48, 24, 20], [318, 276, 441, 97, 24, 25]],
+  "bongden": ["5", "6fe117a6"],
   "nhat": "D3F7EB",
   "bong": "6FA79B",
-  "nhan_manh": "#C2410C"
+  "nhan_manh": "#C2410C",
+  "vo_ten": {"muctieu": "mục tiêu|kiến thức cần nhớ", "noidungbai": "nội dung bài học", "phan": "phần\\b"},
+  "mau": {
+   "dau_muc": {"kieu": "so_gach", "so": true, "x": 72, "x_so": 113, "gach": [96, 102], "cao": 47, "nen": "0B8C93"},
+   "tong_ket": "giua",
+   "muc_tieu": {"tieu_de": {"giua": 30, "trai": 54}, "hang_t": 14, "hang": {"l": 54, "r": 1026, "nen_l": 94, "nen": "F3FFED", "bo": 5, "cao": 72, "ho": 12, "dau": {"kieu": "anh", "anh": "e5c5c7f9", "co": 48, "l": 54, "r": 120, "hinh": "goc_cheo", "lat": true, "nen": "ACF2DA"}, "chu": [136, 1004]}},
+   "noi_dung_bai": {"tieu_de": {"giua": 80}, "hang_t": 30, "hang": {"l": 212, "r": 868, "nen_l": 322, "nen": "F3FFED", "bo": 4, "cao": 56, "ho": 38, "dau": {"kieu": "nhan", "hinh": "goc_cheo", "lat": true, "l": 212, "r": 338, "nen": "ACF2DA", "mau_chu": "dk1,00"}, "chu": [358, 850]}},
+   "phan": {"khung": {"o": [131, 949], "t": 84, "cao": 443, "nen": "FFFFFF", "vien": "B1E7E1", "net": 3, "bo": 27}, "pt": [36, 32], "mau1": "custom2,09", "mau2": "custom2,09", "muc": {"w": 596, "tron": {"nen": "FFFFFF", "vien": "B1E7E1", "net": 1, "mau_chu": "custom2,09"}}}
+  }
  },
  "VL10": {
   "ten": "Vật lí 10",
-  "dau": [
-   "League Spartan",
-   24
-  ],
-  "than": [
-   "Arial",
-   20
-  ],
-  "chu": [
-   "Mulish",
-   16
-  ],
+  "dau": ["League Spartan", 24],
+  "than": ["Arial", 20],
+  "chu": ["Mulish", 16],
   "cong_thuc": "Cambria Math",
   "cong_thuc_dung": true,
   "player": "player_xanhduong.xml",
@@ -73,116 +38,53 @@
   "nhan": "2468C8",
   "nhan2": "B4530A",
   "vien": "A9C9F2",
-  "vo": {
-   "bia": "",
-   "muctieu": "4",
-   "noidung": "4",
-   "phan": "3"
-  },
-  "bia": [
-   [
-    250,
-    222,
-    580,
-    48,
-    24,
-    20
-   ],
-   [
-    240,
-    290,
-    600,
-    84,
-    24,
-    24
-   ]
-  ],
-  "bongden": [
-   "4",
-   "6fe117"
-  ],
+  "vo": {"bia": "", "muctieu": "4", "noidung": "4", "phan": "3"},
+  "bia": [[250, 222, 580, 48, 24, 20], [240, 290, 600, 84, 24, 24]],
+  "bongden": ["4", "6fe117"],
   "nhat": "DCEBFF",
   "bong": "6C8FC0",
-  "logo": [
-   "noidung",
-   "33150475",
-   [
-    0,
-    552.35,
-    54.63,
-    600.03
-   ]
-  ]
+  "vo_ten": {"muctieu": "mục tiêu|kiến thức cần nhớ", "noidungbai": "nội dung bài học", "phan": "phần\\b", "noidung": "nội dung$"},
+  "mau": {
+   "dau_muc": {"kieu": "chu", "x": 74},
+   "muc_tieu": {"tieu_de": {"anh": "f7bf174a", "o": [293, 26, 787, 116]}, "hang_t": 30, "hang": {"l": 125, "r": 955, "nen": "FFFFFF", "bo": 12, "cao": 76, "dau": {"kieu": "anh", "anh": "6edd1403", "co": 48, "l": 132, "r": 196}, "chu": [208, 935]}},
+   "noi_dung_bai": {"tieu_de": {"anh": "c055299b", "o": [284, 18, 796, 126]}, "hang_t": 24, "hang": {"l": 92, "r": 988, "nen_l": 182, "nen": "FFFDF2", "hinh": "muiten_trai", "cao": 76, "dau": {"kieu": "so", "hinh": "tron", "l": 92, "r": 168, "nen": "FFFDF2", "mau_chu": "dk1,00"}, "chu": [222, 960]}},
+   "phan": {"khung": {"o": [190, 890], "t": 141, "cao": 326, "nen": "EDFEFF", "vien": "77BBF2", "net": 8, "bo": 32}, "pt": [34, 30], "mau1": "#1D5F9A", "mau2": "dk1,00", "muc": {"w": 552, "nen": "FFFFFF", "vien": "77BBF2", "net": 2, "mau": "#1D5F9A", "bong": false}}
+  },
+  "mui_ten": true
  },
  "LS10": {
   "ten": "Lịch sử 10",
-  "dau": [
-   "League Spartan",
-   22
-  ],
-  "than": [
-   "Mulish",
-   18
-  ],
-  "chu": [
-   "Mulish",
-   14
-  ],
+  "dau": ["League Spartan", 22],
+  "than": ["Mulish", 18],
+  "chu": ["Mulish", 14],
   "player": "player_cam.xml",
-  "mau_dau": "#6B0F2A",
+  "mau_dau": "#6E0F2D",
   "mau_phu": "#8A3B12",
   "phan_khung": [145, 47, 935, 466],
   "nhan": "7A1F33",
   "nhan2": "A3611F",
   "vien": "D8B777",
-  "vo": {
-   "bia": "",
-   "muctieu": "5",
-   "noidung": "5",
-   "phan": "4"
-  },
-  "bia": [
-   [
-    284,
-    250,
-    532,
-    72,
-    22,
-    20
-   ],
-   [
-    270,
-    332,
-    560,
-    110,
-    22,
-    20
-   ]
-  ],
+  "vo": {"bia": "", "muctieu": "5", "noidung": "5", "phan": "4"},
+  "bia": [[284, 250, 532, 72, 22, 20], [270, 332, 560, 110, 22, 20]],
   "mau_bia": "#3A2A20",
-  "bongden": [
-   "9",
-   "6fe117"
-  ],
+  "bongden": ["9", "6fe117"],
   "nhat": "F6E1BD",
   "the": "FFFBF1",
   "bong": "B08A57",
-  "nhan_manh": "#B3261E"
+  "nhan_manh": "#B3261E",
+  "vo_ten": {"muctieu": "mục tiêu|kiến thức cần nhớ", "noidungbai": "nội dung bài học", "phan": "phần\\b"},
+  "mau": {
+   "dau_muc": {"kieu": "gach", "x": 78, "gach": [55, 64], "cao": 60, "nen": "6E0F2D"},
+   "muc_tieu": {"tieu_de": {"dau_muc": 1, "t": 38}, "hang_t": 30, "hang": {"l": 112, "r": 968, "nen": "FFFBF5", "vien": "B5781F", "net": 2, "bo": 12, "cao": 82, "ho": 32, "dau": {"kieu": "anh", "anh": "a31f2d67", "co": 63, "l": 126, "r": 190}, "chu": [204, 950]}},
+   "noi_dung_bai": {"tieu_de": {"dau_muc": 1, "t": 38}, "hang_t": 40, "hang": {"l": 122, "r": 958, "nen_l": 246, "nen": "FAF2F2", "bo": 5, "cao": 77, "ho": 50, "mau_chu": "#222222", "dau": {"kieu": "nhan", "hinh": "goc_cheo", "lat": true, "l": 122, "r": 261, "nen": "B36049", "mau_chu": "lt1,00"}, "chu": [282, 940]}},
+   "phan": {"pt": [44, 38], "mau1": "#600000", "mau2": "#953735", "muc": {"w": 640, "mau": "#3A2A20"}}
+  }
  },
  "VL11": {
   "ten": "Vật lí 11",
-  "dau": [
-   "League Spartan",
-   24
-  ],
-  "than": [
-   "Arial",
-   20
-  ],
-  "chu": [
-   "Mulish",
-   16
-  ],
+  "dau": ["League Spartan", 24],
+  "than": ["Arial", 20],
+  "chu": ["Mulish", 16],
   "cong_thuc": "Cambria Math",
   "cong_thuc_dung": true,
   "player": "player_xanhduong.xml",
@@ -193,59 +95,23 @@
   "vien": "9BDDE0",
   "nhat": "D9F5F5",
   "bong": "7FB5B8",
-  "vo": {
-   "bia": "",
-   "muctieu": "4",
-   "noidung": "4",
-   "phan": "3"
+  "vo": {"bia": "", "muctieu": "4", "noidung": "4", "phan": "3"},
+  "bia": [[250, 214, 580, 58, 24, 20], [240, 292, 600, 78, 24, 22]],
+  "bongden": ["4", "6fe117"],
+  "vo_ten": {"muctieu": "mục tiêu|kiến thức cần nhớ", "noidungbai": "nội dung bài học", "phan": "phần\\b", "noidung": "nội dung$"},
+  "mau": {
+   "dau_muc": {"kieu": "chu", "x": 74},
+   "muc_tieu": {"tieu_de": {"anh": "49bc40a7", "o": [316, 39, 764, 118]}, "hang_t": 30, "hang": {"l": 158, "r": 922, "nen": "FFFFFF", "vien": "9FB4BC", "bo": 2, "cao": 75, "dau": {"kieu": "anh", "anh": "d7142126", "co": 55, "l": 170, "r": 225}, "chu": [242, 905]}},
+   "noi_dung_bai": {"tieu_de": {"anh": "e56c2a7f", "o": [314, 39, 766, 114]}, "hang_t": 24, "hang": {"l": 174, "r": 906, "nen_l": 252, "nen": "FFFFFF", "hinh": "muiten", "cao": 60, "ho": 28, "dau": {"kieu": "so", "hinh": "goc_cheo", "l": 174, "r": 242, "nen": "1572A1", "mau_chu": "lt1,00"}, "chu": [272, 880]}},
+   "phan": {"khung": {"o": [190, 890], "t": 141, "cao": 326, "nen": "EDFEFF", "vien": "56E3F0", "net": 8, "bo": 32}, "pt": [34, 30], "mau1": "#03838F", "mau2": "dk1,00", "muc": {"w": 552, "nen": "FFFFFF", "vien": "56E3F0", "net": 2, "mau": "#006770", "bong": true}}
   },
-  "bia": [
-   [
-    250,
-    214,
-    580,
-    58,
-    24,
-    20
-   ],
-   [
-    240,
-    292,
-    600,
-    78,
-    24,
-    22
-   ]
-  ],
-  "bongden": [
-   "4",
-   "6fe117"
-  ],
-  "logo": [
-   "noidung",
-   "331504",
-   [
-    0,
-    552.35,
-    54.63,
-    600.03
-   ]
-  ]
+  "mui_ten": true
  },
  "DL10": {
   "ten": "Địa lí 10",
-  "dau": [
-   "Mulish Black",
-   22
-  ],
-  "than": [
-   "Mulish",
-   18
-  ],
-  "chu": [
-   "Mulish",
-   14
-  ],
+  "dau": ["Mulish Black", 22],
+  "than": ["Mulish", 18],
+  "chu": ["Mulish", 14],
   "player": "player_xanhduong.xml",
   "mau_dau": "#1E2A78",
   "mau_phu": "#3949AB",
@@ -254,49 +120,23 @@
   "vien": "B8C4F5",
   "nhat": "E3E8FF",
   "bong": "7C88C9",
-  "vo": {
-   "bia": "",
-   "muctieu": "5",
-   "noidung": "5",
-   "phan": "4"
-  },
-  "bia": [
-   [
-    262,
-    226,
-    556,
-    56,
-    22,
-    20
-   ],
-   [
-    258,
-    292,
-    564,
-    82,
-    22,
-    20
-   ]
-  ],
-  "bongden": [
-   "5",
-   "6fe117"
-  ]
+  "vo": {"bia": "", "muctieu": "5", "noidung": "5", "phan": "4"},
+  "bia": [[262, 226, 556, 56, 22, 20], [258, 292, 564, 82, 22, 20]],
+  "bongden": ["5", "6fe117"],
+  "vo_ten": {"muctieu": "mục tiêu|kiến thức cần nhớ", "noidungbai": "nội dung bài học", "phan": "1\\. ", "noidung": "a\\) "},
+  "mau": {
+   "dau_muc": {"kieu": "the", "x": 96, "l": 62, "phai": 930, "nen": "7A8BCC", "bo": 0.17, "cao": 60, "le": 20, "mau": "lt1,00", "mau_giua": "#263B7A", "gach": [74, 84, "54C98A"]},
+   "tong_ket": "giua",
+   "muc_tieu": {"tieu_de": {"giua": 100, "mau": "#263B7A"}, "cot": 3, "the_cot": {"nen": "FFFFFF", "bo": 25, "cao": 314, "nen_so": "1E1E9C", "vien_so": "AFC1FD", "trai": true}, "hang_t": 16, "hang": {"l": 150, "r": 930, "nen_l": 168, "nen": "FFFFFF", "bo": 5, "cao": 60, "ho": 20, "dau": {"kieu": "so", "hinh": "tron", "l": 150, "r": 216, "nen": "1E1E9C", "vien": "AFC1FD", "net": 2, "mau_chu": "lt1,00"}, "chu": [236, 905]}},
+   "noi_dung_bai": {"tieu_de": {"giua": 124, "mau": "#263B7A"}, "hang_t": 30, "hang": {"l": 150, "r": 930, "nen_l": 168, "nen": "FFFFFF", "bo": 5, "cao": 60, "ho": 42, "dau": {"kieu": "so", "hinh": "tron", "l": 150, "r": 216, "nen": "1E1E9C", "vien": "AFC1FD", "net": 2, "mau_chu": "lt1,00"}, "chu": [236, 905]}},
+   "phan": {"khung": {"o": [157, 923], "t": 150, "cao": 308, "nen": "E7EEFE", "vien": "AFC1FD", "net": 8, "bo": 35}, "so_tron": {"nen": "1E1E9C", "vien": "AFC1FD"}, "pt": [32, 28], "mau1": "#1E1E9C", "mau2": "#1E1E9C", "muc": {"w": 600}}
+  }
  },
  "DL11": {
   "ten": "Địa lí 11",
-  "dau": [
-   "Mulish Black",
-   22
-  ],
-  "than": [
-   "Mulish",
-   18
-  ],
-  "chu": [
-   "Mulish",
-   14
-  ],
+  "dau": ["Mulish Black", 22],
+  "than": ["Mulish", 18],
+  "chu": ["Mulish", 14],
   "player": "player_xanhduong.xml",
   "mau_dau": "#7A3A0C",
   "mau_phu": "#A84E0C",
@@ -305,92 +145,48 @@
   "vien": "F5C48F",
   "nhat": "FFE9CF",
   "bong": "C79A6B",
-  "vo": {
-   "bia": "",
-   "muctieu": "5",
-   "noidung": "5",
-   "phan": "4"
-  },
-  "bia": [
-   [
-    250,
-    257,
-    576,
-    86,
-    22,
-    20
-   ]
-  ],
-  "bongden": [
-   "5",
-   "6fe117"
-  ]
+  "vo": {"bia": "", "muctieu": "5", "noidung": "5", "phan": "4"},
+  "bia": [[250, 257, 576, 86, 22, 20]],
+  "bongden": ["5", "6fe117"],
+  "vo_ten": {"muctieu": "mục tiêu|kiến thức cần nhớ", "noidungbai": "nội dung bài học", "phan": "phần\\b"},
+  "mau": {
+   "dau_muc": {"kieu": "the", "so": "o", "x": 62, "x_so": 113, "l": 41, "nen": "FFFFFF", "duc": 78, "bo": 0.17, "cao": 60, "le": 20, "mau": "dk1,00", "nen_so": "F78C22"},
+   "tong_ket": "giua",
+   "muc_tieu": {"tieu_de": {"dau_muc": 1, "t": 52}, "khung": {"o": [100, 980], "nen": "FFFFFF", "duc": 78, "bo": 27}, "hang_t": 20, "hang": {"l": 130, "r": 950, "cao": 60, "ho": 26, "dau": {"kieu": "so", "hinh": "tron", "l": 130, "r": 188, "nen": "F78C22", "vien": "FFFFFF", "net": 4, "mau_chu": "lt1,00"}, "chu": [208, 950]}},
+   "noi_dung_bai": {"tieu_de": {"dau_muc": 1, "t": 52}, "cot": 3, "the_cot": {"nen": "FFFFFF", "duc": 89, "net": 3, "bo": 14, "cao": 300, "dau": 59, "nhan": true, "dam": true, "mau": ["FC762E", "29BDE6", "53AF32"]}, "khung": {"o": [100, 980], "nen": "FFFFFF", "duc": 78, "bo": 27}, "hang_t": 20, "hang": {"l": 130, "r": 950, "cao": 60, "ho": 26, "dau": {"kieu": "nhan", "l": 130, "r": 188, "nen": "F78C22", "mau_chu": "lt1,00", "bo": 14}, "chu": [208, 950]}},
+   "phan": {"khung": {"o": [157, 923], "t": 150, "cao": 280, "nen": "FDF8E8", "vien": "FDDF98", "net": 8, "bo": 28}, "nhan": {"nen": "FA9433", "vien": "FFFFFF"}, "pt": [28, 28], "hoa": false, "mau1": "lt1,00", "mau2": "dk1,00", "muc": {"w": 600}}
+  }
  },
  "SH10": {
   "ten": "Sinh học 10",
-  "dau": [
-   "League Spartan",
-   22
-  ],
-  "than": [
-   "Mulish",
-   18
-  ],
-  "chu": [
-   "Mulish",
-   14
-  ],
+  "dau": ["League Spartan", 22],
+  "than": ["Mulish", 18],
+  "chu": ["Mulish", 14],
   "player": "player_xanhla.xml",
-  "mau_dau": "#14532D",
+  "mau_dau": "dk2,09",
   "mau_phu": "#1F7A4A",
   "nhan": "2B7F50",
   "nhan2": "B4530A",
   "vien": "A9DDB8",
   "nhat": "E0F5E3",
   "bong": "8FB59A",
-  "vo": {
-   "bia": "",
-   "muctieu": "5",
-   "noidung": "5",
-   "phan": "4"
-  },
-  "bia": [
-   [
-    268,
-    234,
-    544,
-    64,
-    22,
-    20
-   ],
-   [
-    262,
-    311,
-    556,
-    64,
-    22,
-    20
-   ]
-  ],
-  "bongden": [
-   "5",
-   "6fe117"
-  ]
+  "vo": {"bia": "", "muctieu": "5", "noidung": "5", "phan": "4"},
+  "bia": [[268, 234, 544, 64, 22, 20], [262, 311, 556, 64, 22, 20]],
+  "bongden": ["5", "6fe117"],
+  "vo_ten": {"muctieu": "mục tiêu|kiến thức cần nhớ", "noidungbai": "nội dung bài học", "phan": "phần\\b"},
+  "mau": {
+   "dau_muc": {"kieu": "gach", "x": 68, "gach": [49, 57], "cao": 47, "nen": "17375E"},
+   "tong_ket": "giua",
+   "muc_tieu": {"tieu_de": {"bang": {"o": [336, 744], "t": 70, "cao": 78, "nen": "FFC5B5", "bo": 2}}, "khung": {"o": [179, 901], "nen": "FFFFFF", "vien": "FFBBA8", "net": 1, "bo": 3}, "hang_t": 0, "hang": {"l": 230, "r": 860, "cao": 60, "ho": 14, "dau": {"kieu": "anh", "anh": "117e3ae1", "co": 44, "l": 226, "r": 270}, "chu": [290, 860]}},
+   "noi_dung_bai": {"tieu_de": {"bang": {"o": [271, 809], "t": 70, "cao": 80, "nen": "FFC5B5", "bo": 2}}, "khung": {"o": [159, 921], "nen": "FFFFFF", "vien": "FFBBA8", "net": 1, "bo": 3}, "hang_t": 0, "hang": {"l": 230, "r": 870, "cao": 60, "ho": 20, "dam": true, "dau": {"kieu": "anh", "anh": "fae10e4a", "co": 42, "l": 226, "r": 270}, "chu": [290, 870]}},
+   "phan": {"khung": {"o": [128, 952], "t": 95, "cao": 366, "nen": "F5FFF8", "vien": "99D29D", "net": 8, "bo": 26}, "nhan": {"nen": "E5FFD9"}, "pt": [36, 28], "hoa": false, "mau1": "correct,00", "mau2": "dk1,00", "muc": {"w": 718, "nen": "FFFFFF", "mau": "correct,0a", "cham": ".", "tron": {"nen": "F9FFEB", "vien": "4A5A3C", "net": 2}}}
+  }
  },
  "TO4": {
   "ten": "Toán 4",
-  "dau": [
-   "Mulish",
-   24
-  ],
-  "than": [
-   "Mulish",
-   20
-  ],
-  "chu": [
-   "Mulish",
-   16
-  ],
+  "dau": ["Mulish", 24],
+  "than": ["Mulish", 20],
+  "chu": ["Mulish", 16],
   "cong_thuc": "Cambria Math",
   "player": "player_xanhduong.xml",
   "mau_dau": "#154A9E",
@@ -400,58 +196,23 @@
   "vien": "9CC7F2",
   "nhat": "DDEEFF",
   "bong": "7FA6CF",
-  "vo": {
-   "bia": "",
-   "muctieu": "3",
-   "noidung": "3"
+  "vo": {"bia": "", "muctieu": "3", "noidung": "3"},
+  "bia": [[232, 206, 616, 60, 24, 20], [240, 276, 600, 76, 24, 20]],
+  "bongden": ["3", "6fe117"],
+  "vo_ten": {"muctieu": "mục tiêu|kiến thức cần nhớ", "noidungbai": "nội dung bài học"},
+  "mau": {
+   "dau_muc": {"kieu": "the", "so": "tron", "x": 74, "x_so": 111, "l": 78, "l_khong_so": 51, "phai": 1000, "nen": "3462BE", "bo": 0.5, "cao": 45, "le": 24, "mau": "lt1,00"},
+   "muc_tieu": {"tieu_de": {"san": 122}, "khung": {"o": [158, 922], "nen": "FFFFFF", "vien": "42A6E1", "net": 4, "bo": 15}, "hang_t": 16, "hang": {"l": 200, "r": 880, "cao": 44, "ho": 22, "dem": 8, "dau": {"kieu": "anh", "anh": "9d778966", "co": 34, "l": 200, "r": 240}, "chu": [252, 880]}},
+   "noi_dung_bai": {"tieu_de": {"giua": 46}, "khung": {"o": [158, 922], "nen": "FFFFFF", "vien": "42A6E1", "net": 4, "bo": 15}, "hang_t": 16, "hang": {"l": 200, "r": 880, "cao": 44, "ho": 22, "dem": 8, "dau": {"kieu": "so", "hinh": "tron", "l": 200, "r": 246, "nen": "3462BE", "mau_chu": "lt1,00"}, "chu": [264, 880]}},
+   "phan": {"khung": {"o": [158, 922], "t": 139, "cao": 330, "nen": "FFFFFF", "vien": "42A6E1", "net": 4, "bo": 16}, "pt": [34, 30], "muc": {"w": 600}}
   },
-  "bia": [
-   [
-    232,
-    206,
-    616,
-    60,
-    24,
-    20
-   ],
-   [
-    240,
-    276,
-    600,
-    76,
-    24,
-    20
-   ]
-  ],
-  "bongden": [
-   "3",
-   "6fe117"
-  ],
-  "logo": [
-   "noidung",
-   "331504",
-   [
-    0,
-    552.35,
-    54.63,
-    600.03
-   ]
-  ]
+  "mui_ten": true
  },
  "TO5": {
   "ten": "Toán 5",
-  "dau": [
-   "Mulish",
-   24
-  ],
-  "than": [
-   "Mulish",
-   20
-  ],
-  "chu": [
-   "Mulish",
-   16
-  ],
+  "dau": ["Mulish", 24],
+  "than": ["Mulish", 20],
+  "chu": ["Mulish", 16],
   "cong_thuc": "Cambria Math",
   "player": "player_xanhduong.xml",
   "mau_dau": "#0B5E80",
@@ -461,58 +222,23 @@
   "vien": "A5DBEE",
   "nhat": "DDF4FB",
   "bong": "86B5C6",
-  "vo": {
-   "bia": "",
-   "muctieu": "3",
-   "noidung": "3"
+  "vo": {"bia": "", "muctieu": "3", "noidung": "3"},
+  "bia": [[424, 252, 606, 62, 24, 20], [424, 322, 606, 86, 24, 20]],
+  "bongden": ["3", "6fe117"],
+  "vo_ten": {"muctieu": "mục tiêu|kiến thức cần nhớ", "noidungbai": "nội dung bài học", "noidung": "\\d\\. "},
+  "mau": {
+   "dau_muc": {"kieu": "the", "so": "tron", "x": 74, "x_so": 111, "l": 78, "l_khong_so": 51, "phai": 1000, "nen": "0AA3AC", "bo": 0.5, "cao": 45, "le": 24, "mau": "lt1,00"},
+   "muc_tieu": {"tieu_de": {"anh": "8880a57a", "o": [191, 28, 889, 141]}, "hang_t": 20, "hang": {"l": 140, "r": 940, "nen_l": 166, "nen": "C9FAFE", "bo": 12, "cao": 73, "ho": 27, "dam": true, "dau": {"kieu": "anh", "anh": "5e778583", "co": 86, "tran": 13, "l": 140, "r": 226}, "chu": [250, 920]}},
+   "noi_dung_bai": {"tieu_de": {"giua": 46}, "khung": {"o": [150, 930], "nen": "FFFFFF", "vien": "72C7FD", "net": 3, "bo": 20}, "hang_t": 16, "hang": {"l": 200, "r": 880, "cao": 44, "ho": 22, "dem": 8, "dau": {"kieu": "so", "hinh": "tron", "l": 200, "r": 246, "nen": "0AA3AC", "mau_chu": "lt1,00"}, "chu": [264, 880]}},
+   "phan": {"khung": {"o": [158, 922], "t": 139, "cao": 330, "nen": "FFFFFF", "vien": "72C7FD", "net": 4, "bo": 16}, "pt": [34, 30], "muc": {"w": 600}}
   },
-  "bia": [
-   [
-    424,
-    252,
-    606,
-    62,
-    24,
-    20
-   ],
-   [
-    424,
-    322,
-    606,
-    86,
-    24,
-    20
-   ]
-  ],
-  "bongden": [
-   "3",
-   "6fe117"
-  ],
-  "logo": [
-   "noidung",
-   "331504",
-   [
-    0,
-    552.35,
-    54.63,
-    600.03
-   ]
-  ]
+  "mui_ten": true
  },
  "TO8": {
   "ten": "Toán 8",
-  "dau": [
-   "Mulish",
-   24
-  ],
-  "than": [
-   "Mulish",
-   20
-  ],
-  "chu": [
-   "Mulish",
-   16
-  ],
+  "dau": ["Mulish", 24],
+  "than": ["Mulish", 20],
+  "chu": ["Mulish", 16],
   "cong_thuc": "Cambria Math",
   "player": "player_xanhduong.xml",
   "mau_dau": "#1B4F8F",
@@ -522,58 +248,23 @@
   "vien": "A8CDED",
   "nhat": "E1EFFB",
   "bong": "8FAFCB",
-  "vo": {
-   "bia": "",
-   "muctieu": "4",
-   "noidung": "4"
-  },
-  "bia": [
-   [
-    404,
-    229,
-    612,
-    99,
-    24,
-    20
-   ],
-   [
-    404,
-    342,
-    612,
-    94,
-    24,
-    20
-   ]
-  ],
-  "bongden": [
-   "4",
-   "6fe117"
-  ],
-  "logo": [
-   "noidung",
-   "30edc2",
-   [
-    0,
-    552.35,
-    54.63,
-    600.03
-   ]
-  ]
+  "vo": {"bia": "", "muctieu": "4", "noidung": "4"},
+  "bia": [[404, 229, 612, 99, 24, 20], [404, 342, 612, 94, 24, 20]],
+  "bongden": ["4", "6fe117"],
+  "vo_ten": {"muctieu": "mục tiêu|kiến thức cần nhớ", "noidungbai": "nội dung bài học", "noidung": "1\\. ", "tongket": "tổng kết"},
+  "mau": {
+   "dau_muc": {"kieu": "chu", "x": 55, "mau": "#04366B"},
+   "muc_tieu": {"tieu_de": {"san": 128}, "khung": {"o": [142, 938], "nen": "FFFFFF", "vien": "309DCC", "net": 3, "bo": 22}, "hang_t": 16, "hang": {"l": 200, "r": 880, "cao": 44, "ho": 22, "dem": 8, "dau": {"kieu": "anh", "anh": "c5791aec", "co": 29, "l": 200, "r": 240}, "chu": [252, 880]}},
+   "noi_dung_bai": {"tieu_de": {"giua": 46}, "khung": {"o": [142, 938], "nen": "FFFFFF", "vien": "309DCC", "net": 3, "bo": 22}, "hang_t": 16, "hang": {"l": 200, "r": 880, "cao": 44, "ho": 22, "dem": 8, "dau": {"kieu": "so", "hinh": "tron", "l": 200, "r": 246, "nen": "309DCC", "mau_chu": "lt1,00"}, "chu": [264, 880]}},
+   "phan": {"khung": {"o": [158, 922], "t": 139, "cao": 330, "nen": "FFFFFF", "vien": "309DCC", "net": 4, "bo": 16}, "pt": [34, 30], "muc": {"w": 600}},
+   "tong_ket": "san"
+  }
  },
  "TA": {
   "ten": "Tiếng Anh",
-  "dau": [
-   "League Spartan",
-   24
-  ],
-  "than": [
-   "Mulish",
-   20
-  ],
-  "chu": [
-   "Mulish",
-   20
-  ],
+  "dau": ["League Spartan", 24],
+  "than": ["Mulish", 20],
+  "chu": ["Mulish", 20],
   "player": "player_xanhduong.xml"
  }
 }

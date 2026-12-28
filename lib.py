@@ -10,7 +10,7 @@ def font(fam,b,i,px):
     if fam in('League Spartan','Mulish Black'):k=(fam,1)
     if (k,px) not in _c:_c[k,px]=ImageFont.truetype(FILES[k],1000)
     return _c[k,px]
-def width(t,fam,b,i,px): return font(fam,b,i,px).getlength(t)*px/1000
+def width(t,fam,b,i,px): return font(fam,b,i,px).getlength(t.replace('\r',''))*px/1000
 def natural(fam):
     return {'Arial':1.15,'League Spartan':0.92,'Mulish':1.255,'Mulish Black':1.255}[fam]
 def G(): return str(uuid.uuid4())
