@@ -4,6 +4,7 @@ Luật chung: chưa làm đủ thì nhắc, sai lượt đầu được sửa, s
 import re,hashlib
 from dung import *
 import cong_thuc
+from luyen_tap import cau_hoi,nut_kiem,phan_ung,loi_giai,o_dung,dau,XANH,DO,CAM
 DANG=('dien','chon','keo_tha','phan_loai','dung_sai')
 O_TRONG=re.compile(r'\[\[(.+?)\]\]')
 KB=HERE+'/khuon/'
@@ -74,21 +75,12 @@ def soat(S,n):
 def tron(L,mam):
     """xáo thứ tự nhưng lần nào dựng cũng ra giống nhau, và không trùng thứ tự đáp án"""
     o=sorted(L,key=lambda x:hashlib.md5((mam+str(x)).encode()).hexdigest());return o[1:]+o[:1] if o==list(L) and len(L)>1 else o
-def dap_an(S):
-    """chữ hiện khi hết lượt"""
-    k=S['kieu']
-    if k in('dien','chon','keo_tha'):
-        f=lambda m:'**'+(next(y[1:] for y in _cat(m[1]) if y.startswith('*')) if k=='chon' else _cat(m[1])[0] if k=='dien' else m[1])+'**'
-        return [O_TRONG.sub(f,d) for d in S['dong']]
-    if k=='phan_loai':return [f'**{x["ten"]}**: {", ".join(x["the"])}.' for x in S['nhom']]
-    return [f'{i}. {"**Đúng**" if str(v).lower()=="đúng" else "**Sai**"}.' for i,(_,v) in enumerate(S['y'],1)]
-def bai_tap(s,S,t,phan_hoi):
-    """phan_hoi(tên lớp, tiêu đề, chữ, màu, chữ nút, âm) tạo lớp phản hồi, dùng chung với trắc nghiệm"""
+def bai_tap(s,S,t):
     M=s.M;k=S['kieu'];s.giu_bai=True;f,pt=M['than'];px=pt*PX;so=len(s.B.SL)+1 if s not in s.B.SL else s.B.SL.index(s)+1;ma=f'B{so}'
-    CH=S['cau_hoi'] if isinstance(S['cau_hoi'],list) else [S['cau_hoi']];LE=s.LE;RE=1080-LE;W_=RE-LE-48;hq=max(s.cao(CH,W_)+22,54);s.nhom(.5,s.the(LE,t,RE,t+hq,M['nhat']),s.tb(LE+24,t,W_,CH,h=hq,va='m'));y0=t+hq+14;day=536;tren=s.den[1]-8-y0 if s.den else 0;MEP=(min(RE,s.den[0]-12),RE) if s.den else (RE,)      # tren: chỗ phía trên nhân vật; MEP: các mép phải thử lần lượt, mép trái lùi vào đúng bấy nhiêu để bài nằm giữa. Chật quá thì trải hết bề ngang, nhân vật bị che sẽ tự bỏ
+    CH=S['cau_hoi'] if isinstance(S['cau_hoi'],list) else [S['cau_hoi']];LE=s.LE;RE=1080-LE;W_=RE-LE-48;y0=cau_hoi(s,S,CH,LE,t,RE-LE,S.get('_so'))+14;day=536;tren=s.den[1]-8-y0 if s.den else 0;MEP=(min(RE,s.den[0]-12),RE) if s.den else (RE,)      # tren: chỗ phía trên nhân vật; MEP: các mép phải thử lần lượt, mép trái lùi vào đúng bấy nhiêu để bài nằm giữa. Chật quá thì trải hết bề ngang, nhân vật bị che sẽ tự bỏ
     X=[];giay=1.5                       # X: mỗi phần tử một việc phải làm: dict(o=ô đổi màu, bien, dung=[giá trị đúng], trong=giá trị khi chưa làm)
-    MAU=dict(Dung=('E3F8E0','2E9E44',2.5),Sai=('FFE3E1','D64545',2.5));V0=dict(nen='FFFFFF',vien=M['nhan'],net=1.5,bo=8,bong=False)
-    b=s.nut(540-100,548,540+100,592,'Kiểm tra');v=(M['nhan'],M['nhan'],0);s.trang_thai(b,Lan2=v,Rong=v,Rong2=v,Xong=('C9CED6','C9CED6',0));cho=[]
+    MAU=dict(Dung=XANH,Sai=DO,Trong=CAM);V0=dict(nen='FFFFFF',vien=M['nhan'],net=1.5,bo=8,bong=False)
+    b=nut_kiem(s);cho=[];ve_dap=None;bo_sai=[]      # bo_sai: vật phải về trống sau lượt sai đầu
     if k in('dien','chon','keo_tha'):
         D=[tach(d) for d in S['dong']];O=[x for _,o in D for x in o];nhan=lambda x:max(_cat(x),key=len).lstrip('*') if k!='keo_tha' else x
         w=min(300,max([64]+[width(cong_thuc.phang(nhan(x)),f,True,False,px)+(44 if k=='chon' else 36) for x in O+(S.get('nhieu') or [])*(k=='keo_tha')]));h=42 if k!='keo_tha' else 46
@@ -104,7 +96,7 @@ def bai_tap(s,S,t,phan_hoi):
             if cao+30<=min(co,tren):co=min(co,tren)                  # đủ chỗ phía trên nhân vật thì khung trải hết bề ngang
             elif R<RE:R_=R;cao,ve,bao=cong_thuc.dan(s,P,2*R-1128,f,pt,cho=cho,gian=12)
             if cao+24<=co:break
-        L=1080-R;L_=1080-R_
+        L=1080-R;L_=1080-R_;day_nd=536 if kho else y0+min(co,cao+44)
         s.warn+=bao
         if cao+24>co:s.warn.append((f'CHẬT: bài tập thiếu {cao+24-co:.0f}px chiều cao, bớt dòng hoặc bớt chỗ trống',s.ten))
         hc=min(co,cao+44);s.nhom(1,s.the(L_,y0,R_,y0+hc,'FFFFFF'),*ve(L_+24,y0+(hc-cao)/2));VT=ve.vi_tri
@@ -123,6 +115,9 @@ def bai_tap(s,S,t,phan_hoi):
                 y.ngoai(U);s.bam(e,'hien_lop',y)
             else:
                 e=s.the(l,tt,r,bb,**{**V0,'nen':M['nhat']});s.trang_thai(e,**MAU);e.set('name',f'O {i+1}');s.mot(giay,e);X.append(dict(o=e,bien=s.B.bien(ma+f'o{i+1}','num',0),dung=[],trong=0))
+        dung_=[next(q[1:] for q in _cat(z) if q.startswith('*')) if k=='chon' else _cat(z)[0] if k=='dien' else z for z in O]
+        def ve_dap(y):
+            for z,(l,tt,r,bb) in zip(dung_,VT):o_dung(y,l,tt,r,bb,z)
         if kho:
             yk=day+12;s.mot(giay,s.the(L,yk,R,yk+hk,M['nhat'],bong=False));KT=_the_keo(s,kho,w-8,38,yk+12,cot,giay+.5)
             for i,x in enumerate(O):X[i]['dung']=[kho.index(x)+1]
@@ -143,31 +138,55 @@ def bai_tap(s,S,t,phan_hoi):
             bv=s.B.bien(ma+f'k{len(X)+1}','num',0);X.append(dict(o=e,bien=bv,dung=[nh[x]],trong=0))
             for j,z in enumerate(Z,1):s.tha(e,z,bv,j)
         s.keo([(e,Z[nh[x]-1]) for e,x in zip(KT,kho)],'free',False)
+        day_nd=yk-12                     # làm xong thì khay trống, khung giải thích nằm đè lên khay được
+        def ve_dap(y):
+            for j,n in enumerate(N):
+                l=L+j*(ww+16);c=max(1,int((ww-8)//(w+6)));y.mot(0,y.the(l+3,y0+54,l+ww-3,yk-15,'FFFFFF',bong=False),False)
+                for i,q in enumerate(n['the']):
+                    a,z=divmod(i,c);m=min(c,len(n['the'])-a*c);x0=l+ww/2-(m*w+(m-1)*6)/2+z*(w+6);o_dung(y,x0,y0+60+a*(H1+6),x0+w,y0+60+a*(H1+6)+H1,q)
     else:
         Y=S['y']
+        LK='A9D3F5';cs=88;Hd=40            # bảng STT, Khẳng định, Đúng, Sai như template; bấm vào ô để chọn
         for R,d_ in([(RE,min(day,y0+tren))] if s.den else [])+[(r,day) for r in MEP]:
-            L=1080-R;w=R-L-2*84-24;H=[max(s.cao(f'{i}. {a}',w-40)+20,48) for i,(a,_) in enumerate(Y,1)]
-            if sum(H)+8*len(Y)<=d_-y0:day=d_;break
-        ho=min(16,(day-y0-sum(H))/max(1,len(Y)));y=y0
-        if ho<6:s.warn.append((f'CHẬT: bài đúng sai thiếu {(6-ho)*len(Y):.0f}px chiều cao, bớt hoặc viết gọn khẳng định',s.ten));ho=6
+            L=1080-R;xk=L+64;xd=R-2*cs;w=xd-xk;H=[max(s.cao(a,w-32)+18,46) for a,_ in Y]
+            if sum(H)+Hd<=d_-y0:day=d_;break
+        ho=max(0,min(22,(day-y0-Hd-sum(H))/len(Y)))
+        if sum(H)+Hd>day-y0+.5:s.warn.append((f'CHẬT: bài đúng sai thiếu {sum(H)+Hd-day+y0:.0f}px chiều cao, bớt hoặc viết gọn khẳng định',s.ten))
+        o=lambda y,l,r,h,chu,nen='FFFFFF',b=True:[y.the(l,y0_,r,y0_+h,nen,LK,1.5,bo=0,bong=False),y.tb(l+4,y0_,r-l-8,chu,h=h,va='m',b=b,align='Center')]
+        y0_=y0;s.nhom(1,*[q for a,b_,c in((L,xk,'STT'),(xk,xd,'Khẳng định'),(xd,xd+cs,'Đúng'),(xd+cs,R,'Sai')) for q in o(s,a,b_,Hd,c,'DCEEFF')]);y0_+=Hd;OT=[]
         for i,((a,v),h) in enumerate(zip(Y,H),1):
-            e=s.the(L,y,L+w,y+h,'FFFFFF',M['vien'],1.5,bong=False);s.trang_thai(e,**MAU);e.set('name',f'Dong {i}');s.mot(giay,e);s.mot(giay,s.tb(L+20,y,w-40,f'{i}. {a}',h=h,va='m'));bv=s.B.bien(ma+f'y{i}','text','');C=[]
+            h+=ho;s.mot(giay,s.the(L,y0_,xk,y0_+h,'FFFFFF',LK,1.5,bo=0,bong=False));s.mot(giay,s.tb(L+4,y0_,56,str(i),h=h,va='m',b=True,align='Center'))
+            e=s.the(xk,y0_,xd,y0_+h,'FFFFFF',LK,1.5,bo=0,bong=False);s.trang_thai(e,**{q:(m[0],LK,1.5) for q,m in MAU.items()});e.set('name',f'Dong {i}');s.mot(giay,e);s.mot(giay,s.tb(xk+16,y0_,w-32,a,h=h,va='m'));bv=s.B.bien(ma+f'y{i}','text','');C=[]
             for j,c in enumerate(('Đúng','Sai')):
-                l=L+w+12+j*(84+12);z=s.the(l,y+(h-44)/2,l+84,y+(h+44)/2,'FFFFFF',M['nhan'],1.5,bong=False);settext(z,s.tb(0,0,80,c,b=True,align='Center').find('text').text);z.set('vertAlign','m');[z.find('textMargin').set(q,'2') for q in 'ltrb'];s.trang_thai(z,Hover=(M['nhat'],M['nhan'],2),Chon=('BFD7FF','1D4ED8',3));z.set('name',f'{c} {i}');C.append(z);s.mot(giay,z)
+                l=xd+j*cs;z=s.the(l,y0_,l+cs,y0_+h,'FFFFFF',LK,1.5,bo=0,bong=False);q=lambda t:[dau(s,t,cs/2-14,h/2-14)]
+                s.trang_thai(z,Hover=('EEF6FF',LK,1.5),Chon=('FFFFFF',LK,1.5),Dung=('FFFFFF',LK,1.5),Sai=('FFFFFF',LK,1.5),them=dict(Chon=q('cham'),Dung=q('tich'),Sai=q('cheo')));z.set('name',f'{c} {i}');C.append(z);s.mot(giay,z)
             for j,c in enumerate(('Đúng','Sai')):s.bam(C[j],'bien',bv,c);s.bam(C[j],'doi',C[j],'Chon');s.bam(C[j],'doi',C[1-j],'Normal')
-            X.append(dict(o=e,bien=bv,dung=['Đúng' if str(v).lower()=='đúng' else 'Sai'],trong=''));y+=h+ho
+            X.append(dict(o=e,bien=bv,dung=['Đúng' if str(v).lower()=='đúng' else 'Sai'],trong='',cot=C));OT.append((xd+(str(v).lower()!='đúng')*cs,y0_,h));y0_+=h
+        day_nd=y0_
+        def ve_dap(y):
+            for l,t_,h in OT:y.mot(0,y.the(l+1,t_+1,l+cs-1,t_+h-1,XANH[0],bo=0,bong=False),False);y.mot(0,dau(y,'tich',l+cs/2-14,t_+h/2-14),False)
     # ---- kiểm tra
-    LD=phan_hoi('dung','Chính xác',S.get('phan_hoi_dung') or 'Em đã làm đúng tất cả.','2E9E44','Đóng','dung.mp3');LS=phan_hoi('Sai','Chưa chính xác',S.get('phan_hoi_sai') or 'Có chỗ chưa đúng (viền đỏ). Em hãy sửa lại.','D64545','Làm lại','sai.mp3')
-    LH=phan_hoi('Het luot','Đáp án đúng',dap_an(S)+(S['phan_hoi_dung'] if isinstance(S.get('phan_hoi_dung'),list) else [S['phan_hoi_dung']] if S.get('phan_hoi_dung') else []),'D64545','Đóng','sai.mp3');LT=phan_hoi('Chua xong','Chưa làm xong','Em hãy làm hết các chỗ rồi bấm Kiểm tra.','C77700','Đóng')
-    khoa=s.thanh(60,y0-6,1020,544,'FFFFFF');fill(khoa,'<srgbClr val="FFFFFF"/><alpha val="1000"/>');khoa.set('name','Khoa bai lam');s.trang_thai(khoa);khoa.set('initState','Hidden');s.mot(0,khoa,False)
+    LD=phan_ung(s,'dung','Correct');LS=phan_ung(s,'Sai','Wrong',S.get('phan_hoi_sai') or 'Đáp án chưa chính xác!');LH=phan_ung(s,'Het luot','Wrong');LT=phan_ung(s,'Chua xong',None,'Em hãy làm hết các chỗ còn trống.')
+    LG,LN=loi_giai(s,S,day_nd,ve_dap)
+    for q in(LD,LH):q.bam(q.r,'hien_lop',LG,luc='OnEnd')
+    s.bam(b,'hien_lop',LN or LG,neu=[(b,True,'Xong')])
     ko=lambda *T:[(b,False,x) for x in T];lam=ko('Rong','Rong2','Xong');dg=[(x['o'],True,'Dung') for x in X]
     for x in X:s.bam(b,'doi',b,'Rong2',neu=[(b,True,'Lan2'),('bien',True,x['bien'],x['trong'])])
     for x in X:s.bam(b,'doi',b,'Rong',neu=ko('Lan2','Rong2','Xong')+[('bien',True,x['bien'],x['trong'])])
-    for q in('Rong','Rong2'):s.bam(b,'hien_lop',LT,neu=[(b,True,q)])
+    for q in('Rong','Rong2'):
+        s.bam(b,'hien_lop',LT,neu=[(b,True,q)])
+        for x in X:s.bam(b,'doi',x['o'],'Trong',neu=[(b,True,q),('bien',True,x['bien'],x['trong'])])
+    for x in X:LT.bam(LT.r,'doi',x['o'],'Normal',neu=[(x['o'],True,'Trong')],luc='OnEnd')
     for x in X:
         s.bam(b,'doi',x['o'],'Normal',neu=lam)
         for a in x['dung']:s.bam(b,'doi',x['o'],'Dung',neu=lam+[('bien',True,x['bien'],a)])
         s.bam(b,'doi',x['o'],'Sai',neu=lam+[(x['o'],False,'Dung')])
+        for z in x.get('cot',[]):
+            for q in('Dung','Sai'):s.bam(b,'doi',z,q,neu=[(x['o'],True,q),(z,True,'Chon')])
+        if k in('dien','chon','dung_sai'):        # sai lượt đầu: chỗ sai về trống để làm lại, chỗ đúng giữ xanh và khoá. Thẻ kéo thì giữ viền đỏ để kéo ra
+            sai=[(x['o'],True,'Sai')]
+            for z in x.get('cot',[]):LS.bam(LS.r,'doi',z,'Normal',neu=sai,luc='OnEnd')
+            LS.bam(LS.r,'bien',x['bien'],x['trong'],neu=sai,luc='OnEnd');LS.bam(LS.r,'doi',x['o'],'Normal',neu=sai,luc='OnEnd')
     if s.B.diem:s.bam(b,'bien',s.B.diem,5,neu=[(b,True,'Lan2')]+dg,phep='add');s.bam(b,'bien',s.B.diem,10,neu=ko('Lan2','Rong','Rong2','Xong')+dg,phep='add')
     s.bam(b,'hien_lop',LD,neu=lam+dg)
     for x in X:s.bam(b,'hien_lop',LH,neu=[(b,True,'Lan2'),(x['o'],True,'Sai')])
@@ -175,7 +194,11 @@ def bai_tap(s,S,t,phan_hoi):
     s.bam(b,'doi',b,'Xong',neu=lam+dg)
     for x in X:s.bam(b,'doi',b,'Xong',neu=[(b,True,'Lan2'),(x['o'],True,'Sai')])
     for x in X:s.bam(b,'doi',b,'Lan2',neu=ko('Lan2','Rong','Rong2','Xong')+[(x['o'],True,'Sai')])
-    s.bam(b,'doi',b,'Normal',neu=[(b,True,'Rong')]);s.bam(b,'doi',b,'Lan2',neu=[(b,True,'Rong2')]);s.bam(b,'doi',khoa,'Normal',neu=[(b,True,'Xong')]);s.mot(giay+1,b);s.khoa_dap_an(60,y0-6,1020,596)
+    s.bam(b,'doi',b,'Normal',neu=[(b,True,'Rong')]);s.bam(b,'doi',b,'Lan2',neu=[(b,True,'Rong2')])
+    if k in('dien','chon','dung_sai'):
+        for x in X:
+            for z in x.get('cot') or [x['o']]:lc=[float(z.find('loc').get(q)) for q in 'ltrb'];s.khoa_bai(*lc,[(x['o'],'Dung')],b,'Khoa o')
+    s.khoa_bai(60,y0-6,1020,540,[(b,'Xong')],b);s.mot(giay+1,b);s.khoa_dap_an(60,y0-6,1020,596)
 def _the_keo(s,kho,w,h,y,cot,giay,mau=None,gh=10):
     """các thẻ kéo xếp giữa khay"""
     M=s.M;o=[]

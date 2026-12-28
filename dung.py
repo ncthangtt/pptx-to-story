@@ -172,7 +172,7 @@ class Slide:
         """nội dung luôn ở giữa slide; nhân vật che nội dung thì bỏ ở slide đó, không thì đặt đúng chỗ của template"""
         L,T,R,D=s.den;v=lambda x:[float(x.find('loc').get(k)) for k in 'ltrb'];co=set()
         for x in s.L:
-            if x.tag in('group','sound','dragDropIntr') or x.find('loc') is None or x.get('name') in('Nhan vat','Khoa dap an','Khoa bai lam'):continue
+            if x.tag in('group','sound','dragDropIntr') or x.find('loc') is None or x.get('name') in('Nhan vat','Khoa dap an','Khoa bai lam','Khoa o'):continue
             l,t,r,b=v(x)
             if r-l>1000 and b-t>580:continue                 # ảnh nền phủ kín slide
             if min(r,R)-max(l,L)>1 and min(b,D)-max(t,T)>1:co.add(s._chu(x)[:40] or 'khối '+(x.get('name') or x.tag))
@@ -184,7 +184,7 @@ class Slide:
         """khối nội dung phải cân quanh trục giữa slide"""
         X=[]
         for x in s.L:
-            if x.tag in('group','sound','dragDropIntr') or x.find('loc') is None or x.get('name') in('Nhan vat','Khoa dap an','Khoa bai lam','Diem'):continue
+            if x.tag in('group','sound','dragDropIntr') or x.find('loc') is None or x.get('name') in('Nhan vat','Khoa dap an','Khoa bai lam','Khoa o','Diem'):continue
             l,t,r,b=(float(x.find('loc').get(k)) for k in 'ltrb')
             if r-l>1000 or b<100 or r<=60 or l>=1020:continue       # nền, tiêu đề, nút và logo ở mép slide
             X.append((l,r))
@@ -199,6 +199,18 @@ class Slide:
         e=[x for x in parse(s.B.S(s.B.M['vo'][vo])).find('shapeLst') if x.tag=='pic' and x.get('assetG').startswith(dau)][0] if vo in s.B.M['vo'] else [x for x in s.B.kho[vo] if x.get('assetG').startswith(dau)][0]
         e=reid(copy.deepcopy(e));e.attrib.pop('parentG',None);setloc(e,l,t,r,b);return e
     # ---- bấm: trigger, trạng thái, lớp (layer)
+    def _nhan_vat_phan_ung(s):
+        """lớp phản ứng của slide luyện tập: nhân vật đổi dáng rồi về dáng cũ. Slide đã phải bỏ nhân vật thì nhân vật chỉ hiện trong lớp"""
+        den=next((e for e in s.L if e.get('name')=='Nhan vat'),None)
+        for y in s.lops:
+            dg=getattr(y,'dang',None)
+            if not dg:continue
+            if den is not None and dg in{q.get('name') for q in den.iter('state')}:
+                T=[s.bam(y.r,'doi',den,dg,luc='OnStart')]+([s.bam(y.r,'doi',den,den.get('initState'),luc='OnEnd')] if dg!='Teach' else [])
+                for k,t in enumerate(T):y.r.find('trigLst').insert(k,t)      # đổi dáng trước, mở lớp khác sau
+            elif s.den and dg!='Teach':
+                e=reid(copy.deepcopy(s.B.goc_bongden[0]));e.attrib.pop('parentG',None)
+                if dg in{q.get('name') for q in e.iter('state')}:e.set('initState',dg);setloc(e,*s.den);e.set('name','Nhan vat');y.mot(0,e,False)
     def nut(s,l,t,r,b,chu,nen=None,mau='lt1,00'):
         """nút bấm: khung bo tròn có chữ font đầu mục. Gắn việc bằng s.bam(nut, ...)."""
         f,pt=s.M['dau'];e=s.the(l,t,r,b,nen or s.M['nhan'],bo=(b-t)/2,bong=False);e.set('handCur','true');e.set('name','Nut')
@@ -231,8 +243,9 @@ class Slide:
         for a,b in cap:
             c=reid(copy.deepcopy(c0));c.set('shpG',a.get('g'));c.set('matchShpG',b.get('g') if b is not None else '00000000-0000-0000-0000-000000000000');c.set('shpMainGrpG','00000000-0000-0000-0000-000000000000');c.set('matchShpMainGrpG','00000000-0000-0000-0000-000000000000');C.append(c);etree.SubElement(O,'g').text=a.get('g')
         e.find('intrProps').set('intrG',G());s.mot(0,e,False);return e
-    def trang_thai(s,e,duc=None,**kieu):
-        """thêm trạng thái cho một khung có chữ. kieu: tên=(màu nền, màu viền, độ dày viền). Chữ nằm ở trạng thái Normal, trạng thái khác dùng lại chữ đó như file thật."""
+    def trang_thai(s,e,duc=None,them={},duoi={},chu={},**kieu):
+        """thêm trạng thái cho một khung có chữ. kieu: tên=(màu nền, màu viền, độ dày viền). Chữ nằm ở trạng thái Normal, trạng thái khác dùng lại chữ đó như file thật.
+        them, duoi: {trạng thái: [vật đặt đè lên, đặt dưới khung]}, toạ độ tính từ góc khung; chu: {trạng thái: hộp chữ riêng}"""
         L=e.find('stateLst');goc=copy.deepcopy(e);w=float(e.find('loc').get('r'))-float(e.find('loc').get('l'));h=float(e.find('loc').get('b'))-float(e.find('loc').get('t'))
         for ten,k in [('Normal',None),*kieu.items()]:
             st=reid(copy.deepcopy(KH['state']));x=reid(copy.deepcopy(goc));x.attrib.pop('parentG',None)
@@ -240,8 +253,15 @@ class Slide:
                 for c in list(x.find(a)):x.find(a).remove(c)
             setloc(x,0,0,w,h);x.set('zOrder','0');x.set('editCtx','Normal');x.set('initState','');x.set('state','106503' if ten=='Normal' else '98311')
             if k:fill(x,RGB(k[0]) if duc is None else f'<srgbClr val="{k[0]}"/><alpha val="{duc*1000}"/>');line(x,RGB(k[1]),k[2])
-            if ten!='Normal' and x.find('text') is not None:x.remove(x.find('text'))
-            st.set('name',ten);st.set('defG',x.get('g'));st.find('shapeLst').append(x);L.append(st)
+            if ten in chu:settext(x,chu[ten].find('text').text)
+            elif ten!='Normal' and x.find('text') is not None:x.remove(x.find('text'))
+            st.set('name',ten);st.set('defG',x.get('g'));V=[*duoi.get(ten,[]),x,*them.get(ten,[])]
+            for i,q in enumerate(V):
+                if q is not x:
+                    q=reid(copy.deepcopy(q));q.attrib.pop('parentG',None)
+                    for a in('editCtx','initState','state'):q.set(a,x.get(a))
+                q.set('zOrder',str(i));st.find('shapeLst').append(q)
+            L.append(st)
         for a in('text','plain'):
             if e.find(a) is not None:e.remove(e.find(a))
         e.set('initState','Normal');e.set('handCur','true');e.set('state','107271')
@@ -251,6 +271,11 @@ class Slide:
     def khoa_dap_an(s,l,t,r,b):
         """tấm gần như trong suốt phủ lên các đáp án trong lúc đang đọc đề"""
         e=s.thanh(l,t,r,b,'FFFFFF');fill(e,'<srgbClr val="FFFFFF"/><alpha val="1000"/>');e.set('name','Khoa dap an');e.attrib.pop('parentG',None);e.set('zOrder',str(s.z));s.z+=1;anim(e,False);s.L.append(e);s.khoa.append(e)
+    def khoa_bai(s,l,t,r,b,neu,nguon,ten='Khoa bai lam'):
+        """tấm trong suốt chặn bấm, ẩn lúc đầu; bấm vào nguon mà đúng một điều kiện (vật, trạng thái) trong neu thì hiện"""
+        e=s.thanh(l,t,r,b,'FFFFFF');fill(e,'<srgbClr val="FFFFFF"/><alpha val="1000"/>');e.set('name',ten);s.trang_thai(e);e.set('initState','Hidden');e.set('handCur','false');s.bam(e,'doi',e,'Normal');s.mot(0,e,False)
+        for v,tt in neu:s.bam(nguon,'doi',e,'Normal',neu=[(v,True,tt)])
+        return e
     def mo_nen(s):
         """màn tối phủ kín slide, đặt dưới bảng nổi của lớp"""
         e=s.thanh(0,0,1080,608,'000000');fill(e,'<srgbClr val="000000"/><alpha val="45000"/>');e.set('name','Nen toi');return e
@@ -273,6 +298,7 @@ class Slide:
         return max(5000,s.giong.ms+800,max(st for _,st in s.tl)+(500 if s.loai=='bia' else 1000))
     def _xong(s,i,n):
         if s.den:s._dat_den()
+        s._nhan_vat_phan_ung()
         if s.loai not in('bia','lop') and s.vo not in('muctieu','noidungbai'):s._soat_giua()
         r=s.r;r.set('name',s.ten);dur=max(5000,max(st for _,st in s.tl)+2000)
         if s.giong:dur=s._khop_giong()
@@ -334,7 +360,7 @@ class Lop(Slide):
         for v in V:etree.SubElement(d.find('clickLst'),'g').text=v.get('g')
         L.r.find('trigLst').append(t)
     def dong(L):
-        dur=max([5000]+[st+2000 for _,st in L.tl]);L.r.find('tmProps').set('min',fmt(dur))
+        dur=getattr(L,'dai',None) or max([5000]+[st+2000 for _,st in L.tl]);L.r.find('tmProps').set('min',fmt(dur))
         for e,st in L.tl:
             c=e.find('tmCtxLst')[0]
             for k,v in dict(start=fmt(st),dur=fmt(dur-st),untilEnd='true',alwysShw='false').items():c.set(k,v)
