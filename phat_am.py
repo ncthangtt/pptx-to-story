@@ -188,16 +188,16 @@ def muc(d,lech=None):
     return 'nghi đọc sai' if (d[3]<=(LECH if lech is None else lech) if len(d)>2 else (d[0]-.45)/.1-d[1]-1>=NGHI) else 'đạt'
 # ---------- tìm từ tiếng Anh trong lời đọc ----------
 def loi_chuan(V,ma):
-    """{slide: [(đoạn đưa cho AI đọc, câu mồi)]}, từ tiếng Anh nằm trong dấu nháy đơn"""
+    """{slide: [(đoạn có từ gốc, câu mồi[, đoạn đưa cho AI đọc khi có từ viết theo âm])]}, từ tiếng Anh nằm trong dấu nháy đơn"""
     import loi_doc,giong
     f=next(iter(glob.glob(glob.escape(V)+'/*loi_doc.json')),None)
-    if f:return {s['so']:[(d['doc'],d.get('moi','')) for d in s['doan']] for s in json.loads(doc(f))['slide']}
+    if f:return {s['so']:[(d['doc'],d.get('moi',''),loi_doc.doc_theo_am(d)) for d in s['doan']] for s in json.loads(doc(f))['slide']}
     return {i:[(loi_doc.chuan(x,ma),'') for x in loi_doc.doan_goc(t)] for i,(t,_) in giong.loi_goc(V).items()}
 def tach(D):
     """[(từ, là tiếng Anh, thứ tự đoạn)]"""
     import moc_audio,loi_doc
     o=[]
-    for n,(t,_) in enumerate(D):
+    for n,(t,*_) in enumerate(D):
         for k,x in enumerate(loi_doc.TAG.split(t)):
             o+=[(w,1,n) for w in re.findall(r'[^\W\d_]+',x.lower())] if k%2 else [(w,0,n) for w in moc_audio.tach_tu(x)]
     return [(w,1 if e and re.fullmatch('[a-z]+',w) else 0,n) for w,e,n in o]      # có dấu tiếng Việt là lỗi gõ hoặc tên riêng, không phải tiếng Anh
@@ -249,21 +249,25 @@ def ten_file(g,t):
         d=moc_audio.do_dai_ms(f[n])/1000
         if t<d+giong.NGHI or n==g.thu_tu[-1]:return n,max(0,t)
         t-=d+giong.NGHI
-NOI={'đọc sai':'Gần như chắc đọc sai, nên thu lại','nghi đọc sai':'Có thể đọc sai','không kiểm được':'Máy không kiểm được, nghe giúp'}
+NOI={'đọc sai':'Gần như chắc đọc sai, nên tạo lại','nghi đọc sai':'Có thể đọc sai','không kiểm được':'Máy không kiểm được, nghe giúp'}
+CACH_SUA='''<h2>Từ đọc sai thì sửa thế nào</h2><ol><li>Tạo lại đoạn đó vài lần, vẫn giữ câu mồi. Mỗi lần AI đọc một khác, nên chọn lần đúng nhất.</li><li>Vẫn sai thì viết từ đó theo âm trong ô tạo giọng, thử vài cách viết. Đừng sửa lời trong PPT, vì phụ đề lấy từ đó.</li><li>Cắt câu mồi, thay file trong thư mục giọng rồi kiểm lại.</li></ol><p>Máy có thể bỏ sót hoặc báo nhầm. Người làm giọng vẫn phải tự nghe các từ tiếng Anh, kể cả từ máy cho qua ở cuối trang.</p>'''
 def dong_giong(K):
-    g,m=giong_nao(K);return {'Anh-Mỹ':'CẢ BÀI ĐỌC GIỌNG ANH-MỸ. Chọn lại giọng Anh-Anh trong công cụ tạo giọng rồi tạo lại, đừng sửa từng từ.','Anh-Anh':'Giọng của cả bài: Anh-Anh.','chưa rõ':'Giọng của cả bài: máy chưa kết luận được Anh-Anh hay Anh-Mỹ, nghe thử vài từ.'}[g]
+    g,m=giong_nao(K);return {'Anh-Mỹ':'Giọng của cả bài nghiêng về Anh-Mỹ. Máy không báo từng từ vì lí do này, các từ bên dưới là nghi sai âm.','Anh-Anh':'Giọng của cả bài: Anh-Anh.','chưa rõ':'Giọng của cả bài: máy chưa kết luận được Anh-Anh hay Anh-Mỹ, nghe thử vài từ.'}[g]
 def bao(K,khong,G,LOI,f,ma=''):
     """ghi trang nghe lại, trả về các dòng tóm tắt"""
+    def nghe(k):
+        n,t=ten_file(G[k['slide']],k['giay']);a=max(0,k['giay']-.35);r=subprocess.run(['ffmpeg','-v','error','-ss','%.2f'%a,'-t','%.2f'%min(6,k['het']-k['giay']+.7),'-i',G[k['slide']].mp3,'-ac','1','-b:a','64k','-f','mp3','-'],capture_output=True).stdout
+        return f'<b>Slide {k["slide"]}</b> {e(n)}, giây {t:.1f}',f'<audio controls preload=none src="data:audio/mpeg;base64,{base64.b64encode(r).decode()}"></audio>'
     X=xep(K);P=json.loads(doc(C+'/mon/phat_am.json'));P={**(json.loads(doc(NHA+'/tu_them.json')) if os.path.isfile(NHA+'/tu_them.json') else {}),**P};e=html.escape
     dat=sum(k['muc']=='đạt' for k in K);L=[f'Phát âm: {len(K)} lượt từ tiếng Anh, máy cho qua {dat}, cần nghe lại {len(K)-dat}.',dong_giong(K)]+(['Chữ lạ không có trong từ điển tiếng Anh, máy bỏ qua: '+', '.join(khong)] if khong else []);H=[]
     for (w,m),Q in X:
         ch=[]
         for k in Q:
-            n,t=ten_file(G[k['slide']],k['giay']);a=max(0,k['giay']-.35);r=subprocess.run(['ffmpeg','-v','error','-ss','%.2f'%a,'-t','%.2f'%min(6,k['het']-k['giay']+.7),'-i',G[k['slide']].mp3,'-ac','1','-b:a','64k','-f','mp3','-'],capture_output=True).stdout
-            d,moi=LOI[k['slide']][k['doan']];ch.append(f'<div class=c><b>Slide {k["slide"]}</b> {e(n)}, giây {t:.1f}{"" if not k["diem"] or len(k["diem"])<3 or not k["diem"][4] else ". Máy nghe ra: /"+e(re.sub("[0-9]","",k["diem"][4]))+"/"}<audio controls preload=none src="data:audio/mpeg;base64,{base64.b64encode(r).decode()}"></audio><details><summary>Đoạn lời cần tạo lại</summary>{"<p>"+e(moi)+"</p>" if moi else ""}<p>{e(d)}</p></details></div>')
+            cho_,am=nghe(k);d,moi,*r=LOI[k['slide']][k['doan']];d=r[0] if r else d;ch.append(f'<div class=c>{cho_}{"" if not k["diem"] or len(k["diem"])<3 or not k["diem"][4] else ". Máy nghe ra: /"+e(re.sub("[0-9]","",k["diem"][4]))+"/"}{am}<details><summary>Đoạn lời cần tạo lại</summary>{"<p>"+e(moi)+"</p>" if moi else ""}<p>{e(d)}</p></details></div>')
         L.append(f'  {NOI[m]}: {w} ('+', '.join(f'slide {k["slide"]} giây {k["giay"]:.1f}' for k in Q)+')')
         H.append(f'<section class="{"do" if m=="đọc sai" else ""}"><h2>{e(w)} <i>{"/"+e(ipa(P[w][0]))+"/" if w in P else ""}</i></h2><p>{NOI[m]}. <a href="https://dictionary.cambridge.org/pronunciation/english/{w}" target=_blank rel=noopener>Nghe mẫu UK ở Cambridge</a></p>{"".join(ch)}</section>')
-    ghi(f,f'''<!DOCTYPE html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Phát âm {e(ma)}</title><style>body{{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#222;background:#fff}}h1{{font-size:24px}}h2{{font-size:20px;margin:0}}h2 i{{font-weight:400;font-style:normal;color:#555}}section{{border:1px solid #ccc;border-left:6px solid #d99a00;border-radius:6px;padding:12px 16px;margin:14px 0}}section.do{{border-left-color:#c62828}}section p{{margin:4px 0 8px}}.c{{margin:8px 0}}audio{{display:block;height:36px;width:100%;max-width:360px;margin:4px 0}}details{{color:#444}}</style><h1>Từ tiếng Anh cần nghe lại {e(ma)}</h1><p>{e(L[0])}<br>{'<br>'.join(e(x) for x in L[1:1+(2 if khong else 1)])}</p>{"".join(H) or "<p>Không có chỗ nào phải nghe lại.</p>"}</html>''')
+    Q=[k for k in K if k['muc']=='đạt'];qua=f'<details class=q><summary>Nghe nốt {len(Q)} lượt từ máy cho qua</summary>'+''.join(f'<div class=c><b>{e(k["tu"])}</b>. {" ".join(nghe(k))}</div>' for k in Q)+'</details>' if Q else ''
+    ghi(f,f'''<!DOCTYPE html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Phát âm {e(ma)}</title><style>body{{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#222;background:#fff}}h1{{font-size:24px}}h2{{font-size:20px;margin:0}}h2 i{{font-weight:400;font-style:normal;color:#555}}section{{border:1px solid #ccc;border-left:6px solid #d99a00;border-radius:6px;padding:12px 16px;margin:14px 0}}section.do{{border-left-color:#c62828}}section p{{margin:4px 0 8px}}.c{{margin:8px 0}}audio{{display:block;height:36px;width:100%;max-width:360px;margin:4px 0}}details{{color:#444}}.q{{margin:24px 0}}.q summary{{font-weight:600;cursor:pointer}}</style><h1>Từ tiếng Anh cần nghe lại {e(ma)}</h1><p>{e(L[0])}<br>{'<br>'.join(e(x) for x in L[1:1+(2 if khong else 1)])}</p>{CACH_SUA}{"".join(H) or "<p>Máy không nghi từ nào.</p>"}{qua}</html>''')
     return L
 def thu():
     """thử trên máy này: tạo giọng mẫu cho một từ mới, rồi chấm một bản đọc đúng và một bản đọc nhầm từ khác"""

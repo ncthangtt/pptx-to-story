@@ -190,6 +190,13 @@ def rut(vao, ra, ma=''):
 
 # ---------- kiểm ----------
 def cac_tag(s): return list(dict.fromkeys(m[1] for m in TAG.finditer(s)))
+def doc_theo_am(d):
+    """lời đưa cho AI đọc: từ khai trong viet_am được thay bằng cách viết theo âm, đưa ra ngoài dấu nháy. `doc` giữ từ gốc để kiểm phát âm."""
+    V = {k.lower(): v.strip() for k, v in (d.get('viet_am') or {}).items()}
+    if not V: return d['doc']
+    M = re.compile(r'(?<!\w)(%s)(?!\w)' % '|'.join(re.escape(k) for k in sorted(V, key=len, reverse=True)), re.I)
+    def thay(m): return ' '.join(V[x.lower()] if i % 2 else "'" + x.strip() + "'" for i, x in enumerate(M.split(m[1])) if x.strip())
+    return TAG.sub(thay, d['doc'])
 def tu_so(s): return [w.lower() for w in re.findall(r'[%s]+' % CHU, s)]
 def kiem(K):
     L = []; N = []; D = []; bo = {w.lower() for w in K.get('bo_qua', [])}
@@ -217,6 +224,9 @@ def kiem(K):
                 if co_dau(m) or re.search(r'\d', m): L.append(f'{o}: câu mồi phải thuần tiếng Anh, không có số')
                 if len(re.findall(r'[.!?](?:\s|$)', m)) != 1: L.append(f'{o}: câu mồi phải là đúng một câu, có dấu chấm cuối')
                 if dem(m) > CAU_MOI_TOI_DA: N.append(f'{o}: câu mồi dài {dem(m)} từ, nên dưới {CAU_MOI_TOI_DA}')
+            for k, v in (d.get('viet_am') or {}).items():
+                if not any(re.search(r'(?<!\w)' + re.escape(k) + r'(?!\w)', t, re.I) for t in T): L.append(f"{o}: viet_am có '{k}' nhưng đoạn này không có từ đó trong dấu nháy")
+                if not v.strip() or re.search(r"['\d]", v): L.append(f"{o}: cách viết theo âm của '{k}' đang trống, có số hoặc dấu nháy")
             if T and dem(x) > DAI_TOI_DA: L.append(f'{o}: có tiếng Anh mà dài {dem(x)} từ, chia nhỏ còn khoảng 40 đến {DAI_ANH}')
             elif not T and dem(x) > DAI_VIET * 1.3: N.append(f'{o}: dài {dem(x)} từ, nên chia')
         # so với bản máy chuẩn hoá từ lời gốc: chỉ còn lại những chỗ người hoặc AI sửa tay
@@ -237,8 +247,9 @@ def ten_file(s, j): return f'Slide{s["so"]}' + ('' if len(s['doan']) == 1 else '
 def dau_slide(s): return f'Slide {s["so"]}' + (f': {s["tieu_de"]}' if s['tieu_de'] else '')
 DAN = ['Mỗi khung dưới đây là một lần tạo giọng. Chép cả khung, tạo giọng, rồi lưu đúng tên ghi phía trên khung.',
        'Dòng tiếng Anh màu xanh là câu mồi để AI đọc đúng giọng Anh. Tạo xong thì cắt bỏ câu này.',
-       'Sai đoạn nào thì chỉ tạo lại đoạn đó. Nghe kỹ các từ ghi ở dòng "Nghe kỹ".']
-def dan(K): return [t for t in DAN if any(d['moi'] for s in K['slide'] for d in s['doan']) or 'câu mồi' not in t]
+       'Sai đoạn nào thì chỉ tạo lại đoạn đó. Tự nghe từng từ ghi ở dòng "Nghe kỹ", đừng chỉ dựa vào máy kiểm.',
+       'Từ tiếng Anh đọc sai: tạo lại vài lần, vì mỗi lần AI đọc một khác. Vẫn sai thì viết từ đó theo âm trong ô tạo giọng rồi nghe lại. Đừng sửa lời trong PPT.']
+def dan(K): return [t for t in DAN if any(d['moi'] for s in K['slide'] for d in s['doan']) or 'câu mồi' not in t and 'tiếng Anh' not in t]
 def xuat(K, ra, phan=''):
     from docx import Document
     from docx.shared import Pt, RGBColor, Cm
@@ -280,7 +291,7 @@ def xuat(K, ra, phan=''):
             t = d.add_table(1, 1); t.style = 'Table Grid'; c = t.cell(0, 0); p = c.paragraphs[0]
             pr = t.rows[0]._tr.get_or_add_trPr(); pr.append(OxmlElement('w:cantSplit'))
             if x.get('moi'): chu(p, x['moi'].strip(), XANH); p = c.add_paragraph()
-            c.paragraphs[0].paragraph_format.space_before = Pt(3); p.paragraph_format.space_after = Pt(3); chu(p, x['doc'])
+            c.paragraphs[0].paragraph_format.space_before = Pt(3); p.paragraph_format.space_after = Pt(3); chu(p, doc_theo_am(x))
     d.save(ra); print('Đã ghi', ra)
 
 def gdoc(K, thu_muc):

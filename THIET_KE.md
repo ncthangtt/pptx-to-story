@@ -29,9 +29,9 @@ Xem TIM_ANH.md: tìm Wikimedia Commons trước, mở từng ảnh ra xem, đưa
 
 ## 4. Lời đọc cho AI giọng nói
 
-Xem LOI_DOC.md: AI viết kí hiệu, số, công thức thành chữ, chia đoạn ngắn, thêm câu mồi tiếng Anh, giao `<mã>_LOI_DOC.docx`. Để file này trong thư mục đầu vào. Làm **sau khi người soạn đã chốt nội dung** (SOAT_NOI_DUNG.md). Thiết kế tự tạo giọng.
+Xem LOI_DOC.md: AI viết kí hiệu, số, công thức thành chữ, chia đoạn ngắn, thêm câu mồi tiếng Anh, giao `<mã>_LOI_DOC.docx`. Để file này trong thư mục đầu vào. Làm **sau khi người soạn đã chốt nội dung** (SOAT_NOI_DUNG.md). Thiết kế tự tạo giọng. Bài có tiếng Anh thì làm thủ công và nghe kĩ từng từ: từ đọc sai thì tạo lại vài lần hoặc viết theo âm (LOI_DOC.md, mục Dặn thiết kế).
 
-Có file giọng rồi thì để vào `giong/` và chạy `python3 phat_am.py <đầu vào> <mã bài>` **trước khi giao**: máy nghe hết các từ tiếng Anh, chỉ đưa ra chỗ đáng nghi. Người dùng chỉ nghe các chỗ đó. Xem PHAT_AM.md.
+Có file giọng rồi thì để vào `giong/` và chạy `python3 phat_am.py <đầu vào> <mã bài>` **trước khi giao**: máy nghe các từ tiếng Anh và chỉ ra chỗ đáng nghi để nghe trước. Máy có thể sót, nên người làm giọng vẫn phải tự nghe. Xem PHAT_AM.md.
 
 ## 5. Giao cho học liệu
 
