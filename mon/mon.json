@@ -154,7 +154,7 @@
    "tong_ket": "giua",
    "muc_tieu": {"tieu_de": {"dau_muc": 1, "t": 52}, "khung": {"o": [100, 980], "nen": "FFFFFF", "duc": 78, "bo": 27}, "hang_t": 20, "hang": {"l": 130, "r": 950, "cao": 60, "ho": 26, "dau": {"kieu": "so", "hinh": "tron", "l": 130, "r": 188, "nen": "F78C22", "vien": "FFFFFF", "net": 4, "mau_chu": "lt1,00"}, "chu": [208, 950]}},
    "noi_dung_bai": {"tieu_de": {"dau_muc": 1, "t": 52}, "cot": 3, "the_cot": {"nen": "FFFFFF", "duc": 89, "net": 3, "bo": 14, "cao": 300, "dau": 59, "nhan": true, "dam": true, "mau": ["FC762E", "29BDE6", "53AF32"]}, "khung": {"o": [100, 980], "nen": "FFFFFF", "duc": 78, "bo": 27}, "hang_t": 20, "hang": {"l": 130, "r": 950, "cao": 60, "ho": 26, "dau": {"kieu": "nhan", "l": 130, "r": 188, "nen": "F78C22", "mau_chu": "lt1,00", "bo": 14}, "chu": [208, 950]}},
-   "phan": {"khung": {"o": [157, 923], "t": 150, "cao": 280, "nen": "FDF8E8", "vien": "FDDF98", "net": 8, "bo": 28}, "nhan": {"nen": "FA9433", "vien": "FFFFFF"}, "pt": [28, 28], "hoa": false, "mau1": "dk1,00", "mau2": "dk1,00", "muc": {"w": 600}}
+   "phan": {"khung": {"o": [157, 923], "t": 150, "cao": 280, "nen": "FDF8E8", "vien": "FDDF98", "net": 8, "bo": 28}, "nhan": {"nen": "FA9433", "vien": "FFFFFF"}, "pt": [28, 28], "hoa": false, "mau1": "lt1,00", "mau2": "dk1,00", "muc": {"w": 600}}
   }
  },
  "SH10": {

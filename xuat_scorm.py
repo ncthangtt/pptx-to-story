@@ -121,8 +121,14 @@ class Story:
         if t0=='group' or t0=='sound':return ''
         if t0 in('pic','svgimage'):
             s.dem('ảnh GIF' if (s.media.get(x.get('assetG')) or '').lower().endswith('.gif') else 'ảnh')
-            if x.find('crop') is not None:s.dem('ảnh có vùng cắt (crop): vẽ nguyên ảnh, chưa cắt',False)
             u=s.url(x.get('assetG'));al=x.find('altTextGenerationData');al=html.escape(al.get('originalText') or '') if al is not None else ''
+            c=x.find('crop/rect');n=s.media.get(x.get('assetG'))
+            if c is not None and n:                      # vùng cắt tính bằng điểm ảnh của ảnh gốc: đặt ảnh lớn trong khung che phần thừa
+                W,H=Image.open(io.BytesIO(s.z.read(n))).size;a,b,r_,d=(float(c.get(k)) for k in 'ltrb')
+                if r_-a>1 and d-b>1 and r_<=W*1.02 and d<=H*1.02:
+                    if a>.5 or b>.5 or r_<W-.5 or d<H-.5:
+                        kx,ky=w/(r_-a),h/(d-b);return f'<div class="s" style="{pos}overflow:hidden;{bong}{"transform:"+" ".join(tf)+";" if tf else ""}"><img alt="{al}" src="{u}" style="position:absolute;max-width:none;left:{-a*kx:.2f}px;top:{-b*ky:.2f}px;width:{W*kx:.2f}px;height:{H*ky:.2f}px"></div>'
+                else:s.dem('ảnh có vùng cắt (crop) không đọc được: vẽ nguyên ảnh',False)
             return f'<img alt="{al}" src="{u}" style="{pos}{bong}{"transform:"+" ".join(tf)+";" if tf else ""}">'
         if t0=='table':
             s.dem('bảng');tb=x.find('table');cs=[float(c.get('width')) for c in tb.find('columns')];y=0;o=''
