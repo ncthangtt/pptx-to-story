@@ -67,6 +67,7 @@ Cả hai vị trí đều nên soát PPT với lời giảng trước khi thu gi
 2. **Rà file.** `python3 ra_soat.py <thư mục người dùng gửi> hoc_lieu [mã bài]`. File để lẫn lộn cũng được. Lệnh in ba phần: đã rõ, cần hỏi, AI tự xem thêm. Cuối cùng là bài học từ các bài trước, **phải làm theo**.
 3. **Tự xem thêm rồi hỏi một lượt.** Làm hết phần "AI TỰ XEM THÊM": mở từng slide PPT, đọc kịch bản, mở ảnh. Sau đó gửi người dùng **một tin nhắn duy nhất**: một hai câu nói mình đã hiểu bài thế nào, rồi các câu hỏi đánh số, câu nào cũng kèm đề xuất. Quy tắc hỏi:
    - Tự kiểm được thì không hỏi. Không hỏi lại điều đã rõ.
+   - **Nhận xét (comment) của người duyệt trên PPT** được in ra kèm số slide. Mở slide xem đã sửa sẵn chưa, chưa thì phải làm theo. Nói lại với người dùng từng cái và định làm thế nào; chỗ chưa rõ, trái với kịch bản hoặc SGK thì hỏi.
    - Hỏi cho đủ những gì ảnh hưởng tới nội dung: thiếu file, PPT lệch kịch bản, đáp án chưa ghi, số liệu mâu thuẫn, chữ nghi sai.
    - Cuối tin ghi: trả lời "theo đề xuất" là được.
    - Chưa có giọng thì soát theo SOAT_NOI_DUNG.md, gửi kèm `<mã>_CAN_CHOT.docx` để người soạn chốt trước khi thu.
@@ -93,7 +94,8 @@ Cả hai vị trí đều nên soát PPT với lời giảng trước khi thu gi
 
    Chỗ nào chưa đạt thì sửa kế hoạch và chạy lại. Không sửa được thì nói rõ slide nào còn xấu, xấu chỗ nào. **Không gửi bài với câu "đã kiểm" khi chưa mở ảnh.**
 9. Đọc `_KIEM_CHU.txt` và sửa các chỗ nhắc cho đúng. Đọc `_GIONG.txt`: dòng "đoán", "ước" và "XEM LẠI" cần người nghe lại. Muốn ép một khối hiện đúng cụm từ thì thêm `"moc"`.
-10. Giao `.story`, gói SCORM, danh sách chỗ cần người xem. Bản nháp thì giao kèm `_CAN_THIET_KE.docx` để họ gửi thiết kế. Nhắc họ mở thử `.story` bằng Storyline, và chỉnh tay lúc nào cũng được.
+10. **Đối chiếu từng nhận xét của người duyệt trước khi giao.** Cuối lệnh dựng có mục "NHẬN XÉT CỦA NGƯỜI DUYỆT". Với từng cái, mở ảnh slide đó ra xem đã đúng yêu cầu chưa rồi điền `cach_xu_ly` trong `nhan_xet.json` ở thư mục đầu vào, ví dụ "đã bỏ nét đứt ở đồ thị 2" hoặc "chuyển thiết kế vẽ lại". Chưa làm thì không điền. `python3 nhan_xet.py <đầu vào>` in lại sổ. Còn `[CHƯA]` thì chưa giao bản chính; bản nháp thì nói rõ cái nào chưa xong, ai làm.
+11. Giao `.story`, gói SCORM, danh sách chỗ cần người xem. Bản nháp thì giao kèm `_CAN_THIET_KE.docx` để họ gửi thiết kế. Nhắc họ mở thử `.story` bằng Storyline, và chỉnh tay lúc nào cũng được.
 
 ## Đợt 2: thiết kế đã gửi ảnh và giọng
 
@@ -142,7 +144,7 @@ python3 bai_hoc.py ghi VL "Công thức chính để khung đậm riêng, không
 
 ## Quy tắc
 
-- Số slide và nội dung theo PPT, **giữ nguyên chữ, không rút gọn**, chỉ đổi cách bày. Kịch bản lệch PPT thì theo PPT và báo lại. Không tự thêm slide; câu trắc nghiệm ngoài PPT chỉ thêm khi người dùng đồng ý, và phải ghi `"ngoai_ppt": true`.
+- Số slide và nội dung theo PPT, **giữ nguyên chữ, không rút gọn**, chỉ đổi cách bày. Kịch bản lệch PPT thì theo PPT và báo lại. Người duyệt ghi nhận xét (comment) trên PPT bảo sửa chữ thì sửa theo nhận xét và báo lại. Không tự thêm slide; câu trắc nghiệm ngoài PPT chỉ thêm khi người dùng đồng ý, và phải ghi `"ngoai_ppt": true`.
 - Đúng font và cỡ chữ đã khai cho môn trong `mon/mon.json`, kể cả font công thức. Không tự thu nhỏ. Chật thì tách khối, rút ảnh, hoặc hỏi.
 - Không đổi nền, màu, bố cục của template.
 - Không tự thêm dòng nguồn ảnh lên slide, không cắt mất dòng nguồn có sẵn trong ảnh.

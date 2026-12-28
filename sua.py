@@ -55,5 +55,6 @@ def main(A):
     if q and '(không có)' not in q[0]:print('SCORM còn thiếu so với .story:',q[0])
     if BS and chay('can_thiet_ke.py',BS,f'{R}/{M}_CAN_THIET_KE.docx',loi=False)[0]==5 and os.path.isfile(R+'/BAN_NHAP.txt'):
         os.remove(R+'/BAN_NHAP.txt');print('Không còn là bản nháp. Trước khi nộp vẫn phải xem lại các chỗ XEM LẠI ở trên.')
+    if os.path.basename(PPT)=='ppt.pptx':import nhan_xet;nhan_xet.bao(os.path.dirname(PPT) or '.',f'{R}/{M}_NHAN_XET.txt')
     print('XONG:',R)
 if __name__=='__main__':chinh(main)

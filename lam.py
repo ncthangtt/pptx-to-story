@@ -47,5 +47,6 @@ def main(A):
     if NHAP:x='BẢN NHÁP (NHAP=1): có thể còn thiếu ảnh hoặc giọng, không dùng để nộp.';print(x);ghi(R+'/BAN_NHAP.txt',x+'\n')
     elif os.path.isfile(R+'/BAN_NHAP.txt'):os.remove(R+'/BAN_NHAP.txt')
     if os.path.isfile(KH):chay('can_thiet_ke.py',V,f'{R}/{M}_CAN_THIET_KE.docx',loi=False)
+    import nhan_xet;nhan_xet.bao(V,f'{R}/{M}_NHAN_XET.txt')
     print(f'XONG: {R}\nViệc còn lại của người: mở ảnh trong {R}/xem_truoc/ xem từng slide, rồi mở .story bằng Storyline 360 để kiểm và publish.')
 if __name__=='__main__':chinh(main)

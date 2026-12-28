@@ -293,6 +293,9 @@ def lam(D,ma,mon):
         g=mau_bo_cuc.goi_y(o,sorted(SO.get(i,[]),key=lambda v:v.l) if SO.get(i) else False)
         if g and not mau_bo_cuc.soat('',dict(o,bo_cuc=g[0])):
             o['bo_cuc']=g[0];KQ[i-1]={k:o[k] for k in sorted(o,key=lambda k:k=='khoi')};GY.append(f'slide {i} "{g[0]}" ({g[1]})')
+    import nhan_xet
+    for a in nhan_xet.doc(D+'/ppt.pptx'):
+        if not a['da_xong']:BC.append('NHẬN XÉT CỦA NGƯỜI DUYỆT, phải làm theo hoặc hỏi lại: '+nhan_xet.dong(a))
     if GY:BC.append('BỐ CỤC MẪU máy chọn sẵn, so với PPT rồi giữ hoặc đổi: '+'; '.join(GY))
     trong=[i for i,o in enumerate(KQ,1) if o['kieu']=='noi_dung' and not o.get('bo_cuc') and len(o.get('khoi') or [])>=3]
     if trong:BC.append(f'slide {", ".join(map(str,trong))}: chưa có bố cục. Mở ảnh PPT, xem các ý quan hệ với nhau thế nào (so sánh, trình tự, nguyên nhân, nhóm...) rồi chọn "bo_cuc" theo BO_CUC.md')

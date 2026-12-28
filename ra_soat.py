@@ -5,7 +5,7 @@ In ba phần: ĐÃ RÕ, CẦN HỎI (kèm đề xuất), AI TỰ XEM THÊM. Ghi 
 Thư mục chưa cần xếp theo tên chuẩn; file để lẫn lộn cũng được."""
 import sys,os,re,zipfile,unicodedata,collections
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import bai_hoc,hinh_can
+import bai_hoc,hinh_can,nhan_xet
 from dung import MON,tim_mon
 MON_TEN={'VL':'vật l[íý]','HH':'h[oó][aá](?: học)?','SH':'sinh(?: học)?','DL':'địa l[íý]','LS':'lịch sử','TO':'toán','TA':'tiếng anh'}
 DANG=[('trắc nghiệm',r'trắc nghiệm|chọn đáp án|chọn câu trả lời|khoanh','trac_nghiem'),('kéo thả, nối',r'kéo[ -]?thả|kéo .{0,20}vào|nối (?:cột|ý|mỗi|các)|ghép (?:cột|ý|nối)','keo_tha'),('điền vào chỗ trống',r'điền (?:từ|số|vào|chữ|dấu)|chỗ trống','dien'),('đúng hay sai',r'đúng (?:hay|hoặc) sai|đúng ?/ ?sai|\(đ\)|đúng ghi đ','dung_sai'),('phân loại',r'phân loại|xếp .{0,30}(?:vào|thành) .{0,10}nhóm','phan_loai')]
@@ -74,6 +74,10 @@ def ra(V,ma=None,tk=False):
         if len(F['ppt'])>1:hoi(f'Có {len(F["ppt"])} file PowerPoint: {nam(F["ppt"])}. Làm theo file nào?','file sửa gần nhất: '+os.path.basename(max(F['ppt'],key=lambda f:os.path.getmtime(os.path.join(V,f)))))
         try:P=doc_ppt(os.path.join(V,max(F['ppt'],key=lambda f:os.path.getmtime(os.path.join(V,f)))));RO.append(f'PPT có {len(P)} slide.'+(' Ảnh đặt tên theo số slide của PPT' if tk else f' Bài sẽ có đúng {len(P)} slide, giữ nguyên chữ như PPT'))
         except Exception as e:hoi(f'Không mở được file PowerPoint ({type(e).__name__}). Gửi lại file được không?','lưu lại bằng PowerPoint dạng .pptx')
+        try:NX=nhan_xet.doc(os.path.join(V,max(F['ppt'],key=lambda f:os.path.getmtime(os.path.join(V,f)))))
+        except Exception:NX=[];TU.append('không đọc được nhận xét (comment) trong PPT: mở PowerPoint xem có cái nào không')
+        if NX:
+            RO.append(f'PPT có {len(NX)} nhận xét (comment) của người duyệt, nói lại cho người dùng từng cái và sẽ làm thế nào');TU.append('NHẬN XÉT CỦA NGƯỜI DUYỆT TRÊN PPT. Mở slide xem đã sửa sẵn chưa, chưa thì phải làm theo; chỗ chưa rõ hoặc trái với kịch bản thì hỏi. Xử lý xong ghi vào nhan_xet.json (python3 nhan_xet.py <đầu vào>):'+''.join(f'\n      {k}. {nhan_xet.dong(a)}'+(' (đã đánh dấu xong trên PowerPoint)' if a['da_xong'] else '') for k,a in enumerate(NX,1)))
     if F['kb']:
         q=sorted(F['kb'],key=lambda f:('kich' in f.lower() or 'kịch' in N(f).lower(),os.path.getsize(os.path.join(V,f))))[-1]
         try:kb,nk,loi=doc_kb(os.path.join(V,q));RO.append(f'kịch bản: {os.path.basename(q)}'+(', có cột lời giảng' if loi else ''))
