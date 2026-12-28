@@ -3,6 +3,8 @@ name: pptx-to-story
 description: Dựng bài giảng Articulate Storyline (.story) và SCORM từ PPT, và chuẩn bị ảnh, lời đọc cho bài. Dùng khi được bảo dựng bài hoặc làm ảnh cho bài kèm mã như DL10B07, soát PPT trước khi thu giọng, sửa hay xuất SCORM file .story.
 ---
 
+**Trước mỗi bài, kiểm tra kho có bản mới không** (mục đầu của `AGENTS.md`): có thì cập nhật và báo người dùng một câu; lỗi mạng thì dùng bản đang có. Không cập nhật giữa chừng một bài.
+
 # Dựng bài giảng Storyline từ PPT
 
 Skill này chạy bộ công cụ ở https://github.com/ncthangtt/pptx-to-story. Trả lời người dùng bằng tiếng Việt, lời thường, họ thường không biết lập trình.

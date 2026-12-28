@@ -385,29 +385,29 @@ def trac_nghiem(s,S,t):
             s.trang_thai(e,Hover=(M['nhat'],M['nhan'],2),Selected=(M['nhat'],M['nhan'],3),dung=luyen_tap.XANH,Sai=luyen_tap.DO,Disabled=('F1F3F5','C9CED6',2),them=goc,duc=35 if ct else None) if not nhieu else s.trang_thai(e,Hover=(M['nhat'],M['nhan'],2),Selected=(M['nhat'],M['nhan'],3),dung=luyen_tap.XANH,Sai=luyen_tap.DO,Disabled=('F1F3F5','C9CED6',2),them=goc,duc=35 if ct else None)
             O.append(e)
         y+=cao[r]+14
-    hai=n>2 or nhieu;ps=S.get('phan_hoi_sai') or ('Đáp án chưa chính xác!' if nhieu else None)      # hai: có hai lượt làm
+    ps=S.get('phan_hoi_sai') or ('Đáp án chưa chính xác!' if nhieu else None)
     def hien(giay,i,e):
         if i in nen_ct:s.nhom(giay,*nen_ct[i])
         s.mot(giay,e)
     D=[O['ABCDEF'.index(q)] for q in d];X=[e for e in O if e not in D];LD=luyen_tap.phan_ung(s,'dung','Correct')
-    LS=luyen_tap.phan_ung(s,'Sai','Wrong',ps) if hai else None;LH=luyen_tap.phan_ung(s,'Het luot','Wrong')
+    LS=luyen_tap.phan_ung(s,'Sai','Wrong',ps);LH=luyen_tap.phan_ung(s,'Het luot','Wrong') if n>2 or nhieu else None      # câu hai lựa chọn: sai một lần thì chỉ còn đáp án đúng
     LG,LN=luyen_tap.loi_giai(s,S,y-14)
     for q in(LD,LH):
-        if LG:q.bam(q.r,'hien_lop',LG,luc='OnEnd')
+        if LG and q:q.bam(q.r,'hien_lop',LG,luc='OnEnd')
     if not nhieu:
         c=D[0];mo=[c,*X]                # hai lượt: lượt đầu đánh dấu đáp án sai, lượt sau hiện đáp án đúng rồi khoá
-        if LN:b=s.nut(440,546,640,588,'BÀI GIẢI');b.set('initState','Hidden');s.trang_thai(b,Hover=(M['nhan'],'FFFFFF',2));b.set('initState','Hidden');s.bam(b,'hien_lop',LN)
+        if LN:b=s.nut(440,544,640,589,'BÀI GIẢI');b.set('initState','Hidden');s.trang_thai(b,Hover=(M['nhan'],'FFFFFF',2));b.set('initState','Hidden');s.bam(b,'hien_lop',LN)
         for e in X:
             K=[q for q in X if q is not e];chua=[(e,False,'Sai'),(c,False,'dung')]
-            if hai:s.bam(e,'hien_lop',LS,neu=chua+[(q,False,'Sai') for q in K])
-            for q in K if hai else [None]:
-                da=[(q,True,'Sai')] if hai else []
+            s.bam(e,'hien_lop',LS,neu=chua+[(q,False,'Sai') for q in K])
+            for q in K:
+                da=[(q,True,'Sai')]
                 s.bam(e,'hien_lop',LH,neu=chua+da)
                 if LN:s.bam(e,'doi',b,'Normal',neu=chua+da)
             s.bam(e,'doi',e,'Sai',neu=[(c,False,'dung')])
-            for q in K if hai else [None]:s.bam(e,'doi',c,'dung',neu=[(q,True,'Sai')] if hai else [])
+            for q in K:s.bam(e,'doi',c,'dung',neu=[(q,True,'Sai')])
         if s.B.diem:
-            for q in X if hai else []:s.bam(c,'bien',s.B.diem,5,neu=[(c,False,'dung'),(q,True,'Sai')],phep='add')
+            for q in X:s.bam(c,'bien',s.B.diem,5,neu=[(c,False,'dung'),(q,True,'Sai')],phep='add')
             s.bam(c,'bien',s.B.diem,10,neu=[(c,False,'dung')]+[(q,False,'Sai') for q in X],phep='add')
         s.bam(c,'hien_lop',LD,neu=[(c,False,'dung')])
         if LN:s.bam(c,'doi',b,'Normal')
@@ -426,8 +426,8 @@ def trac_nghiem(s,S,t):
         s.bam(b,'hien_lop',LD,neu=khac('Xong')+het)
         for q in lech:s.bam(b,'hien_lop',LH,neu=[(b,True,'Lan2'),q])
         l1=khac('Lan2','Rong','Rong2','Xong')
-        for q in X:s.bam(b,'hien_lop',LS,neu=l1+[(q,True,'Selected')])
         for q in D:s.bam(b,'hien_lop',LO,neu=l1+thieu((q,False,'Selected')))
+        for q in X:s.bam(b,'hien_lop',LS,neu=l1+[(q,True,'Selected')])
         if LG or LN:s.bam(b,'hien_lop',LN or LG,neu=[(b,True,'Xong')])
         s.bam(b,'doi',b,'Xong',neu=khac('Rong','Rong2')+het)
         for q in lech:s.bam(b,'doi',b,'Xong',neu=[(b,True,'Lan2'),q])
@@ -464,6 +464,7 @@ def dung_bai(K,ra,V,nho=None):
             so=luyen_tap.the_so(S.get('tieu_de') or S.get('ten')) if k in('trac_nghiem',)+bai_tap.DANG and not S.get('phu') else None;S['_so']=so      # 'Câu 1', 'Bài 2': số vào thẻ cam như template
             t=8 if so else s.tieude(S.get('tieu_de') or S['ten'],S.get('phu'),S.get('so'),t=s.M.get('tieude_t',30) if not S.get('phu') else 22)
             if B.diem and k in('trac_nghiem',)+bai_tap.DANG:q=s.tb(72,555,250,f'Điểm: %{B.diem["name"]}%',b=True);q.set('name','Diem');s.mot(0,q,False)
+            if s.den and s.den[0]>900 and k in('trac_nghiem',)+bai_tap.DANG:s.den=(900,s.den[1],900+s.den[2]-s.den[0],s.den[3])      # chỗ của Template Luyện tập: tấm bảng đúng, sai không bị cắt ở mép phải
             if k in bai_tap.DANG:bai_tap.bai_tap(s,S,t+12)
             else:(trac_nghiem if k=='trac_nghiem' else noi_dung)(s,S,t)
     CT={}

@@ -2,6 +2,15 @@
 
 File này dành cho mọi AI chạy được lệnh: Antigravity, Claude Code, Codex. Đọc hết trước khi làm, làm đúng thứ tự, không bỏ bước.
 
+## Trước mỗi bài: kiểm tra bản mới
+
+Kho này được cập nhật thường xuyên. Trước khi bắt đầu một bài, hoặc khi lần kiểm tra gần nhất đã quá 24 giờ, làm việc này trước:
+
+1. Windows: chạy lại lệnh `bat_dau` ở mục dưới, lệnh tự tải bản mới. Linux: `git -C ~/pptx-to-story pull --ff-only`.
+2. Có bản mới thì đọc lại `AGENTS.md`, rồi nói với người dùng một câu: đã cập nhật công cụ, có gì mới.
+3. Mất mạng hoặc cập nhật lỗi thì dùng bản đang có và báo người dùng một câu. Đừng xoá, đừng ép ghi đè.
+4. Đang làm dở một bài thì không cập nhật. Không động vào file bài của người dùng.
+
 ## Bạn chỉ nhận được đường link kho này
 
 Người dùng chỉ gửi link và thư mục bài. Việc tải, cài, rà file, hỏi, dựng là của bạn. Đừng bắt họ mở terminal hay gõ lệnh.

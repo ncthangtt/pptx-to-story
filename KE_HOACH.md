@@ -166,7 +166,7 @@ Dùng được trong `chu`, `bang`, `cau_hoi`, `dap_an`, `phan_hoi_dung`, `phan_
 - Hai đến sáu đáp án. Không cần gõ "A.", "B.".
 - Mỗi câu có hai lượt. Sai lượt đầu thì được chọn lại, sai lượt hai thì hiện đáp án đúng rồi khoá. Câu một đáp án chỉ có hai lựa chọn thì không giới hạn lượt. Quay lại slide thì bài đã làm vẫn còn.
 - Slide có giọng đọc thì đọc xong đề mới bấm được đáp án.
-- Một đáp án: bấm là biết đúng sai ngay. Nhiều đáp án (`"dung": ["A", "C"]`): chọn xong bấm "Kiểm tra", chưa chọn gì thì được nhắc. Câu chỉ có một đáp án đúng mà vẫn muốn kiểu này thì thêm `"nhieu": true`.
+- Một đáp án: bấm là biết đúng sai ngay. Nhiều đáp án (`"dung": ["A", "C"]`): chọn xong bấm KIỂM TRA, chưa chọn gì thì được nhắc. Câu chỉ có một đáp án đúng mà vẫn muốn kiểu này thì thêm `"nhieu": true`.
 - `anh` và `chu_thich`: hình bên phải câu hỏi.
 - Câu nào có trong kịch bản mà không có trên PPT thì nằm ở `goi_y_trac_nghiem.json`. Muốn dùng thì chép vào `slide`. Câu chưa có `dung` thì phải điền, công cụ không đoán.
 
@@ -190,7 +190,10 @@ Dùng được trong `chu`, `bang`, `cau_hoi`, `dap_an`, `phan_hoi_dung`, `phan_
 - Kiểu `keo_tha`: `nhieu` là danh sách thẻ thừa để gây nhiễu, không bắt buộc. Tối đa 10 thẻ, không có hai thẻ giống nhau. Thứ tự thẻ được xáo sẵn, lần nào dựng cũng giống nhau.
 - Kiểu `phan_loai`: 2 đến 4 nhóm, tối đa 12 thẻ.
 - Kiểu `dung_sai`: tối đa 6 khẳng định.
-- Tất cả đều có nút "Kiểm tra", hai lượt làm và lời nhắc khi chưa làm xong, như trắc nghiệm. Thêm được `phan_hoi_dung`, `phan_hoi_sai`.
+- Cách trình bày theo Template Luyện tập: không có bảng thông báo giữa màn hình. Nhân vật giơ bảng đúng hoặc sai, chỗ đúng chuyển xanh, chỗ sai chuyển đỏ, chỗ chưa làm chuyển cam. Làm xong thì đáp án đúng hiện ngay tại chỗ.
+- `phan_hoi_dung` hiện trong khung "Giải thích" ở cuối slide, nên viết lời giải thích, đừng viết lời khen. Dài quá thì khung mở bằng nút BÀI GIẢI. `phan_hoi_sai` là câu nhắc ngắn sau lượt sai đầu.
+- `tieu_de` là "Câu 3" hoặc "Bài 3" thì số nằm trong thẻ cam ở góc trái, câu hỏi nằm cùng hàng.
+- Tất cả đều có nút KIỂM TRA, hai lượt làm và lời nhắc khi chưa làm xong, như trắc nghiệm. Thêm được `phan_hoi_dung`, `phan_hoi_sai`.
 - Bài không có trên PPT thì phải được người dùng đồng ý và ghi `"ngoai_ppt": true`. Bản nháp chưa tự nhận ra các dạng này, bạn đổi `kieu` bằng tay.
 
 ## Bảng nổi

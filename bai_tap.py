@@ -117,7 +117,7 @@ def bai_tap(s,S,t):
                 e=s.the(l,tt,r,bb,**{**V0,'nen':M['nhat']});s.trang_thai(e,**MAU);e.set('name',f'O {i+1}');s.mot(giay,e);X.append(dict(o=e,bien=s.B.bien(ma+f'o{i+1}','num',0),dung=[],trong=0))
         dung_=[next(q[1:] for q in _cat(z) if q.startswith('*')) if k=='chon' else _cat(z)[0] if k=='dien' else z for z in O]
         def ve_dap(y):
-            for z,(l,tt,r,bb) in zip(dung_,VT):o_dung(y,l,tt,r,bb,z)
+            for i,z in enumerate(dung_):o_dung(y,*VT[i],z)
         if kho:
             yk=day+12;s.mot(giay,s.the(L,yk,R,yk+hk,M['nhat'],bong=False));KT=_the_keo(s,kho,w-8,38,yk+12,cot,giay+.5)
             for i,x in enumerate(O):X[i]['dung']=[kho.index(x)+1]
@@ -146,20 +146,20 @@ def bai_tap(s,S,t):
                     a,z=divmod(i,c);m=min(c,len(n['the'])-a*c);x0=l+ww/2-(m*w+(m-1)*6)/2+z*(w+6);o_dung(y,x0,y0+60+a*(H1+6),x0+w,y0+60+a*(H1+6)+H1,q)
     else:
         Y=S['y']
-        LK='A9D3F5';cs=88;Hd=40            # bảng STT, Khẳng định, Đúng, Sai như template; bấm vào ô để chọn
+        LK=M['vien'];cs=88;Hd=40            # bảng STT, Khẳng định, Đúng, Sai như template; bấm vào ô để chọn
         for R,d_ in([(RE,min(day,y0+tren))] if s.den else [])+[(r,day) for r in MEP]:
             L=1080-R;xk=L+64;xd=R-2*cs;w=xd-xk;H=[max(s.cao(a,w-32)+18,46) for a,_ in Y]
             if sum(H)+Hd<=d_-y0:day=d_;break
         ho=max(0,min(22,(day-y0-Hd-sum(H))/len(Y)))
         if sum(H)+Hd>day-y0+.5:s.warn.append((f'CHẬT: bài đúng sai thiếu {sum(H)+Hd-day+y0:.0f}px chiều cao, bớt hoặc viết gọn khẳng định',s.ten))
         o=lambda y,l,r,h,chu,nen='FFFFFF',b=True:[y.the(l,y0_,r,y0_+h,nen,LK,1.5,bo=0,bong=False),y.tb(l+4,y0_,r-l-8,chu,h=h,va='m',b=b,align='Center')]
-        y0_=y0;s.nhom(1,*[q for a,b_,c in((L,xk,'STT'),(xk,xd,'Khẳng định'),(xd,xd+cs,'Đúng'),(xd+cs,R,'Sai')) for q in o(s,a,b_,Hd,c,'DCEEFF')]);y0_+=Hd;OT=[]
+        y0_=y0;s.nhom(1,*[q for a,b_,c in((L,xk,'STT'),(xk,xd,'Khẳng định'),(xd,xd+cs,'Đúng'),(xd+cs,R,'Sai')) for q in o(s,a,b_,Hd,c,M['nhat'])]);y0_+=Hd;OT=[]
         for i,((a,v),h) in enumerate(zip(Y,H),1):
             h+=ho;s.mot(giay,s.the(L,y0_,xk,y0_+h,'FFFFFF',LK,1.5,bo=0,bong=False));s.mot(giay,s.tb(L+4,y0_,56,str(i),h=h,va='m',b=True,align='Center'))
             e=s.the(xk,y0_,xd,y0_+h,'FFFFFF',LK,1.5,bo=0,bong=False);s.trang_thai(e,**{q:(m[0],LK,1.5) for q,m in MAU.items()});e.set('name',f'Dong {i}');s.mot(giay,e);s.mot(giay,s.tb(xk+16,y0_,w-32,a,h=h,va='m'));bv=s.B.bien(ma+f'y{i}','text','');C=[]
             for j,c in enumerate(('Đúng','Sai')):
                 l=xd+j*cs;z=s.the(l,y0_,l+cs,y0_+h,'FFFFFF',LK,1.5,bo=0,bong=False);q=lambda t:[dau(s,t,cs/2-14,h/2-14)]
-                s.trang_thai(z,Hover=('EEF6FF',LK,1.5),Chon=('FFFFFF',LK,1.5),Dung=('FFFFFF',LK,1.5),Sai=('FFFFFF',LK,1.5),them=dict(Chon=q('cham'),Dung=q('tich'),Sai=q('cheo')));z.set('name',f'{c} {i}');C.append(z);s.mot(giay,z)
+                s.trang_thai(z,Hover=(M['nhat'],LK,1.5),Chon=('FFFFFF',LK,1.5),Dung=('FFFFFF',LK,1.5),Sai=('FFFFFF',LK,1.5),them=dict(Chon=q('cham'),Dung=q('tich'),Sai=q('cheo')));z.set('name',f'{c} {i}');C.append(z);s.mot(giay,z)
             for j,c in enumerate(('Đúng','Sai')):s.bam(C[j],'bien',bv,c);s.bam(C[j],'doi',C[j],'Chon');s.bam(C[j],'doi',C[1-j],'Normal')
             X.append(dict(o=e,bien=bv,dung=['Đúng' if str(v).lower()=='đúng' else 'Sai'],trong='',cot=C));OT.append((xd+(str(v).lower()!='đúng')*cs,y0_,h));y0_+=h
         day_nd=y0_

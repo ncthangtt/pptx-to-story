@@ -21,7 +21,7 @@ def cau_hoi(s,S,CH,l,t,w,so=None):
 def _toi(c):return ''.join('%02X'%int(int(c[i:i+2],16)*.72) for i in(0,2,4))
 def nut_kiem(s,chu='KIỂM TRA',xong='BÀI GIẢI'):
     """nút KIỂM TRA có viền đáy đậm. Trạng thái: Normal lượt 1, Lan2 lượt 2, Rong và Rong2 chỉ trong lúc bấm khi chưa làm đủ, Xong đã làm xong"""
-    m=s.M.get('nut_kiem') or s.M['nhan'];b=s.nut(440,546,640,588,chu,nen=m);day=s.the(0,4,200,46,_toi(m),bo=21,bong=False);v=(m,m,0);f,pt=s.M['dau']
+    m=s.M.get('nut_kiem') or s.M['nhan'];b=s.nut(440,544,640,589,chu,nen=m);day=s.the(0,4,200,49,_toi(m),bo=21,bong=False);v=(m,m,0);f,pt=s.M['dau']
     q=s.tb(0,0,184,xong,font=f,pt=pt,b=True,mau='lt1,00',align='Center');K=dict(Hover=(m,'FFFFFF',2),Lan2=v,Rong=v,Rong2=v,Xong=v)
     s.trang_thai(b,duoi={k:[day] for k in('Normal',*K)},chu=dict(Xong=q),**K);return b
 def phan_ung(s,ten,dang,chu=None):
@@ -30,8 +30,8 @@ def phan_ung(s,ten,dang,chu=None):
     if not chu and not s.den:chu={'Correct':'Chính xác!','Wrong':'Đáp án chưa chính xác!'}.get(dang)
     y.dai=max(2300,min(7000,1500+55*len(' '.join(doan(chu))))) if chu else 2300
     if chu:
-        P=doan(chu);w=min(780,max(260,max(width(cong_thuc.phang(p),*s.M['than'][:1],True,False,s.M['than'][1]*PX) for p in P)+50));h=max(44,y.cao(P,w-40)+16);t=590-h
-        y.nhom(0,y.the(540-w/2,t,540+w/2,590,'FFFFFF',XANH[1] if dang=='Correct' else 'E73622',1.5,bo=22,bong=False),y.tb(540-w/2+20,t,w-40,P,h=h,va='m',align='Center',mau='#'+(XANH[1] if dang=='Correct' else 'E73622')),mo=False)
+        P=doan(chu);w=min(780,max(260,max(width(cong_thuc.phang(p),*s.M['than'][:1],True,False,s.M['than'][1]*PX) for p in P)+50));h=max(52,y.cao(P,w-40)+16);t=594-h
+        y.nhom(0,y.the(540-w/2,t,540+w/2,594,'FFFFFF',XANH[1] if dang=='Correct' else 'E73622',1.5,bo=22,bong=False),y.tb(540-w/2+20,t,w-40,P,h=h,va='m',align='Center',mau='#'+(XANH[1] if dang=='Correct' else 'E73622')),mo=False)
     return y
 def giai_thich(S):
     """lời giải thích người soạn viết ở "phan_hoi_dung"; chỉ là lời khen thì không tính"""
@@ -41,7 +41,7 @@ def loi_giai(s,S,day,ve=None):
     Trả về (lớp hiện ngay, lớp mở bằng nút), cái nào không cần thì None"""
     P=giai_thich(S)
     if not P and not ve:return None,None
-    R=min(981,s.den[0]-8) if s.den else 981;w=2*R-1080;P=[('' if '**' in P[0][:3] else '**Giải thích:** ')+P[0]]+P[1:] if P else []
+    R=min(981,s.den[0]-8) if s.den else 981;R=min(R,900) if s.B.diem else R;w=2*R-1080;P=[('' if '**' in P[0][:3] else '**Giải thích:** ')+P[0]]+P[1:] if P else []
     h=max(48,s.cao(P,w-84)+22) if P else 0;vua=600-h>=day+4;Y=[]
     def khung(y,t):y.nhom(0,y.the(1080-R,t,R,t+h,'FFFFFF','FCD253',4,bo=12,bong=False),dau(y,'den',1080-R+16,t+h/2-17,34),y.tb(1080-R+62,t,w-84,P,h=h,va='m'),mo=False)
     def lop(ten):
@@ -49,7 +49,7 @@ def loi_giai(s,S,day,ve=None):
     a=b=None
     if ve or vua:
         a=lop('Dap an')
-        if ve:ve(y:=a)
+        if ve:ve(a)
         if P and vua:khung(a,600-h)
     if P and not vua:
         b=lop('Giai thich');b.r.set('modal','true')
