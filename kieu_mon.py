@@ -109,7 +109,7 @@ def danh_sach(s,chu,Y,phu=None,loai='muc_tieu',gach=None):
     if not KQ:KQ=578,[q+8 for q in h];s.warn.append((f'CHẬT: danh sách thiếu {sum(KQ[1])+6*(n-1)+2*day_p-578+tr:.0f}px',s.ten))
     day,cc=KQ;con=day-tr-2*day_p-sum(cc);ho=min(H.get('ho',22),con/max(1,n-1)) if n>1 else 0;ho=max(6,ho);tong=sum(cc)+ho*(n-1);t=tr+day_p+max(0,(day-tr-2*day_p-tong)*(.35 if not P else .3))
     if P:
-        pl,pr=P['o'][0]-them,P['o'][1]+them;pt0=(bang['t']+hb/2) if bang else tr;nen=[khung(s,pl,pt0,pr,min(t+tong+day_p+6,592),P)]
+        pl,pr=P['o'][0]-them,P['o'][1]+them;pt0=(bang['t']+hb/2) if bang else t-day_p;nen=[khung(s,pl,pt0,pr,min(t+tong+day_p+6,592),P)]
         if bang:rb=max(bang['o'][1]-bang['o'][0],layout(doc([vh(chu)],fam=f,pt=pt,b=True),2000)[1][0][0][1]+70);nen+=[khung(s,540-rb/2,bang['t'],540+rb/2,bang['t']+hb,bang),chu_dau(s,540-rb/2,bang['t'],rb,vh(chu),hb,bang)]
         s.nhom(0,*nen,mo=False)
     for i,((a,x),c) in enumerate(zip(D,cc)):
